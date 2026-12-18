@@ -246,11 +246,26 @@ const AHHALL={base:'hall/',p:null,v:null,ran:false,
  async go(road){this.ran=false;if(!await this.load())return null;
   const host=el('<div id="hall" style="position:absolute;inset:0;z-index:7"></div>'),back=still.classList.contains('on')?still:vids[cur];
   ui.replaceChildren(host);shade.style.opacity=0;dim.style.opacity=0;topBar.hidden=false;$('#skip').hidden=$('#pause').hidden=$('#hit').hidden=true;try{window.AHFX&&AHFX.ambient&&AHFX.ambient(0)}catch(e){}
-  let r=null;try{r=await ahHall.run(host,{base:this.base,calm,sound:{on:()=>!muted,ctx:()=>ac},muted:()=>muted,backdrop:back,worn:road==='stay'&&typeof AHROOM!=='undefined',three:typeof AHROOM!=='undefined'?AHROOM.three:undefined,video:this.v,road});this.ran=!!r}catch(e){}
+  /*dance*/AHDANCE.warm(road);let r=null;try{r=await ahHall.run(host,{base:this.base,calm,sound:{on:()=>!muted,ctx:()=>ac},muted:()=>muted,backdrop:back,worn:road==='stay'&&typeof AHROOM!=='undefined',three:typeof AHROOM!=='undefined'?AHROOM.three:undefined,video:this.v,road});this.ran=!!r}catch(e){}
+  /*dance*/if(r){try{await AHDANCE.go(host,road,r)}catch(e){}}
   this.v=null;host.remove();return r},
  after(){const r=this.ran;this.ran=false;if(r){const h=ui.querySelector('.ask h2');if(h)h.remove()}return r}};
 {const p1=play;play=(n,...a)=>{if(n==='g-castle')AHHALL.warm();return p1(n,...a)}}
 /*hall-tail-end*/
+/*dance-tail*/
+/* THE FIRST DANCE (Gold's phone), after the address's hook and before the closing card. If it cannot load, the night goes on. */
+const AHDANCE={base:'dance/',p:null,
+ load(){return this.p??=new Promise(r=>{if(window.ahDance)return r(true);const x=document.createElement('script');x.src=this.base+'dance.js';x.onload=()=>r(!!window.ahDance);x.onerror=()=>{x.remove();r(false)};document.head.appendChild(x);setTimeout(()=>r(!!window.ahDance),12000)}).then(ok=>{if(!ok)this.p=null;return ok})},
+ opts(road){return{base:this.base,hallBase:AHHALL.base,calm,road,muted:()=>muted,sound:{on:()=>!muted,ctx:()=>ac},spice:window.ahSpice}},
+ warm(road){this.load().then(ok=>{if(ok)ahDance.warm(Object.assign(this.opts(road),{phase:1}))})},
+ async go(host,road,hall){if(!await this.load())return null;
+  /* her choice goes up as the page's own cards, over the held frame (the host steps under the cards for it) */
+  const ask2=async(t,o)=>{host.style.zIndex=4;try{return await ask(t,o)}finally{host.style.zIndex=7;shade.style.opacity=0}};
+  /* the last frame goes into the page's own still while the dance's is still showing, so the closing card has it behind it */
+  const handoff=async src=>{still.src=src;try{await still.decode()}catch(e){}still.classList.add('on');vids.forEach(v=>v.classList.remove('on'))};
+  topBar.hidden=false;$('#skip').hidden=$('#pause').hidden=$('#hit').hidden=true;
+  return await ahDance.run(host,Object.assign(this.opts(road),{ask:ask2,handoff}))}};
+/*dance-tail-end*/
 /*room-tail*/
 /* the room is fetched while g-car plays, so it is there when the castle film ends */
 {const p0=play;play=(n,...a)=>{if(n==='g-car')AHROOM.warm();return p0(n,...a)}}

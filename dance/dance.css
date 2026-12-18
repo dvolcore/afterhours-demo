@@ -1,0 +1,44 @@
+/* THE FIRST DANCE (Gold's phone): after the address. Everything is scoped to .ahd. Black #08090b, oxblood #8c1228, ruby #d83b4d, silver #c8cdd5/#f0f2f4, gilt #e0c17f/#f5dfac, cream #f7f4ef. */
+.ahd{position:absolute;inset:0;overflow:hidden;overflow:clip;z-index:6;color:#f7f4ef;font:500 16px/1.45 Manrope,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;background:#08090b}
+.ahd *{box-sizing:border-box}
+.ahd [hidden]{display:none!important}
+.ahd img{-webkit-user-drag:none;user-drag:none}
+.ahd button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation}
+.ahd button:focus-visible{outline:2px solid #f5dfac;outline-offset:3px}
+.ahd-veil{position:absolute;inset:0;background:#08090b;opacity:1;transition:opacity .7s;z-index:10;pointer-events:none}
+.ahd-veil.off{opacity:0}
+/* the film's own frame: the same box every film in the demo uses (9:16, never cropped) */
+.ahd-box{position:absolute;top:0;left:50%;height:min(100cqh,177.778cqw);aspect-ratio:9/16;transform:translateX(-50%);overflow:hidden;overflow:clip;background:#08090b}
+.ahd-box>img,.ahd-box>video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;opacity:0}
+.ahd-box>.on{opacity:1}
+.ahd-box>img.ahd-fade,.ahd-box>video.ahd-fade{transition:opacity .45s}
+.ahd.calm .ahd-box>.ahd-fade{transition:none}
+.ahd-hit{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.ahd-held{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,9,11,.42);pointer-events:none;z-index:3;animation:ahd-fade .2s both}
+.ahd-held svg{width:84px;height:84px;padding:24px 20px 24px 26px;border-radius:50%;background:rgba(12,8,9,.66);fill:#f7f4ef}
+/* a dimming for words and cards at the foot of the picture */
+.ahd-floor{position:absolute;left:0;right:0;bottom:0;height:62%;z-index:4;pointer-events:none;background:linear-gradient(rgba(8,9,11,0),rgba(8,9,11,.66) 55%,rgba(8,9,11,.92));opacity:0;transition:opacity .6s}
+.ahd-floor.on{opacity:1}
+.ahd.calm .ahd-floor{transition:none}
+/* controls: the same as every other film in the demo */
+.ahd-bar{position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;display:flex;gap:8px;z-index:9}
+.ahd-bar button{min-width:44px;height:44px;border-radius:22px;background:rgba(12,8,9,.55);padding:0 14px;font-size:14px;font-weight:600;display:grid;place-items:center;color:#f3e8dc}
+.ahd-bar svg{width:20px;height:20px}
+/* words over a held picture (the settling beat, the film that did not load, Talk first) */
+.ahd-words{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:0 26px calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;pointer-events:none}
+.ahd-words p{margin:0;font:italic 500 clamp(21px,6.6cqw,25px)/1.22 "Cormorant Garamond",Georgia,serif;color:#f7f4ef;text-wrap:pretty;text-shadow:0 2px 14px rgba(0,0,0,.8);animation:ahd-in .6s cubic-bezier(.2,.7,.2,1) both}
+.ahd-words p.old{opacity:.5;transition:opacity .5s}
+.ahd-words p.say{font-style:normal;font-weight:500}
+.ahd-words .ahd-note{font:600 12px/1.5 Manrope,system-ui,sans-serif;font-style:normal;letter-spacing:.16em;text-transform:uppercase;color:#e0c17f}
+.ahd-tap{position:absolute;inset:0;width:100%;height:100%;z-index:5}
+.ahd-go{position:absolute;right:20px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:8;min-width:44px;min-height:44px;padding:0 16px;border-radius:22px;background:rgba(12,8,9,.55);font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#f5dfac}
+.ahd-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* the choice, when the page's own ask is not there (standalone): the same card as the page's */
+.ahd-ch{position:absolute;left:20px;right:20px;bottom:calc(18px + env(safe-area-inset-bottom));display:grid;gap:10px;z-index:8}
+.ahd-ch h2{font:500 27px/1.12 "Cormorant Garamond",Georgia,serif;margin:0 0 4px;text-wrap:balance}
+.ahd-ch button{min-height:54px;border-radius:4px;background:linear-gradient(170deg,#1b1c20,#0d0e10);color:#f7f4ef;border:1px solid rgba(224,193,127,.7);font-weight:600;letter-spacing:.02em;text-align:left;padding:10px 18px;width:100%;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.ahd-ch .ahd-in{animation:ahd-in .42s cubic-bezier(.2,.7,.2,1) both}
+@keyframes ahd-fade{from{opacity:0}}
+@keyframes ahd-in{from{opacity:0;transform:translateY(12px)}}
+.ahd.calm *,.ahd.calm *::before,.ahd.calm *::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+.ahd-words.go{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
