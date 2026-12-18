@@ -114,6 +114,7 @@ const ask=(title,opts,o={})=>opts.length>1&&window.ahChoice?ahChoice.fromAsk(tit
   {label:'Follow him',sub:'Whoever he is, he’s in a hurry.',pic:'room/look/media/corridor-after.jpg'},
   {label:'Stay at the desk',sub:'Be good. Hand over the envelope.',pic:'room/look/media/desk.jpg'}]}
 });
+/*desk-cards*/ahChoice&&ahChoice.register({'The card is still blank.':{cards:[{sub:'Let it slip. See who notices.',pic:'room/look/media/stay-2-last.jpg'},{sub:'Hold on to it. Make them earn it.',pic:'room/look/media/stay-1-last.jpg'}]}});
 /*dance-cards*/ahChoice&&ahChoice.register({'His hand is waiting.':{cards:[{sub:'Let him lead. For now.',pic:'dance/media/dance-stop-1746.jpg'},{sub:'Make him wait for it.',pic:'dance/media/ask-talk.jpg'}]},'His hand is out again.':{cards:[{sub:'He’s waited long enough.',pic:'dance/media/dance-stop-1746.jpg'},{sub:'He asks so nicely.',pic:'dance/media/ask-talk.jpg'}]}});
 /* the wax is the button */
 async function breakSeal(){shade.style.opacity=1;const f=film.getBoundingClientRect(),s=$('#stage').getBoundingClientRect(),d=f.width*.50,b=el(`<button id="wax" aria-label="Break the seal" style="width:${d}px;height:${d}px;left:${f.left-s.left+f.width*.537-d/2}px;top:${f.top-s.top+f.height*.517-d/2}px"></button>`),h=el('<div class="ask"><h2 class="in">Break the seal.</h2></div>');ui.append(b,h);b.focus({preventScroll:true});await new Promise(r=>b.onclick=r);b.classList.add('hit');h.remove();navigator.vibrate?.(18);await play('2-seal','3-decides')}

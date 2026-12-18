@@ -9,6 +9,8 @@
    then she is on the floor either way. dance.mp4 plays with "Find Me" under it (the film's own baked waltz is muted); the last frame holds while the line ends and the song fades.
    The element that holds it all carries data-score="none" (the game's score stays silent: "Find Me" is played here, from the game, never from a film), and a hidden marker
    with data-score="none" stays on the page until the night restarts, so no second song comes in under the closing card.
+   Desk road (road 'stay'): no Luc. Her held frame in the hall (desk-hall.jpg) and the card choice ("Let the card fall" / "Keep it in your hand"), the silver mask crosses to her, m01 (desk-meet.mp4) plays whole,
+   then the first words over its last frame (desk-meet-last.jpg), then the same hand-off as the dance. The song starts once under the card and plays straight on (song.steady).
    Songs: media/find-me.mp3 (155.84 s, 98 BPM, downbeats at 0.135 + n x 2.449 s; the voice enters at 10.23 s). Under the ask and its choice: the intro bars 0.135 to 5.033 s, looped.
    Under the dance: song second = film second - 0.069, so hook 1's downbeat (9.931) lands on the cut at film 10.000 and the next bar on the cut at 12.458. */
 (function () {
@@ -26,7 +28,18 @@
   const TALK = ['“Not yet,” you tell him. “Talk to me first.”', 'He takes it well. One brow lifts behind the dark mask, and he does not move an inch.', '“Somewhere I can hear you,” you add, and let a whole bar of the waltz go by without you.'];
   const AGAIN = ['“Ask me like you mean it.”', 'The smile goes out of his face, and what is left is better. “Please.”'];
   const SETTLE = ['The Court turns toward the floor.'];
-  const FALLBACK = { ask: ['“Now, about that rescue…”', '“May I have this dance?”'], desk: ['“May I have this dance?”'], dance: ['You give him your hand, and he closes his over it.', 'The floor takes you both.'] };
+  /* the desk road (CHAPTER.md: D3, D4 and "Desk road, he asks for her card" / "he comes to her"); his name is never on screen, he is the silver mask */
+  const ME = '<span class="ahd-note">You</span>', HE = '<span class="ahd-note">The silver mask</span>';
+  const DESKTEXT = {
+    card: ['The floor is full, and nobody has asked you anything yet.', 'You stand with the porter’s dance card, still blank in your hand.'],
+    title: 'The card is still blank.', labels: ['Let the card fall', 'Keep it in your hand'],
+    fell: ['Across the floor, a silver mask sees it fall.', 'He crosses the floor to you, bends, and picks the card up from beside your shoe.'],
+    kept: ['Across the floor, a silver mask is watching you hold on to it.', 'He crosses the floor to you, and his eyes go to the card in your hand.'],
+    asks: [HE + '“There’s no name on this.”', ME + '“There’s a pen at the desk.”', HE + '“I’d rather say it in your ear.”', ME + '“Then come closer. And don’t miss.”'],
+    comes: [HE + '“Is this one taken?”', ME + '“It was waiting.”', HE + '“For me?”', ME + '“For someone brave enough to cross the floor. You’ll do.”']
+  };
+  const FALLBACK = { ask: ['“Now, about that rescue…”', '“May I have this dance?”'], desk: ['“May I have this dance?”'], dance: ['You give him your hand, and he closes his over it.', 'The floor takes you both.'],
+    meet: ['He stops in front of you, close enough that the room goes quiet.', 'Behind the silver mask, he is smiling.'] };
   const log = [];
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -43,7 +56,7 @@
   const W = { v: {}, imgs: {}, base: null };
   function film(key, base) {
     if (W.v[key]) return W.v[key];
-    const f = { ask: 'ask.mp4', desk: 'ask-desk.mp4', dance: 'dance.mp4' }[key], v = document.createElement('video');
+    const f = { ask: 'ask.mp4', desk: 'ask-desk.mp4', dance: 'dance.mp4', meet: 'desk-meet.mp4' }[key], v = document.createElement('video');
     v.preload = 'auto'; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.muted = true; v.src = base + 'media/' + f;
     v.dataset.ahdKey = key; try { v.load(); } catch (e) {}
     return W.v[key] = v;
@@ -52,8 +65,10 @@
   /* phase 1 (as the address begins): the first ask, its last frame, the style. phase 2 (as the ask plays): the dance and the second ask */
   function warm(o = {}) {
     const base = o.base || BASE; W.base = base; css(base); if (o.phase !== 2) unlock(o);
-    if (!o.phase || o.phase === 1) { film(o.road === 'stay' ? 'desk' : 'ask', base); pic('ask-last.jpg', base); }
-    if (o.phase === 2) { film('dance', base); film('desk', base); pic('dance-stop-1746.jpg', base); pic('ask-last.jpg', base); }
+    const deskRoad = o.road === 'stay'; /*desk-road*/
+    if (deskRoad) { film('meet', base); pic('desk-hall.jpg', base); pic('desk-meet-last.jpg', base); }
+    if (!deskRoad && (!o.phase || o.phase === 1)) { film('ask', base); pic('ask-last.jpg', base); }
+    if (!deskRoad && o.phase === 2) { film('dance', base); film('desk', base); pic('dance-stop-1746.jpg', base); pic('ask-last.jpg', base); }
     return true;
   }
 
@@ -107,7 +122,7 @@
       let want = off ? 0 : S.tgt;
       /* levels */
       if (!off) {
-        if (S.mode === 'loop' || S.mode === 'free') want = S.level;
+        if (S.mode === 'loop' || S.mode === 'free' || S.mode === 'steady') want = S.level;
         else if (S.mode === 'track') {
           const ft = S.film ? S.film.currentTime : 0; let L = LEVELS[0];
           for (const e of LEVELS) if (e[0] <= ft) L = e; want = L[1]; S.rate = 1 / Math.max(.05, L[2]);
@@ -134,12 +149,17 @@
         if (w < 0) { if (!a.paused) a.pause(); if (a.currentTime > .05) seek(0); return; }
         if (a.paused) { if (now - S.seekAt > 150) seek(w); play(); }
         else if (Math.abs(a.currentTime - w) > .2 && now - S.seekAt > 900) { seek(w); note('song-resync', { w: +w.toFixed(2) }); }
+      } else if (S.mode === 'steady') {
+        /* the desk road's song: started once (from the top, while it is still paused), then never sought, never restarted: a pause (mute, hidden tab, Pause) carries on from where it stopped */
+        if (S.first) { S.first = false; if (a.paused && a.currentTime > .2) seek(0); }
+        if (a.paused && !a.ended) play();
       } else if (S.mode === 'free' || S.mode === 'tail') { if (S.fresh && S.mode === 'free') { S.fresh = false; seek(0); } if (a.paused) play(); }
     }
     return {
       get ok() { return ok(); }, S,
       loop(level, secs) { if (S.mode !== 'loop') { S.fresh = true; go('loop', level, secs); } else { S.level = level; S.rate = 1 / Math.max(.05, secs || 1); } },
       track(v) { S.film = v; S.cur = 0; if (a && !a.paused) { try { a.pause(); } catch (e) {} } go('track', .26, .3); },
+      steady(level, secs) { if (S.mode !== 'steady') { S.first = true; go('steady', level, secs); } else { S.level = level; S.rate = 1 / Math.max(.05, secs || 1); } },
       free(level, secs) { S.fresh = true; go('free', level, secs); },
       tail(cfg) { S.cfg = cfg; S.film = null; go('tail', Math.max(S.tgt, .45), 2); },
       fade(secs) { S.rate = 1 / Math.max(.05, secs); go('fade', 0, secs); },
@@ -238,7 +258,7 @@
       const nx = () => hurry && hurry(); tap.onclick = nx; goB.hidden = lines.length < 2 && !o.go; goB.onclick = nx;
       const kd = e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.tagName !== 'BUTTON') { e.preventDefault(); nx(); } }; window.addEventListener('keydown', kd);
       for (let i = 0; i < lines.length; i++) {
-        wordsEl.querySelectorAll('p').forEach(p => p.classList.add('old'));
+        wordsEl.querySelectorAll('p').forEach(p => p.classList.add('old')); if (o.keep) { const ps = wordsEl.querySelectorAll('p'); for (let k = 0; k < ps.length - o.keep + 1; k++) ps[k].remove(); }
         const p = el(`<p class="${o.say ? 'say' : ''}">${lines[i]}</p>`); wordsEl.appendChild(p); say(lines[i]); note('line', { i });
         if (dead) break;
         const ms = (o.ms || clamp(1500 + lines[i].length * 42, 2300, 5200)) * (calm ? .9 : 1);
@@ -270,9 +290,38 @@
       /* ---------------------------------------------------------- 0. a beat in the hall */
       veil.classList.add('off'); await sleep(calm ? 0 : 150);
       warm({ base, road, phase: 2 });
-      song.loop(.2, calm ? .5 : 2.4);
+      if (road !== 'stay') song.loop(.2, calm ? .5 : 2.4);
       await words(SETTLE, { ms: 1600 });
       if (dead) return null;
+      /*desk-road*/
+      /* ---------------------------------------------------------- the desk road: nobody asks her first. No Luc, no ask film, no waltz with Luc. The silver mask crosses to her (m01). */
+      const desk = async () => {
+        const D = DESKTEXT;
+        /* D3: a held frame of her in the hall. The song comes in once, quietly, under her card, and plays straight on (never sought backwards on this road) */
+        const hallOk = await showStill('desk-hall.jpg'); if (hallOk) hall.classList.remove('on');
+        song.steady(.2, calm ? .5 : 2.4);
+        await words(D.card);
+        if (dead) return null;
+        const fell = (await choice(D.title, D.labels)) === 0;
+        if (fell) spice(.5);          /* CHAPTER.md 6c: "lets the card fall" +1/2; she keeps it: nothing */
+        /* D4: his move is played for her. He crosses the floor, then m01 plays whole at normal speed, its footsteps audible, the song ducked a little under it */
+        song.steady(.26, calm ? .3 : 1.2);
+        await words(fell ? D.fell : D.kept);
+        if (dead) return null;
+        const why = await showFilmOrWords('meet', 'desk-meet-last.jpg', { label: 'A man in a silver mask crosses the floor to you and stops in front of you',
+          onStart: () => { still.classList.remove('on'); hall.classList.remove('on'); song.steady(.1, calm ? .3 : .8); } });
+        const lastOk = still.classList.contains('on') && /desk-meet-last/.test(still.src);
+        if (dead) return null;
+        song.steady(.28, calm ? .3 : 1.2);
+        await words(fell ? D.asks : D.comes, { say: true, keep: (window.innerHeight < 500 ? 1 : 2) });
+        /* the end, as the follow road's: the frame holds while the song fades, then the page lays it behind its closing card */
+        song.fade(calm ? .15 : 1.6); await sleep(calm ? 200 : 1700);
+        note('handoff', { still: lastOk ? 'desk-meet-last.jpg' : null });
+        if (typeof opts.handoff === 'function' && lastOk) { try { await opts.handoff(base + 'media/desk-meet-last.jpg'); } catch (e) {} }
+        keepScore();
+        return { danced: false, desk: true, fell, talked: 0, still: lastOk ? base + 'media/desk-meet-last.jpg' : null, film: why };
+      };
+      if (road === 'stay') return await desk();
       /* ---------------------------------------------------------- 1. the ask */
       const askKey = road === 'stay' ? 'desk' : 'ask';
       await showFilmOrWords(askKey, 'ask-last.jpg', { label: 'Luc turns to you and holds out his hand' });
@@ -311,5 +360,5 @@
     } finally { cleanup(); }
   }
 
-  window.ahDance = { run, warm, log, cuts: CUTS, ends: ENDS, talk: TALK, again: AGAIN, settle: SETTLE, base: BASE, get song() { return { failed: SONG.failed, blocked: SONG.blocked, el: SONG.a }; } };
+  window.ahDance = { run, warm, log, cuts: CUTS, ends: ENDS, talk: TALK, again: AGAIN, desk: DESKTEXT, settle: SETTLE, base: BASE, get song() { return { failed: SONG.failed, blocked: SONG.blocked, el: SONG.a }; } };
 })();

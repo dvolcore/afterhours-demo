@@ -42,3 +42,5 @@
 @keyframes ahd-in{from{opacity:0;transform:translateY(12px)}}
 .ahd.calm *,.ahd.calm *::before,.ahd.calm *::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 .ahd-words.go{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+/*desk-road*/
+.ahd-words p .ahd-note{display:block;margin-bottom:3px}
