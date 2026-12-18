@@ -30,14 +30,13 @@ window.ahScore = (function () {
       [33.775, 'silk', .3, .6],               /* the outgoing vocal is already low before the bridge comes in */
       [34.275, 'gates', .62, 1.3, 96.049],    /* the bridge from the air: the orchestra's biggest entrance on the cut, 35.54 (96.0 plus 0.049 s for the deck's start delay, measured in Chrome) */
       [60.0, null, 0, 2.7]],                 /* the gates go out and are below -60 dBFS at least 1.6 s before "You can look now." (64.7) */
-    'g-castle': [[0, null, 0, .6],            /* the blindfold comes off in the film's own sound */
+    /* a 2.0 s shot is out of this film at 29.833: the cue after it is 2.0 s earlier, and the quiet step that sat inside it is gone. */ /*arrive*/ 'g-castle': [[0, null, 0, .6],            /* the blindfold comes off in the film's own sound */
       [3.167, 'gates', .2, 1.2, 20.516],      /* (20.442 plus 0.074 s for the deck's start delay, measured in Chrome) the guard at the gate: the orchestra waits low under the film's own cue, in the quiet bars before its swell */
       [11.425, 'gates', .52, .7],             /* and swells into the hit at 29.4 on the cut to the castle, 12.125 */
       [14.0, 'gates', .07, 4.0],              /* after the hit it eases down and is under the film's own held G/D/A pad (19 to 26) by 18: about 4 to 10 dB below the film's track there */
-      [28.3, 'gates', .02, 1.5],              /* steps back well before the film's soft piano cue (30.0 to 32.9), 6 dB or more under it */
-      [31.0, 'gates', .06, 1.6],              /* a little more once the piano is playing, still under it */
-      [33.0, 'gates', .3, 3.0],               /* the piano is over (32.9): the orchestra comes back up slowly to where it was */
-      [40.108, 'gold', .44, 1.8, 0]],         /* the masked crowd */
+      [28.3, 'gates', .02, 1.5],              /* steps back well before the join at 29.834, where a 2.0 s shot is cut out of the film */
+      [31.0, 'gates', .3, 3.0],               /* the quiet is over: the orchestra comes back up slowly to where it was */
+      [38.108, 'gold', .44, 1.8, 0]],         /* the masked crowd */
   };
   var o = null, decks = [], live = null, at = {}, unlocked = false, log = [], titled = false, inside = false, last = '', quiet = 0;
   function q(s) { return document.querySelector(s); }
