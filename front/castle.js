@@ -70,7 +70,7 @@ void main(){
 }`;
   F = F.replace('uniform vec2 R,K,I;', 'uniform vec2 R,K,I;uniform float I1;uniform sampler2D P;uniform float PV;uniform float FA;uniform vec2 FQ;');
   /* what the night is holding: the film covers the whole screen (full bleed, a focus point per shot keeps every face in), rain falling over it, the dark below it kept for the words */
-  F = F.replace('c+=(h(gl_FragCoord.xy+fract(T)*97.)-.5)*.022;', 'if(PV>.003){float hh=as/.5625;vec2 vu=hh>1.?vec2(q.x,FQ.y+(q.y-.5)/hh):vec2(FQ.x+(q.x-.5)*hh,q.y);vec3 vs=texture(P,vu).rgb;vs+=E*vec3(.5,.62,.9)*.4+ra*vec3(.5,.6,.76)*.75;vs*=(1.-smoothstep(.34,.95,v)*.4)*(1.-min(D,1.)*smoothstep(FA-.17,FA+.05,q.y)*.86);c=mix(c,vs,PV);}c+=(h(gl_FragCoord.xy+fract(T)*97.)-.5)*.022;');
+  F = F.replace('c+=(h(gl_FragCoord.xy+fract(T)*97.)-.5)*.022;', 'if(PV>.003){float hh=as/.5625;vec2 vu=hh>1.?vec2(q.x,FQ.y+(q.y-.5)/hh):vec2(FQ.x+(q.x-.5)*hh,q.y);vec3 vs=texture(P,vu).rgb;vs+=E*vec3(.5,.62,.9)*.4+ra*vec3(.5,.6,.76)*.75;vs*=(1.-smoothstep(.34,.95,v)*.4)*(1.-min(D,1.)*smoothstep(FA,FA+.12,q.y)*.86);c=mix(c,vs,PV);}c+=(h(gl_FragCoord.xy+fract(T)*97.)-.5)*.022;');
 
   /* once the reel is fully up it IS the screen: this pass draws only the film (same rain, flash, vignette, fall-away to dark) and the castle is not drawn at all */
   var F2 = `#version 300 es
@@ -85,7 +85,7 @@ void main(){
  vec2 p=vec2(q.x*as,q.y*-1.);float ra=rain(p,130.,5.2,3.4,1.)*.10+rain(p*.9+.3,70.,5.0,2.2,7.)*.14+rain(p*.8+.7,30.,4.4,1.15,13.)*.13;
  float v=length((q-vec2(.5,.42))*vec2(.95,.72));
  vec3 c=texture(P,vu).rgb;c+=E*vec3(.5,.62,.9)*.4+ra*vec3(.5,.6,.76)*.75;
- c*=(1.-smoothstep(.34,.95,v)*.4)*(1.-min(D,1.)*smoothstep(FA-.17,FA+.05,q.y)*.86);
+ c*=(1.-smoothstep(.34,.95,v)*.4)*(1.-min(D,1.)*smoothstep(FA,FA+.12,q.y)*.86);
  c+=(h(gl_FragCoord.xy+fract(T)*97.)-.5)*.022;o=vec4(max(c,0.)*I1,1.);
 }`;
 
