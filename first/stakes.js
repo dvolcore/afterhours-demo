@@ -1,43 +1,80 @@
-/* After Hours: the stakes checkpoint.
+/* After Hours: the stakes checkpoint, one screen, no scrolling.
    window.ahStakesRun(api) runs between the sample sign in and "Who's coming with you?".
    window.ahStakesLine() and window.ahStakesTheirs() return the small lines the later screens carry.
-   Result is kept at window.ahNight = {stakes: 1..4, favor: {text, level} | null}. Nothing is sent anywhere. */
+   Result is kept at window.ahNight = {stakes: 1..4, favor: {text, level} | null}. Nothing is sent anywhere.
+   Two screens, each of which fits the phone as it is: (1) what favors are + the four levels in one row + the chosen level's examples + agree;
+   (2) name one favor. Every level is one tap away; nothing scrolls, nothing is cut off. */
 (function () {
   'use strict';
-  /* the pictures sit in first/media/ beside this file (apply.py installs them) */
+  /* the pictures sit in first/media/ beside this file */
   var BASE = ((document.currentScript && document.currentScript.src) || 'first/stakes.js').replace(/stakes\.js.*$/, '') + 'media/';
-  /* fy = where the picture is held when a short, wide screen has to crop it (faces stay in) */
-  var HERO = { img: 'hero.webp', fy: '86%', fyWide: '56%' };
-  /* the owner's lists (OWNER.md 2b), in his words. Examples, never a menu. Each level includes every level below it. */
+  var HERO = { img: 'hero.webp', fy: '62%' };
+  /* The owner's lists are in OWNER.md 2b. The card shows the strongest examples of each level, his words verbatim, strongest first.
+     When a phone is too short for all four, the last lines drop out (never the type size). Examples, never a menu. */
   var LEVELS = [
-    { n: 1, name: 'Hands and time', img: 'x.webp', fy: '46%', ex: [
-      'A back rub, twenty minutes, no rushing', 'A foot massage', 'A scalp and neck massage', 'A full-body massage with oil', 'Run me a bath and wash my hair',
-      'An hour spent exactly my way, your phone away', 'Breakfast in bed', 'A slow dance in the kitchen', 'Hold me until I fall asleep'] },
+    { n: 1, name: 'Hands and time', img: 'x.webp', fy: '40%', ex: [
+      'A full-body massage with oil', 'A foot massage', 'Run me a bath and wash my hair', 'A back rub, twenty minutes, no rushing'] },
     { n: 2, name: 'Nights out', img: 'xx.webp', fy: '52%', ex: [
-      'Dinner somewhere nice, my pick', 'A movie, my choice', 'Tickets to a show, a game or an event', 'Drinks somewhere with a view', 'A night of dancing',
-      'A spa day', 'A hotel night in our own city', 'You plan the whole date and I just show up'] },
-    { n: 3, name: 'In bed', img: 'xxx.webp', fy: '20%', ex: [
-      'Oral sex: go down on me until I finish', 'A hand job', 'Fingers, slow, until I say stop', 'A massage with a happy ending', 'A slow strip, just for me',
-      'Sex the way I ask for it tonight: my position, my pace', 'A toy of my choosing, used on me or on you', 'Wake me up with your mouth', 'Let me watch you touch yourself',
-      'A shower together, your hands doing the washing', 'An hour in bed where you do what I say'] },
-    { n: 4, name: 'Out in the open', img: 'xxxx.webp', fy: '34%', ex: [
-      'A hand up my thigh under the table at dinner', 'Go out with nothing on underneath', 'Dressed the way I choose for the night', 'A kiss that goes on too long for the room',
-      'Tell me, out loud and in public, what you will do to me later', 'A remote toy worn out to dinner, the remote in my hand', 'A photo sent to me from the restroom',
-      'Dance for me where people can see', 'Curtains left open tonight'] }
+      'A hotel night in our own city', 'A spa day', 'Dinner somewhere nice, my pick', 'A night of dancing'] },
+    { n: 3, name: 'In bed', img: 'xxx.webp', fy: '24%', ex: [
+      'Oral sex: go down on me until I finish', 'A hand job', 'Fingers, slow, until I say stop', 'A slow strip, just for me'] },
+    { n: 4, name: 'Out in the open', img: 'xxxx.webp', fy: '50%', ex: [
+      'Go out with nothing on underneath', 'Dance for me where people can see', 'A photo sent to me from the restroom',
+      'A hand up my thigh under the table at dinner'] }
   ];
-  var SHOWN = 3; /* lines a card shows before "All of it" */
-  function art(img, lazy, fy) {
-    return '<span class="sk-art"><img src="' + BASE + img + '" alt="" decoding="async"' + (lazy ? ' loading="lazy"' : '') + ' style="object-position:50% ' + (fy || '50%') + '"></span>';
-  }
-  function list(L) { return '<ul>' + L.ex.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>'; }
+  var NOTE = 'Examples, not a menu. You play at the lower of your two levels.';
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function marks(n) { return new Array(n + 1).join('X'); }
+  function below(n) { return n === 2 ? 'X' : n === 3 ? 'X and XX' : 'X, XX and XXX'; }
+  function art(img, fy) {
+    return '<span class="sk-art"><img src="' + BASE + img + '" alt="" decoding="async" style="object-position:50% ' + (fy || '50%') + '"></span><span class="sk-fall"></span>';
+  }
   function glyphs(n, lit, big) {
     var h = '<span class="sk-xs' + (big ? ' sk-big' : '') + '" aria-hidden="true">';
     for (var i = 0; i < n; i++) h += '<svg class="sk-x' + (lit ? ' sk-lit' : '') + '" viewBox="0 0 20 20"><path pathLength="1" d="M3 3L17 17"/><path pathLength="1" d="M17 3L3 17"/></svg>';
     return h + '</span>';
   }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var LOCK = '<svg viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="5.2" width="8" height="5.6" rx="1.2"/><path d="M4 5.2V3.8a2 2 0 0 1 4 0v1.4"/></svg>';
+  /* the pictures are warm before they are needed */
+  try { [HERO.img].concat(LEVELS.map(function (L) { return L.img; })).forEach(function (f) { var i = new Image(); i.src = BASE + f; }); } catch (e) {}
+
+  /* ---- the card: either what favors are, or one level ---- */
+  function introHTML() {
+    return art(HERO.img, HERO.fy) +
+      '<div class="sk-info"><b class="sk-ct">What are favors?</b>' +
+      '<p class="sk-p"><b>A favor is something real.</b> Win it in tonight’s games and your partner owes it to you. Lose, and you owe one. ' +
+      '<span data-opt="2">Collect it tonight, or any night after.</span></p>' +
+      '<p class="sk-p sk-gild" data-opt="1">You each choose how far favors can go.</p></div>';
+  }
+  function levelHTML(n) {
+    var L = LEVELS[n - 1];
+    return art(L.img, L.fy) +
+      '<div class="sk-info"><div class="sk-ttl">' + glyphs(n, true, true) + '<b class="sk-name">' + L.name + '</b></div>' +
+      '<p class="sk-sub">' + (n > 1 ? '<span class="sk-sl">Everything in ' + below(n) + ', plus:</span><span class="sk-ss">All of ' + (n === 2 ? 'X' : n === 3 ? 'X, XX' : 'X to XXX') + ', plus:</span>' : '<span class="sk-sl">Your partner can ask for things like:</span><span class="sk-ss">Your partner can ask for:</span>') + '</p>' +
+      '<ul class="sk-ex">' + L.ex.map(function (t, i) { return '<li' + (i >= 2 ? ' data-opt="' + (i + 1) + '"' : '') + '>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
+  }
+  /* the card never overflows: the least important lines step out until it fits. The type stays the same size. */
+  function fitCard(card) {
+    var info = card && card.querySelector('.sk-info'); if (!info || !card.clientHeight) return;
+    var opts = [].slice.call(info.querySelectorAll('[data-opt]')).sort(function (a, b) { return +b.dataset.opt - +a.dataset.opt; });
+    /* the picture keeps a strip of its own above the words: the words never take the whole card */
+    var tiny = card.clientHeight < 260, strip = tiny ? 52 : card.clientHeight < 340 ? 44 : 60, room = card.clientHeight - strip;
+    card.classList.toggle('sk-tiny', tiny); card.classList.toggle('sk-compact', card.clientHeight < 340);
+    opts.forEach(function (o) { o.classList.remove('sk-off'); }); info.classList.remove('sk-short');
+    if (info.getBoundingClientRect().height > room) info.classList.add('sk-short');
+    for (var i = 0; i < opts.length && info.getBoundingClientRect().height > room; i++) opts[i].classList.add('sk-off');
+  }
+  function rowHTML(sel) {
+    return '<div class="sk-row" role="group" aria-label="Four levels, X to XXXX">' + LEVELS.map(function (L) {
+      return '<button class="sk-rung' + (L.n <= sel ? ' sk-lit' : '') + '" type="button" data-n="' + L.n + '" aria-pressed="' + (L.n === sel ? 'true' : 'false') + '" aria-label="' + marks(L.n) + '. ' + L.name + '. ' +
+        (L.n > 1 ? 'Includes every level below it.' : 'The first level.') + '"><span aria-hidden="true">' + marks(L.n) + '</span></button>';
+    }).join('') + '</div>';
+  }
+  function swapCard(card, html, sel, calm) {
+    card.innerHTML = html; card.dataset.lv = sel || '';
+    if (!calm) { card.classList.remove('sk-swap'); void card.offsetWidth; card.classList.add('sk-swap'); }
+    fitCard(card);
+  }
 
   /* what the pairing screen and the partner's view carry */
   window.ahStakesLine = function () {
@@ -45,14 +82,12 @@
     var L = LEVELS[a.stakes - 1];
     return '<div class="sk-mine fd-in fd-d2" role="status">' + glyphs(a.stakes, true) + '<span>Your stakes: ' + marks(a.stakes) + ' · ' + L.name + '</span></div>';
   };
-  /* the same four lists, in full, for the partner: "what you would both be negotiating with" */
-  function offerHTML() {
-    var h = '<div class="sk-sheet-in"><div class="sk-sheet-head"><div class="fd-eyebrow">Stakes</div><h2 class="fd-h" tabindex="-1" data-sk-focus>What is on offer</h2>' +
-      '<p class="fd-p">Examples, not a menu. Each level includes every level below it. You both see the same lists.</p></div><div class="sk-sheet-body" tabindex="0" role="region" aria-label="Every level in full">';
-    LEVELS.forEach(function (L) {
-      h += '<div class="sk-grp sk-low"><span class="sk-th">' + art(L.img, true, '50%') + '</span><div class="sk-gt"><h3>' + glyphs(L.n, true) + '<span>' + marks(L.n) + ' · ' + L.name + '</span></h3>' + list(L) + '</div></div>';
-    });
-    return h + '</div><div class="sk-sheet-foot"><button class="fd-btn" data-sk-close>Close</button></div></div>';
+  /* the partner's sheet: the same row and the same cards, so each knows what they are negotiating with. One screen, nothing scrolls. */
+  function offerHTML(n) {
+    return '<div class="sk-sheet-in"><div class="sk-head"><h2 class="fd-h" tabindex="-1" data-sk-focus>What is on offer</h2></div>' +
+      '<div class="sk-card" data-lv="' + n + '">' + levelHTML(n) + '</div>' + rowHTML(n) +
+      '<p class="sk-note">' + NOTE + '</p>' +
+      '<div class="sk-foot"><button class="fd-btn" data-sk-close type="button">Close</button></div></div>';
   }
   window.ahStakesTheirs = function () {
     return '<button class="fd-small sk-theirs sk-offer fd-in fd-d2" data-sk-offer type="button">They set their own stakes. The night plays at the lower of the two.<b>See what is on offer</b></button>';
@@ -60,66 +95,55 @@
   /* one listener for the whole page: opens and closes the sheet wherever the button lands */
   if (!window.__skOffer) {
     window.__skOffer = 1;
+    var closeSheet = function (s2) { var fr = s2._from; s2.remove(); if (fr && fr.isConnected) try { fr.focus({ preventScroll: true }); } catch (x) {} };
     document.addEventListener('click', function (e) {
-      var o = e.target.closest && e.target.closest('[data-sk-offer]');
+      var t = e.target, o = t.closest && t.closest('[data-sk-offer]');
       if (o) {
+        var a = window.ahNight, n = a && a.stakes >= 1 && a.stakes <= 4 ? a.stakes : 3;
         var host = o.closest('.fd') || document.body, sh = document.createElement('div');
         sh.className = 'sk-sheet'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-label', 'What is on offer');
-        sh.innerHTML = offerHTML(); sh._from = o; host.appendChild(sh);
+        sh.innerHTML = offerHTML(n); sh._from = o; host.appendChild(sh);
         var f = sh.querySelector('[data-sk-focus]'); try { f.focus({ preventScroll: true }); } catch (x) {}
+        fitCard(sh.querySelector('.sk-card'));
         return;
       }
-      var c = e.target.closest && e.target.closest('[data-sk-close]');
-      if (c) { var s2 = c.closest('.sk-sheet'); if (s2) { var fr = s2._from; s2.remove(); if (fr && fr.isConnected) try { fr.focus({ preventScroll: true }); } catch (x) {} } }
+      var r = t.closest && t.closest('.sk-sheet .sk-rung');
+      if (r) {
+        var sh2 = r.closest('.sk-sheet'), k = +r.dataset.n;
+        sh2.querySelectorAll('.sk-rung').forEach(function (b) { b.classList.toggle('sk-lit', +b.dataset.n <= k); b.setAttribute('aria-pressed', String(+b.dataset.n === k)); });
+        var cd = sh2.querySelector('.sk-card'); cd.innerHTML = levelHTML(k); cd.dataset.lv = k; fitCard(cd);
+        return;
+      }
+      var c = t.closest && t.closest('[data-sk-close]');
+      if (c) { var s2 = c.closest('.sk-sheet'); if (s2) closeSheet(s2); }
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape') return; var s2 = document.querySelector('.sk-sheet'); if (!s2) return;
-      var fr = s2._from; s2.remove(); if (fr && fr.isConnected) try { fr.focus({ preventScroll: true }); } catch (x) {}
+      if (e.key !== 'Escape') return; var s2 = document.querySelector('.sk-sheet'); if (s2) closeSheet(s2);
     });
+    window.addEventListener('resize', function () { var cd = document.querySelector('.sk-sheet .sk-card'); if (cd) fitCard(cd); });
   }
 
   window.ahStakesRun = async function (api) {
     var calm = !!api.calm, box = api.box, fx = api.fx, wait = api.wait, on = api.on;
-    var picked = 0, favorLevel = 0, here = 'intro', alive = true;
+    var favorLevel = 0, here = 'main', alive = true, sel = 0;
 
     var s = api.show(
       '<div class="fd-slot" style="width:min(15cqw,8cqh,58px);align-self:center;flex:none"></div>' +
       '<div class="sk-sr" role="status" aria-live="polite" data-live></div>' +
-      /* 0. what favors are */
-      '<section class="sk-panel" data-p="intro" aria-label="What are favors?">' +
-        '<div class="sk-head"><div class="fd-eyebrow fd-in" style="margin-top:12px">Stakes</div>' +
-        '<h2 class="fd-h fd-in fd-d1" tabindex="-1" data-focus>What are favors?</h2></div>' +
-        '<div class="sk-hero fd-in fd-d2" style="--fy:' + HERO.fyWide + '">' + art(HERO.img, false, HERO.fy) + '<span class="sk-fall"></span>' +
-          '<div class="sk-copy"><p><b>A favor is something real.</b> Win it in tonight’s games and your partner owes it to you. Lose, and you owe one. Collect it tonight, or any night after.</p>' +
-          '<p class="sk-gild">You each choose how far favors can go.</p></div></div>' +
-        '<div class="sk-foot fd-in fd-d3"><button class="fd-btn" data-go>Choose how far</button></div>' +
+      /* one screen: what favors are, the four levels, what the chosen one holds, agree */
+      '<section class="sk-panel" data-p="main" aria-label="Choose your stakes">' +
+        '<div class="sk-head"><h2 class="fd-h fd-in" tabindex="-1" data-focus>How far will you go?</h2></div>' +
+        '<div class="sk-card fd-in fd-d1" data-card>' + introHTML() + '</div>' +
+        rowHTML(0).replace('class="sk-row"', 'class="sk-row fd-in fd-d2"') +
+        '<p class="sk-note fd-in fd-d2">' + NOTE + '</p>' +
+        '<div class="sk-foot fd-in fd-d3"><button class="fd-btn" data-agree type="button" disabled>Choose a level</button></div>' +
       '</section>' +
-      /* 1. the four cards */
-      '<section class="sk-panel" data-p="ladder" hidden aria-label="Choose your stakes">' +
-        '<div class="sk-body sk-lbody"><div class="sk-list">' +
-        '<div class="sk-head"><div class="fd-eyebrow" style="margin-top:6px">Stakes</div>' +
-        '<h2 class="fd-h" tabindex="-1" data-focus>How far will you go?</h2>' +
-        '<p class="fd-p">Each level includes every one before it. Choose one.</p></div>' +
-        '<div class="sk-idx" aria-hidden="true">' + LEVELS.map(function (L) { return '<button type="button" tabindex="-1" data-jump="' + L.n + '">' + marks(L.n) + '</button>'; }).join('') + '</div>' +
-        '<div class="sk-ladder" role="group" aria-label="Four levels, X to XXXX">' +
-          LEVELS.map(function (L) {
-            var inc = L.n > 1 ? 'Includes ' + (L.n === 2 ? 'X' : L.n === 3 ? 'X and XX' : 'X, XX and XXX') : 'The first level';
-            return '<div class="sk-rung" data-n="' + L.n + '" style="--fy:' + L.fy + '">' +
-              art(L.img, L.n > 1, L.fy) + '<span class="sk-fall"></span>' +
-              '<button class="sk-pick" type="button" aria-label="' + marks(L.n) + '. ' + L.name + '. ' + (L.n > 1 ? 'Includes every level below it. ' : '') + 'Choose this level."></button>' +
-              '<div class="sk-info"><div class="sk-marks">' + glyphs(L.n, false, true) + '<small>' + inc + '</small></div><b class="sk-name">' + L.name + '</b>' +
-              '<ul class="sk-ex" id="sk-ex' + L.n + '">' + L.ex.map(function (t, i) { return '<li' + (i >= SHOWN ? ' class="sk-more"' : '') + '>' + esc(t) + '</li>'; }).join('') + '</ul>' +
-              '<div class="sk-meta"><button class="sk-all" type="button" aria-expanded="false" aria-controls="sk-ex' + L.n + '" data-all><span data-t>All of it</span> <i>' + L.ex.length + '</i></button>' +
-              '<em class="sk-go">Choose ' + marks(L.n) + '</em></div></div></div>';
-          }).join('') +
-        '</div></div></div>' +
-      '</section>' +
-      /* 2. the confirm step */
-      '<section class="sk-panel" data-p="card" hidden aria-label="What you are agreeing to"></section>' +
-      /* 3. the favor */
+      /* the favor */
       '<section class="sk-panel" data-p="favor" hidden aria-label="Name a favor"></section>');
     s.classList.add('sk-scene');
     var live = s.querySelector('[data-live]'), slot = s.querySelector('.fd-slot');
+    var card = s.querySelector('[data-card]'), agreeBtn = s.querySelector('[data-agree]');
+    var rungs = [].slice.call(s.querySelectorAll('.sk-rung'));
     function say(t) { live.textContent = ''; setTimeout(function () { live.textContent = t; }, 30); }
     function P(n) { return s.querySelector('[data-p="' + n + '"]'); }
 
@@ -131,11 +155,12 @@
       if (covered < 60) covered = 0;
       s.style.setProperty('--sk-kb', covered + 'px');
       var h = box.clientHeight - covered;
-      s.classList.toggle('sk-tight', covered > 0 || h < 500);
+      s.classList.toggle('sk-tight', covered > 0 || h < 620);
       /* the seal sits only where there is room for it */
       if (s.classList.contains('sk-tight')) api.wax.style.opacity = '0';
       else if (!calm || api.wax.style.opacity === '0') { api.waxTo(slot, { snap: true }); }
       var f = s.querySelector('.sk-input:focus'); if (f && f.scrollIntoView) f.scrollIntoView({ block: 'nearest' });
+      fitCard(card);
     }
     on(window, 'resize', fit);
     if (window.visualViewport) { on(window.visualViewport, 'resize', fit); on(window.visualViewport, 'scroll', fit); }
@@ -145,6 +170,7 @@
     await api.frame();
     fit();
     if (!s.classList.contains('sk-tight')) await api.waxTo(slot, { ms: 700 });
+    fit();
 
     /* sounds: weight and a small strike, nothing when sound is off (api.tone is silent then) */
     function thud(n) { api.tone(74 + n * 16, .24, .1, 'sine', 44); api.noise(.08, .04, 260 + n * 110, 'lowpass'); }
@@ -152,15 +178,25 @@
     function locked() { api.tone(96, .18, .07, 'sine', 66); }
 
     function setLit(n) {
-      s.querySelectorAll('.sk-idx button').forEach(function (b) { b.classList.toggle('sk-lit', +b.dataset.jump <= n); });
-      s.querySelectorAll('.sk-rung').forEach(function (r) {
-        var k = +r.dataset.n, on_ = k <= n;
-        r.classList.toggle('sk-lit', on_);
-        r.querySelectorAll('.sk-x').forEach(function (x) { x.classList.toggle('sk-lit', on_); });
-        var g = r.querySelector('.sk-go'); if (g) g.textContent = on_ ? (k === n ? 'Chosen' : 'Included') : 'Choose ' + marks(k);
-      });
+      rungs.forEach(function (b) { var k = +b.dataset.n; b.classList.toggle('sk-lit', k <= n); b.setAttribute('aria-pressed', String(k === n)); });
     }
-    function flipTo(name, cls) {
+    /* tap a level: its card opens. Any level, the spiciest included, is one tap. */
+    function pick(n) {
+      sel = n; setLit(n);
+      swapCard(card, n ? levelHTML(n) : introHTML(), n, calm);
+      agreeBtn.disabled = !n; agreeBtn.textContent = n ? 'I agree to ' + marks(n) : 'Choose a level';
+      if (n) {
+        thud(n);
+        if (api.cast && api.cast.strike && n === 4) api.cast.strike(.5, .5, true);
+        say(marks(n) + ', ' + LEVELS[n - 1].name + '. ' + (n > 1 ? 'Everything in ' + below(n) + ', plus: ' : 'Your partner can ask for things like: ') +
+          LEVELS[n - 1].ex.join('. ') + '. Examples, not a menu. Agree, or tap another level.');
+      } else say('Choose how far. Four levels.');
+    }
+    rungs.forEach(function (b) { on(b, 'click', function () { if (+b.dataset.n === sel) return; pick(+b.dataset.n); }); });
+    /* Escape: back to what favors are */
+    on(s.querySelector('[data-p="main"]'), 'keydown', function (e) { if (e.key === 'Escape' && sel) { e.preventDefault(); pick(0); } });
+
+    function flipTo(name) {
       var from = P(here), to = P(name);
       return (async function () {
         if (!calm) { from.classList.add('sk-away'); await wait(260); }
@@ -172,149 +208,22 @@
     }
     function focusIn(panel) { var f = panel.querySelector('[data-focus]'); if (f) { try { f.focus({ preventScroll: true }); } catch (e) { f.focus(); } } }
 
-    /* ---- the confirm step: the chosen level in full, then every level under it in full ---- */
-    function group(k, big) {
-      var L = LEVELS[k - 1];
-      return '<div class="sk-grp ' + (big ? 'sk-new' : 'sk-low') + '"><span class="sk-th">' + art(L.img, true, '50%') + '</span>' +
-        '<div class="sk-gt"><h3>' + glyphs(k, true) + '<span>' + L.name + '</span></h3>' + list(L) + '</div></div>';
-    }
-    function cardHTML(n) {
-      var L = LEVELS[n - 1], low = '';
-      for (var k = n - 1; k >= 1; k--) low += group(k, false);
-      return '<div class="sk-head"><div class="fd-eyebrow" style="margin-top:12px">' + glyphs(n, true, true) + '<span class="sk-sr">' + marks(n) + '</span></div>' +
-        '<h2 class="fd-h" tabindex="-1" data-focus>' + L.name + '</h2></div>' +
-        '<div class="sk-body sk-vis" tabindex="0" role="region" aria-label="Everything you agree to at ' + marks(n) + '">' +
-          '<div class="sk-card">' +
-            '<p class="sk-lead">At <b>' + marks(n) + '</b>, your partner can ask for things like:</p>' +
-            '<div class="sk-rules"><p class="sk-rule"><em>Examples, not a menu.</em> They can ask for anything that fits.</p>' +
-            '<p class="sk-rule">You play at the lower of your two levels.</p></div>' +
-            group(n, true) +
-            (low ? '<p class="sk-lead sk-also">And everything below it:</p>' + low : '') +
-          '</div></div>' +
-        '<div class="sk-foot sk-actions"><button class="fd-btn" data-agree data-agree-label="I agree to ' + marks(n) + '">Keep reading</button><button class="fd-quiet" data-again>Choose again</button></div>';
-    }
+    /* ---- what favors are, and the four levels, on one screen ---- */
+    var mp = P('main');
+    focusIn(mp);
+    say('How far will you go? What are favors? A favor is something real. Win it in tonight’s games and your partner owes it to you. Lose, and you owe one. You each choose how far favors can go. Four levels, X to XXXX. Tap one to see what it holds.');
+    var stakes = await new Promise(function (res) { on(agreeBtn, 'click', function () { if (sel) res(sel); }); });
 
-    /* ---- screen 1 + 2: choose a mark, read what it holds, agree or go back ---- */
-    /* slow drift is in the CSS; this adds a touch parallax (none when calm): scrolling slides each picture, a finger or pointer tilts the hero */
-    if (!calm) {
-      var lb = s.querySelector('.sk-lbody'), hero = s.querySelector('.sk-hero'), raf = 0;
-      var par = function () {
-        raf = 0; if (!s.isConnected || P('ladder').hidden) return;
-        var br = lb.getBoundingClientRect(), mid = br.top + br.height / 2;
-        s.querySelectorAll('.sk-rung').forEach(function (c) {
-          var r = c.getBoundingClientRect(); if (r.bottom < br.top - 40 || r.top > br.bottom + 40) return;
-          var v = ((r.top + r.height / 2) - mid) / (br.height * .8); c.style.setProperty('--py', Math.max(-1, Math.min(1, v)).toFixed(3));
-        });
-      };
-      on(lb, 'scroll', function () { if (!raf) raf = requestAnimationFrame(par); }, { passive: true });
-      var tilt = function (e) {
-        var pt = (e.touches && e.touches[0]) || e, r = hero.getBoundingClientRect(); if (!r.width) return;
-        hero.style.setProperty('--px', Math.max(-1, Math.min(1, (pt.clientX - r.left) / r.width * 2 - 1)).toFixed(3));
-        hero.style.setProperty('--py', Math.max(-1, Math.min(1, (pt.clientY - r.top) / r.height * 2 - 1)).toFixed(3));
-      };
-      on(hero, 'pointermove', tilt); on(hero, 'touchmove', tilt, { passive: true });
-      on(lb, 'transitionend', par); par();
+    /* she climbs: every mark up to hers is struck, one at a time, each with its weight */
+    var rowEl = s.querySelector('.sk-row');
+    thud(stakes);
+    if (!calm) { rowEl.classList.remove('sk-shake'); void rowEl.offsetWidth; rowEl.classList.add('sk-shake'); }
+    setLit(0); rungs[stakes - 1].setAttribute('aria-pressed', 'true');
+    for (var i = 1; i <= stakes; i++) {
+      rungs[i - 1].classList.add('sk-lit'); struck(i);
+      if (!calm) await wait(120);
     }
-
-    function nudge() { var q = s.querySelector('.sk-lbody'); if (q) q.dispatchEvent(new Event('scroll')); }
-
-    /* "All of it": the card grows and shows every line. The first three stay as they were. */
-    s.querySelectorAll('[data-all]').forEach(function (b) {
-      on(b, 'click', function () {
-        var r = b.closest('.sk-rung'), open = !r.classList.contains('sk-open');
-        r.classList.toggle('sk-open', open); b.setAttribute('aria-expanded', String(open));
-        b.querySelector('[data-t]').textContent = open ? 'Fewer' : 'All of it';
-        api.tone(open ? 330 : 250, .16, .02, 'triangle');
-        if (open) setTimeout(function () { try { r.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); } catch (e) {} }, 30);
-        say(open ? 'All of it. ' + LEVELS[+r.dataset.n - 1].ex.length + ' lines shown.' : 'Showing the first three.');
-      });
-    });
-    /* the index strip: jump to a level */
-    s.querySelectorAll('[data-jump]').forEach(function (b) {
-      on(b, 'click', function () {
-        var r = s.querySelector('.sk-rung[data-n="' + b.dataset.jump + '"]'), lb = s.querySelector('.sk-lbody'), ix = s.querySelector('.sk-idx');
-        lb.scrollTo({ top: Math.max(0, lb.scrollTop + r.getBoundingClientRect().top - lb.getBoundingClientRect().top - ix.offsetHeight - 6), behavior: calm ? 'auto' : 'smooth' });
-      });
-    });
-    /* the slow drift runs only on the cards you can see */
-    if (window.IntersectionObserver && !calm) {
-      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('sk-off', !e.isIntersecting); }); }, { root: s.querySelector('.sk-lbody'), rootMargin: '60px' });
-      s.querySelectorAll('.sk-rung').forEach(function (r) { io.observe(r); });
-    }
-
-    /* ---- what favors are, before any choosing ---- */
-    var ip = P('intro');
-    focusIn(ip);
-    say('What are favors? A favor is something real. Win it in tonight’s games and your partner owes it to you. Lose, and you owe one. You each choose how far favors can go.');
-    await new Promise(function (res) { on(ip.querySelector('[data-go]'), 'click', function () { res(); }, { once: true }); });
-    fx.card(); api.tone(210, .45, .02, 'sine', 170);
-    await flipTo('ladder');
-    focusIn(P('ladder')); nudge();
-    say('Four levels. Each one includes every level before it. Choose one.');
-
-    var stakes = 0, lastBtn = null;
-    while (!stakes) {
-      var n = await new Promise(function (res) {
-        var hs = [];
-        function done() { hs.forEach(function (x) { x[0].removeEventListener('click', x[1]); }); }
-        s.querySelectorAll('.sk-rung').forEach(function (b) {
-          var h = function (e) { if (e.target.closest('[data-all]')) return; done(); lastBtn = b; res(+b.dataset.n); };
-          b.addEventListener('click', h); hs.push([b, h]);
-        });
-      });
-      /* she climbs: every mark up to hers is struck, one at a time, each with its weight */
-      var rung = s.querySelector('.sk-rung[data-n="' + n + '"]');
-      var lad = s.querySelector('.sk-ladder');
-      thud(n);
-      if (!calm) { rung.classList.remove('sk-hit'); void rung.offsetWidth; rung.classList.add('sk-hit'); lad.classList.remove('sk-shake'); void lad.offsetWidth; lad.classList.add('sk-shake'); }
-      for (var i = 1; i <= n; i++) {
-        (function (i) {
-          var r = s.querySelector('.sk-rung[data-n="' + i + '"]');
-          r.classList.add('sk-lit'); r.querySelectorAll('.sk-x').forEach(function (x) { x.classList.add('sk-lit'); });
-          var ib = s.querySelector('.sk-idx [data-jump="' + i + '"]'); if (ib) ib.classList.add('sk-lit');
-          r.querySelector('.sk-go').textContent = i === n ? 'Chosen' : 'Included';
-          struck(i);
-        })(i);
-        if (!calm) await wait(120);
-      }
-      if (api.cast && api.cast.strike && n === 4) api.cast.strike(.5, .5, true);
-      say(marks(n) + ', ' + LEVELS[n - 1].name + '. Examples are shown. Read them, then agree or choose again.');
-      await wait(calm ? 0 : 280);
-      fx.card();
-      var cp = P('card'); cp.innerHTML = cardHTML(n);
-      await flipTo('card');
-      api.tone(196, .5, .02, 'sine', 160);
-      focusIn(cp);
-      /* she cannot agree to a list she has not been shown: the button says "Keep reading" and scrolls, until the end of the list is on screen */
-      var vis = cp.querySelector('.sk-vis'), agreeBtn = cp.querySelector('[data-agree]'), readAll = false;
-      function readCheck() {
-        if (!vis.isConnected || cp.hidden) return;
-        var end = vis.scrollHeight - (vis.scrollTop + vis.clientHeight) <= 6;
-        vis.classList.toggle('sk-below', !end); vis.classList.toggle('sk-above', vis.scrollTop > 4);
-        if (end && !readAll) { readAll = true; agreeBtn.textContent = agreeBtn.dataset.agreeLabel; agreeBtn.classList.add('sk-ready'); say('That is the whole list. You can agree to ' + marks(n) + '.'); }
-        else if (!end && readAll) { readAll = false; agreeBtn.textContent = 'Keep reading'; agreeBtn.classList.remove('sk-ready'); }
-      }
-      on(vis, 'scroll', readCheck, { passive: true }); on(window, 'resize', function () { setTimeout(readCheck, 80); });
-      setTimeout(readCheck, 60); setTimeout(readCheck, 400);
-      var ans = await new Promise(function (res) {
-        on(agreeBtn, 'click', function () {
-          if (!readAll) { vis.scrollBy({ top: Math.max(120, Math.round(vis.clientHeight * .8)), behavior: calm ? 'auto' : 'smooth' }); setTimeout(readCheck, calm ? 30 : 450); return; }
-          res('agree');
-        });
-        on(cp.querySelector('[data-again]'), 'click', function () { res('again'); }, { once: true });
-        on(cp, 'keydown', function (e) { if (e.key === 'Escape') res('again'); }, { once: true });
-      });
-      if (ans === 'agree') { stakes = n; picked = n; break; }
-      /* choose again: the marks go dark, the ladder comes back */
-      fx.card(); api.tone(130, .3, .03, 'sine', 90);
-      await flipTo('ladder');
-      setLit(0);
-      s.querySelectorAll('.sk-x').forEach(function (x) { x.classList.remove('sk-lit'); });
-      s.querySelectorAll('.sk-rung .sk-go').forEach(function (g, i) { g.textContent = 'Choose ' + marks(i + 1); });
-      say('Choose again. Four levels.');
-      if (lastBtn && lastBtn.scrollIntoView) { try { lastBtn.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
-      if (lastBtn) { try { lastBtn.querySelector('.sk-pick').focus({ preventScroll: true }); } catch (e) {} }
-    }
+    fx.card(); await wait(calm ? 0 : 200);
 
     /* agreed: kept, struck in, and the storm answers */
     window.ahNight = { stakes: stakes, favor: null };
@@ -323,23 +232,23 @@
     api.once('fd-pulse');
     say('Agreed to ' + marks(stakes) + '.');
 
-    /* ---- screen 3: one favor, optional ---- */
+    /* ---- screen 2: one favor, optional ---- */
     favorLevel = stakes === 1 ? 1 : 0;
     var fp = P('favor');
     fp.innerHTML =
-      '<span class="sk-wash" aria-hidden="true">' + art(LEVELS[stakes - 1].img, false, LEVELS[stakes - 1].fy) + '</span>' +
-      '<div class="sk-head"><div class="fd-eyebrow" style="margin-top:12px">' + glyphs(stakes, true) + '<span style="margin-left:8px">Stakes ' + marks(stakes) + '</span></div>' +
+      '<span class="sk-wash" aria-hidden="true">' + art(LEVELS[stakes - 1].img, LEVELS[stakes - 1].fy).replace('<span class="sk-fall"></span>', '') + '</span>' +
+      '<div class="sk-head"><div class="sk-eb">' + glyphs(stakes, true) + '<span>Your stakes</span></div>' +
       '<h2 class="fd-h" tabindex="-1" data-focus>Name one favor you’d play for.</h2>' +
-      '<p class="fd-p">Optional. It has to fit inside your stakes.</p></div>' +
+      '<p class="fd-p sk-opt">Optional. It has to fit inside your stakes.</p></div>' +
       '<div class="sk-body"><label class="sk-field"><span>Your favor</span>' +
         '<input class="sk-input" type="text" maxlength="90" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" placeholder="In your own words" data-text></label>' +
         '<div class="sk-chips" role="group" aria-label="How far does it go">' +
         LEVELS.map(function (L) {
           var lk = L.n > stakes;
-          return '<button class="sk-chip' + (lk ? ' sk-locked' : '') + '" data-lv="' + L.n + '" aria-pressed="' + (L.n === 1 && stakes === 1 ? 'true' : 'false') + '"' + (lk ? ' aria-disabled="true" aria-label="' + marks(L.n) + ', locked, above your stakes"' : ' aria-label="' + marks(L.n) + '"') + '>' + (lk ? LOCK : '') + marks(L.n) + '</button>';
+          return '<button class="sk-chip' + (lk ? ' sk-locked' : '') + '" type="button" data-lv="' + L.n + '" aria-pressed="' + (L.n === 1 && stakes === 1 ? 'true' : 'false') + '"' + (lk ? ' aria-disabled="true" aria-label="' + marks(L.n) + ', locked, above your stakes"' : ' aria-label="' + marks(L.n) + '"') + '>' + (lk ? LOCK : '') + marks(L.n) + '</button>';
         }).join('') + '</div>' +
-        '<p class="sk-note" data-fnote style="min-height:34px">' + (stakes === 1 ? 'Marked X.' : 'Pick its mark: ' + (stakes === 4 ? 'any of these' : 'no higher than ' + marks(stakes)) + '.') + '</p></div>' +
-      '<div class="sk-foot"><button class="fd-btn" data-seal disabled>Seal it</button><button class="fd-quiet" data-later>Later</button><p class="sk-honest">Sample. Nothing is sent.</p></div>';
+        '<p class="sk-note sk-fnote" data-fnote>' + (stakes === 1 ? 'Marked X.' : 'Pick its mark: ' + (stakes === 4 ? 'any of these' : 'no higher than ' + marks(stakes)) + '.') + '</p></div>' +
+      '<div class="sk-foot"><button class="fd-btn" data-seal type="button" disabled>Seal it</button><button class="fd-quiet" data-later type="button">Later</button><p class="sk-honest">Sample. Nothing is sent.</p></div>';
     fx.card();
     await flipTo('favor');
     focusIn(fp);
