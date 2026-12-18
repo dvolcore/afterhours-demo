@@ -24,16 +24,20 @@ window.ahScore = (function () {
       [14.9, 'invitation', .2, 1.6, 0],       /* slips in under "shred the loose papers... and the envelope" */
       [33.25, 'invitation', .4, .6]],         /* she is alone with it: up as "so much" ends (33.2), so the beat lands full on the cut at 33.9 */
     '2-seal': [[0, 'invitation', .36, .5]], '3-decides': [[0, 'invitation', .26, .5]], '4-phone': [[0, 'invitation', .36, .5]],
-    'g-car': [[0, 'silk', .5, .9, .95],       /* "Dress code said formal" over her walk in the gown, "I said say less" on the car */
-      [15.4, 'silk', .22, .8],                /* "Ms. Langford." "Good evening." */
-      [21.4, 'silk', .52, 1.0],               /* the beat lands as she settles into the seat, 24.7 */
-      [36.9, 'silk', .3, .6],                 /* the outgoing vocal is already low before the bridge comes in */
-      [37.4, 'gates', .62, 1.3, 96.0],        /* the bridge from the air: the orchestra's biggest entrance on the cut, 38.7 */
-      [63.6, null, 0, 2.8]],                  /* the gates. Silence for "You can look now." */
-    'g-castle': [[0, 'gates', .2, 1.2, 20.8], /* the film's own cue has the first seconds; the orchestra waits under it */
-      [7.9, 'gates', .52, .7],                /* and swells into the hit at 29.4, the castle clearing the trees, 8.6 */
-      [30.5, 'gates', .3, 1.0],               /* steps back so the film's soft cue is heard */
-      [39.4, 'gold', .44, 1.8, 0]],           /* the masked crowd */
+    'g-car': [[0, 'silk', .5, 1.2, 4.077],     /* the firm's sundown exterior, then "Dress code said formal" over her walk in the gown; the song runs continuously from film 0 to the gates, song position = film time + 4.077 (the song's own sung words are at film 2.2 to 3.9 and 7.7 to 8.9, nothing sung after that until the seat cut); it rises out of silence over 1.2 s, inside the song's own intro, before the first word (film 2.23). 4.077 plus 0.000 s for the deck's start delay, measured in Chrome */
+      [12.3, 'silk', .22, .8],                /* "Ms. Langford." (13.4) "Good evening." (17.1): level only, the song runs on under the line through its instrumental break (song 16.4 to 21.2) */
+      [18.3, 'silk', .52, 1.0],               /* the beat lands as she settles into the seat, 21.58 (song 25.66) */
+      [33.775, 'silk', .3, .6],               /* the outgoing vocal is already low before the bridge comes in */
+      [34.275, 'gates', .62, 1.3, 96.049],    /* the bridge from the air: the orchestra's biggest entrance on the cut, 35.54 (96.0 plus 0.049 s for the deck's start delay, measured in Chrome) */
+      [60.0, null, 0, 2.7]],                 /* the gates go out and are below -60 dBFS at least 1.6 s before "You can look now." (64.7) */
+    'g-castle': [[0, null, 0, .6],            /* the blindfold comes off in the film's own sound */
+      [3.167, 'gates', .2, 1.2, 20.516],      /* (20.442 plus 0.074 s for the deck's start delay, measured in Chrome) the guard at the gate: the orchestra waits low under the film's own cue, in the quiet bars before its swell */
+      [11.425, 'gates', .52, .7],             /* and swells into the hit at 29.4 on the cut to the castle, 12.125 */
+      [14.0, 'gates', .07, 4.0],              /* after the hit it eases down and is under the film's own held G/D/A pad (19 to 26) by 18: about 4 to 10 dB below the film's track there */
+      [28.3, 'gates', .02, 1.5],              /* steps back well before the film's soft piano cue (30.0 to 32.9), 6 dB or more under it */
+      [31.0, 'gates', .06, 1.6],              /* a little more once the piano is playing, still under it */
+      [33.0, 'gates', .3, 3.0],               /* the piano is over (32.9): the orchestra comes back up slowly to where it was */
+      [40.108, 'gold', .44, 1.8, 0]],         /* the masked crowd */
   };
   var o = null, decks = [], live = null, at = {}, unlocked = false, log = [], titled = false, inside = false, last = '', quiet = 0;
   function q(s) { return document.querySelector(s); }
