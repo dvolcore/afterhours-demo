@@ -1,0 +1,103 @@
+{
+ "note": "Film pieces for the reception. All 720x1280 H.264 + AAC, original sound, originals untouched. Frames are 24 fps source frame numbers, end exclusive.",
+ "castle": {
+  "file": "../../story/media/g-castle.mp4",
+  "stopAfterFrame": 956,
+  "stopSeconds": 39.875,
+  "why": "from frame 957 the castle film plays its own reception scene (crowd, desk, the man leaving, her eyes); the room must take over before that",
+  "streamCopyCut": "ffmpeg -i g-castle.mp4 -t 39.75 -c copy  -> 956 frames, last frame still the doors (checked)",
+  "backdrop": "enter.jpg (frame 956)"
+ },
+ "stay-1": {
+  "source": "03 - Gold - Stay at reception.mp4",
+  "frames": [
+   312,
+   488
+  ],
+  "seconds": 7.33,
+  "ends": "the porter holds out the mask, last frame before the cut to her"
+ },
+ "stay-lift": {
+  "source": "03 - Gold - Stay at reception.mp4",
+  "frames": [
+   488,
+   506
+  ],
+  "seconds": 0.75,
+  "use": "only when the 3D mask cannot be shown: she lifts it herself"
+ },
+ "stay-2": {
+  "source": "03 - Gold - Stay at reception.mp4",
+  "frames": [
+   506,
+   700
+  ],
+  "seconds": 8.08,
+  "starts": "the mask settled on her face",
+  "ends": "she walks into the great hall"
+ },
+ "follow": {
+  "seconds": 79.083,
+  "frames": 1898,
+  "bytes": 8848676,
+  "source": "Ninth-Bell-v13.mp4 (1080x1920, 24 fps, 477.04 s) - the editor's own cut from v13, geometry-1849 correction included",
+  "why": "Follow stretch cut as pieces of the editor's v13 master with the editor's own joins: Gold watches the man leave through the arched door, walks out of the line, through the stone corridor and onto the terrace (the corrected corridor-door -> terrace join at v13 frame 8330/8331), the lockout and shoes off, the rear door where Luc lets her in, the spare mask, to the hall threshold. Ends on the last frame before Luc offers his hand ('May I have this dance?' is NOT in this film).",
+  "parts": [
+   {
+    "source": "Ninth-Bell-v13.mp4",
+    "frames": [
+     8091,
+     8960
+    ],
+    "v13_seconds": [
+     337.125,
+     373.333
+    ],
+    "what": "man at the arched door, her close-up, she leaves the line, corridor with mirror, arched door, terrace (editor's corrected join), lockout, shoes off"
+   },
+   {
+    "source": "Ninth-Bell-v13.mp4",
+    "frames": [
+     9696,
+     10725
+    ],
+    "v13_seconds": [
+     404.0,
+     446.875
+    ],
+    "what": "terrace walk barefoot, rear door, Luc: 'Thank you.' ... 'Coming in the back way?' ... masks on, walk to the hall threshold; ends the frame before the dance shot"
+   }
+  ],
+  "cut_out": {
+   "frames": [
+    8960,
+    9696
+   ],
+   "v13_seconds": [
+    373.333,
+    404.0
+   ],
+   "what": "Silver's side (man in the silver mask, envelope, mask), 736 frames = 30.67 s, no Gold; hard cut both sides (frame diffs 58 and 32)."
+  },
+  "made_from": "ONE encode from v13: exact frame trims (video+audio by sample), concat, whole 1080x1920 frame scaled to 720x1280 (lanczos), x264 slow CRF 26, AAC 80k 44.1k stereo, +faststart, v13's own sound, 8 ms audio fades at the head, join and tail. No crop, zoom, upscale or sharpen, no music.",
+  "heard_by_whisper": [
+   "Thank you.",
+   "Coming in the back way?",
+   "I noticed you the second you pulled up.",
+   "We better make sure you look like you belong.",
+   "So, do you always carry a second mask?",
+   "First time I've been glad I did."
+  ],
+  "not_heard": "May I have this dance?",
+  "joins_in_film": [
+   "v13 8960 -> 9696 (our cut-out of Silver's side; terrace to terrace)"
+  ]
+ },
+ "follow_v9build": {
+  "file": "../work/follow-v9build.mp4",
+  "note": "previous assembled build, kept for comparison",
+  "seconds": 73.29,
+  "frames": 1759,
+  "bytes": 8354826
+ }
+}

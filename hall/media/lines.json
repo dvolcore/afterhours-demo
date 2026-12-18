@@ -1,0 +1,138 @@
+{
+ "film": "media/address.mp4 (page copy of ~/Desktop/Afterhours-Upgrade/output/belladonna-kling-clean-17r/Belladonna-Phone.mp4, same timing, 86.875 s)",
+ "how": "whisper-cli ggml-small.en, word times (-ml 1 -sow) on the whole track and again on 65-73.5 s and 79.8-86.9 s; start and end seconds of the two invitation lines and the last line checked against the speech energy at 25 ms steps (whisper's word edges there were up to 1.3 s off). Spelling as written in Shots.md.",
+ "lines": [
+  {
+   "start": 0.0,
+   "end": 9.56,
+   "text": "Good evening. I'm Belladonna. Welcome to the Blind Court."
+  },
+  {
+   "start": 9.56,
+   "end": 14.44,
+   "text": "Some of you spent a fortune putting your name on a building."
+  },
+  {
+   "start": 14.44,
+   "end": 20.52,
+   "text": "I'm going to ask you to keep it to yourself for one night."
+  },
+  {
+   "start": 20.52,
+   "end": 28.5,
+   "text": "Give someone a chance to want you before they find out what you're worth."
+  },
+  {
+   "start": 28.5,
+   "end": 36.32,
+   "text": "For two hundred years, the families of this Court have done each other favors."
+  },
+  {
+   "start": 36.32,
+   "end": 44.12,
+   "text": "Once every five years, we give our guests a chance to earn one."
+  },
+  {
+   "start": 44.12,
+   "end": 50.32,
+   "text": "At our last ball, a man asked to attend his own funeral."
+  },
+  {
+   "start": 50.32,
+   "end": 53.44,
+   "text": "We arranged it."
+  },
+  {
+   "start": 53.44,
+   "end": 59.1,
+   "text": "He was a little disappointed by the turnout."
+  },
+  {
+   "start": 59.1,
+   "end": 65.7,
+   "text": "Open the last door in this house and the Court owes you one favor."
+  },
+  {
+   "start": 65.7,
+   "end": 68.4,
+   "text": "Look at the seal on your invitation."
+  },
+  {
+   "start": 69.88,
+   "end": 70.6,
+   "text": "That's your key."
+  },
+  {
+   "start": 72.55,
+   "end": 77.0,
+   "text": "For now, dance with anyone who'll have you."
+  },
+  {
+   "start": 77.0,
+   "end": 80.76,
+   "text": "Most people watch who dances with whom."
+  },
+  {
+   "start": 80.78,
+   "end": 83.25,
+   "text": "I watch where their eyes go."
+  }
+ ],
+ "cues": {
+  "look": {
+   "word": "Look",
+   "t": 65.7
+  },
+  "seal": {
+   "word": "seal",
+   "t": 66.25
+  },
+  "thats": {
+   "word": "That's",
+   "t": 69.88
+  },
+  "key": {
+   "word": "key",
+   "t": 70.4
+  },
+  "forNow": {
+   "word": "For now",
+   "t": 72.55
+  },
+  "lastLineEnd": {
+   "word": "go.",
+   "t": 83.25
+  },
+  "chord": {
+   "what": "first live string chord, rising to the end",
+   "t": 84.4
+  },
+  "end": 86.875
+ },
+ "picture": {
+  "S1 masked man lowers eyes to invitation": [
+   65.67,
+   68.92
+  ],
+  "seal insert, envelope close-up": [
+   68.92,
+   71.04
+  ],
+  "Belladonna full length, invitation in hand": [
+   71.04,
+   76.04
+  ],
+  "the couple smiling": [
+   76.04,
+   79.79
+  ],
+  "Belladonna close": [
+   79.79,
+   84.33
+  ],
+  "the whole Court, wide, her back to camera at the foot of the frame": [
+   84.33,
+   86.875
+  ]
+ }
+}

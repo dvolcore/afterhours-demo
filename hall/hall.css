@@ -1,0 +1,157 @@
+/* THE GREAT HALL: Belladonna's address. Everything sits under .ahh; nothing here touches the page outside it.
+   House colours: black #08090b, surface #141518, oxblood #8c1228, ruby #d83b4d, silver #c8cdd5, gilt #e0c17f #f5dfac #caaa67, cream #f7f4ef */
+.ahh{position:absolute;inset:0;overflow:hidden;z-index:6;color:#f7f4ef;font:500 16px/1.45 Manrope,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;overflow:clip}   /* clip, not only hidden: nothing here can ever be scrolled out of place by a focus or a tap */
+.ahh *{box-sizing:border-box}
+.ahh [hidden]{display:none!important}
+.ahh img{-webkit-user-drag:none;user-drag:none}
+.ahh button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:manipulation}
+.ahh button:focus-visible{outline:2px solid #f5dfac;outline-offset:3px}
+.ahh-veil{position:absolute;inset:0;background:#08090b;opacity:1;transition:opacity .6s}
+.ahh-veil.off{opacity:0}
+.ahh.worn .ahh-veil{opacity:0;transition:none}
+.ahh.worn .ahh-box>.ahh-first{transition:opacity .9s ease}
+.ahh.calm.worn .ahh-box>.ahh-first{transition:none}
+.ahh-back{position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);object-fit:cover;filter:blur(14px) brightness(.32) saturate(.8);opacity:0;transition:opacity .5s}
+.ahh-back.on{opacity:1}
+
+/* the film's own frame: the same box every film in the demo uses (top of the screen, 9:16, never cropped) */
+.ahh-box{position:absolute;top:0;left:50%;height:min(100cqh,177.778cqw);aspect-ratio:9/16;transform:translateX(-50%);overflow:hidden;overflow:clip}
+.ahh-box>img,.ahh-box>video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;opacity:0}
+.ahh-box>.on{opacity:1}
+.ahh-hit{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.ahh-held{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,9,11,.42);pointer-events:none;z-index:3;animation:ahh-fade .2s both}
+.ahh-held svg{width:84px;height:84px;padding:24px 20px 24px 26px;border-radius:50%;background:rgba(12,8,9,.66);fill:#f7f4ef}
+
+/* the mask, rising (the flat way) */
+.ahh-box.dark{background:#08090b}
+.ahh-box>img.ahh-rise{width:auto;height:auto;inset:auto;left:0;top:0;object-fit:fill}
+.ahh-rise{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;z-index:4;pointer-events:none;will-change:transform,opacity;filter:contrast(1.22) saturate(1.05);mix-blend-mode:lighten}
+
+/* through the eye openings */
+.ahh-eyes{position:absolute;inset:0;z-index:5;opacity:0;transition:opacity .55s}
+.ahh-eyes.on{opacity:1}
+.ahh-eyes svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ahh-push{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.ahh-eyes svg{transform-origin:50% 54%;will-change:transform}
+/* the prompt: display type, full cream, inside the picture, under the eyes */
+.ahh-say{position:absolute;left:18px;right:18px;top:73%;z-index:7;text-align:center;pointer-events:none}
+.ahh-say h2{margin:0;font:500 clamp(34px,11.4cqw,46px)/1.04 "Cormorant Garamond",Georgia,serif;letter-spacing:.005em;color:#f7f4ef;text-shadow:0 2px 18px rgba(0,0,0,.9),0 0 38px rgba(224,193,127,.35);animation:ahh-in .6s .1s cubic-bezier(.2,.7,.2,1) both}
+.ahh-say.gone{opacity:0;transition:opacity .35s}
+
+/* the controls: the same as every other film in the demo */
+.ahh-bar{position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;display:flex;gap:8px;z-index:9}
+.ahh-bar button{min-width:44px;height:44px;border-radius:22px;background:rgba(12,8,9,.55);padding:0 14px;font-size:14px;font-weight:600;display:grid;place-items:center;color:#f3e8dc}
+.ahh-bar svg{width:20px;height:20px}
+
+/* her invitation, in her hand at the foot of the screen, seal up */
+.ahh-inv{position:absolute;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));width:34%;aspect-ratio:844/1183;z-index:4;perspective:520px;pointer-events:none;visibility:hidden;transition:opacity .35s}
+.ahh.calm .ahh-inv{transition:none}
+.ahh-inv.on{visibility:visible;pointer-events:auto;touch-action:none}
+.ahh-card{position:absolute;inset:0;transform-origin:50% 100%;transform:rotateX(calc(26deg + var(--tx,0deg))) rotateY(var(--ty,0deg));transition:transform .35s cubic-bezier(.2,.7,.2,1);filter:drop-shadow(0 -6px 22px rgba(0,0,0,.65))}
+.ahh-inv.touch .ahh-card{transition:transform .08s linear}
+.ahh-card>img{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:2px;filter:brightness(.9) sepia(.12)}
+.ahh-card .ahh-wax{position:absolute;left:30%;top:22%;right:auto;bottom:auto;width:40%;height:auto;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}
+.ahh-sheen{position:absolute;inset:2%;background:linear-gradient(105deg,transparent 40%,rgba(255,238,200,.75) 50%,transparent 60%) no-repeat;background-size:300% 100%;background-position:150% 0;mix-blend-mode:soft-light;pointer-events:none;opacity:0}
+.ahh-star{position:absolute;left:56%;top:19%;width:22%;aspect-ratio:1;pointer-events:none;opacity:0;transform:scale(.3);background:radial-gradient(closest-side,rgba(255,244,214,.95),rgba(245,223,172,.35) 40%,transparent 72%)}
+.ahh-star::before,.ahh-star::after{content:"";position:absolute;left:50%;top:50%;width:150%;height:3px;margin:-1.5px 0 0 -75%;background:linear-gradient(90deg,transparent,#fff6dc 50%,transparent);border-radius:2px}
+.ahh-star::after{transform:rotate(90deg)}
+
+/* the hook */
+.ahh-hook{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;justify-content:flex-end;padding:0 26px calc(20px + env(safe-area-inset-bottom));background:linear-gradient(rgba(8,9,11,0) 34%,rgba(8,9,11,.62) 58%,rgba(8,9,11,.93) 84%);animation:ahh-fade .8s both}
+.ahh-hook h2{margin:0 0 10px;font:italic 500 clamp(30px,9.4cqw,36px)/1.05 "Cormorant Garamond",Georgia,serif;color:#f5dfac;letter-spacing:.01em;text-shadow:0 2px 16px rgba(0,0,0,.7)}
+.ahh-lines{display:grid}
+.ahh .ahh-line{position:relative;min-height:50px;width:100%;text-align:left;padding:9px 0 9px 28px;font:500 clamp(19px,6.2cqw,23px)/1.15 "Cormorant Garamond",Georgia,serif;color:#f7f4ef;border-top:1px solid rgba(202,170,103,.28);transition:opacity .45s,color .3s,max-height .5s,padding .5s;max-height:120px;overflow:hidden}
+.ahh .ahh-line:last-child{border-bottom:1px solid rgba(202,170,103,.28)}
+.ahh .ahh-line::before{content:"";position:absolute;left:5px;top:50%;width:7px;height:7px;margin-top:-3.5px;transform:rotate(45deg);border:1px solid #caaa67;transition:background .3s,transform .3s}
+.ahh .ahh-line::after{content:"";position:absolute;left:28px;right:100%;bottom:9px;height:1px;background:linear-gradient(90deg,#e0c17f,rgba(224,193,127,0));transition:right .45s cubic-bezier(.2,.7,.2,1)}
+.ahh .ahh-line:hover::after,.ahh .ahh-line:focus-visible::after{right:18%}
+.ahh .ahh-line:focus-visible{outline:none;color:#f5dfac}.ahh .ahh-line:focus-visible::before{background:rgba(224,193,127,.5)}
+.ahh .ahh-line:active,.ahh .ahh-line.pick{color:#f5dfac}.ahh .ahh-line.pick::before{background:#e0c17f;transform:rotate(45deg) scale(1.15)}
+.ahh .ahh-line.drop{opacity:0;max-height:0;min-height:0;padding-top:0;padding-bottom:0;border-color:transparent;pointer-events:none}
+.ahh .ahh-lines.done .ahh-line{pointer-events:none;border-color:transparent}
+.ahh-in{animation:ahh-in .55s cubic-bezier(.2,.7,.2,1) both}.ahh-in2{animation-delay:.12s}.ahh-in3{animation-delay:.24s}.ahh-in4{animation-delay:.36s}
+.ahh-ans{margin:12px 0 0;font:italic 500 22px/1.25 "Cormorant Garamond",Georgia,serif;color:#f7f4ef;text-wrap:pretty;text-shadow:0 2px 12px rgba(0,0,0,.7)}
+.ahh-close{margin:14px 0 2px;font:500 13px/1.5 Manrope,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#e0c17f}
+.ahh-tap{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.ahh-warm{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 80% 55% at 50% 58%,rgba(255,205,130,.22),rgba(255,205,130,0) 70%);mix-blend-mode:screen;opacity:0;transition:opacity 2.4s}
+.ahh-warm.go{opacity:1}
+
+.ahh-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@keyframes ahh-fade{from{opacity:0}}
+@keyframes ahh-in{from{opacity:0;transform:translateY(12px)}}
+.ahh.calm *,.ahh.calm *::before,.ahh.calm *::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important}
+.ahh.calm .ahh-card{transition:none}
+
+/* THE FAVORS, EXPLAINED: laid over the held cutaway, dimmed. The struck mark is the Stakes screen's own (same two strokes, same gilt, same draw). */
+.ahh-fav{position:absolute;inset:0;z-index:7;opacity:0;transition:opacity .5s;background:radial-gradient(ellipse 90% 70% at 50% 46%,rgba(8,9,11,.80),rgba(8,9,11,.93) 100%)}
+.ahh-fav.on{opacity:1}
+.ahh-ftap{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+.ahh-fin{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;padding:calc(64px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom));pointer-events:none}
+.ahh-art{position:relative;flex:0 0 auto;width:min(100%,330px);height:clamp(214px,35cqh,300px)}
+.ahh.tight .ahh-art{height:206px}
+.ahh.tight .ahh-doorwrap{width:68px;margin-left:-34px}
+.ahh-frows{position:absolute;left:0;right:0;bottom:0;display:grid;gap:10px;opacity:0;transform:translateY(14px);transition:opacity .6s .15s,transform .6s .15s}
+[data-b="2"] .ahh-frows,[data-b="3"] .ahh-frows{opacity:1;transform:none}
+.ahh-frow{position:relative;display:flex;align-items:center;gap:12px;min-height:50px;padding:6px 16px;border-radius:14px;background:linear-gradient(180deg,rgba(26,27,31,.9),rgba(14,15,18,.94));border:1px solid rgba(224,193,127,.28);box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05);overflow:hidden}
+.ahh-rl{flex:0 0 64px;font:700 10.5px/1.2 Manrope,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(200,205,213,.7)}
+.ahh-xs{display:flex;gap:10px;align-items:center;flex:1;justify-content:center}
+.ahh-x{width:27px;height:27px;flex:none;overflow:visible}
+.ahh-x path{fill:none;stroke:rgba(200,205,213,.46);stroke-width:2.8;stroke-linecap:round;transition:stroke .25s,filter .4s}
+.ahh-x.lit path{stroke:#f5dfac;filter:drop-shadow(0 0 3px rgba(224,193,127,.75))}
+[data-b="2"] .ahh-fa .ahh-x.lit path,[data-b="3"] .ahh-fa .ahh-x.lit path{animation:ahh-draw .34s cubic-bezier(.3,.7,.2,1) both;animation-delay:calc(.7s + var(--i) * .22s)}
+[data-b="2"] .ahh-fa .ahh-x.lit path+path,[data-b="3"] .ahh-fa .ahh-x.lit path+path{animation-delay:calc(.77s + var(--i) * .22s)}
+.ahh-fa .ahh-x.lit path{stroke:rgba(200,205,213,.46);filter:none}
+[data-b="2"] .ahh-fa .ahh-x.lit path,[data-b="3"] .ahh-fa .ahh-x.lit path{stroke:#f5dfac;filter:drop-shadow(0 0 3px rgba(224,193,127,.75))}
+.ahh-fb .ahh-x.lit path{stroke:rgba(200,205,213,.46);filter:none}
+[data-b="3"] .ahh-fb .ahh-x.lit path{stroke:#f5dfac;filter:drop-shadow(0 0 3px rgba(224,193,127,.75));animation:ahh-draw .34s cubic-bezier(.3,.7,.2,1) both;animation-delay:calc(.9s + var(--i) * .2s)}
+[data-b="3"] .ahh-fb .ahh-x.lit path+path{animation-delay:calc(.97s + var(--i) * .2s)}
+@keyframes ahh-draw{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
+/* the other row, under wax, until the two rows meet */
+.ahh-wcover{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(100deg,#3a0a14,#8c1228 55%,#4a0d18);transition:transform .9s .1s cubic-bezier(.5,0,.3,1),opacity .6s .3s;box-shadow:inset 0 0 0 1px rgba(245,223,172,.25)}
+.ahh-wcover img{width:46px;height:auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+[data-b="3"] .ahh-wcover{transform:translateY(-110%) rotate(-3deg);opacity:0}
+/* beyond the matched mark: the marks above glow as the rows meet */
+[data-b="3"] .ahh-x:not(.lit) path{stroke:#e0c17f;animation:ahh-glow 2.2s 1.8s ease-in-out infinite alternate}
+[data-b="3"].alltop .ahh-x path{animation:ahh-glow 2.2s 1.8s ease-in-out infinite alternate}
+@keyframes ahh-glow{from{stroke:rgba(224,193,127,.35);filter:drop-shadow(0 0 0 rgba(224,193,127,0))}to{stroke:#f5dfac;filter:drop-shadow(0 0 7px rgba(245,223,172,.95))}}
+/* the seal that turns over */
+.ahh-coinwrap{position:absolute;left:50%;top:50%;width:min(36cqw,132px);aspect-ratio:1;margin:calc(min(36cqw,132px) / -2) 0 0 calc(min(36cqw,132px) / -2);perspective:520px;opacity:0;transition:opacity .5s,transform .8s cubic-bezier(.5,0,.3,1);filter:drop-shadow(0 10px 18px rgba(0,0,0,.65))}
+.ahh-coin{position:absolute;inset:0;transform-style:preserve-3d}
+.ahh-coin>div{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.ahh-coin svg{width:100%;height:100%;display:block}
+.ahh-cb{transform:rotateY(180deg)}
+[data-b="1"] .ahh-coinwrap{opacity:1}
+[data-b="1"] .ahh-coin{animation:ahh-turn 1.9s .15s cubic-bezier(.2,.7,.2,1) both}
+@keyframes ahh-turn{from{transform:translateY(24px) rotateX(18deg) rotateY(0)}55%{transform:translateY(-16px) rotateX(10deg) rotateY(330deg)}to{transform:translateY(0) rotateX(0) rotateY(540deg)}}
+[data-b="2"] .ahh-coinwrap,[data-b="3"] .ahh-coinwrap{opacity:0;transform:scale(.35) translateY(-70px)}
+[data-b="2"] .ahh-coin,[data-b="3"] .ahh-coin{transform:rotateY(540deg)}
+/* the door in the dark, a hand's width ajar */
+.ahh-doorwrap{position:absolute;left:50%;top:0;width:82px;margin-left:-41px;opacity:0;transition:opacity .6s}
+.ahh-door{display:block;width:100%;height:auto;overflow:visible}
+.ahh-dleaf{transform-box:view-box;transform-origin:14px 50px;transition:transform 1.6s 1s cubic-bezier(.3,.6,.2,1)}
+.ahh-dspill{transition:opacity 1.6s 1s}
+[data-b="3"] .ahh-doorwrap{opacity:1}
+[data-b="3"] .ahh-dleaf{transform:scaleX(.62)}
+[data-b="3"] .ahh-dspill{opacity:.5}
+/* the words, one beat at a time, in the castle's voice */
+.ahh-ft{display:grid;margin-top:18px;width:min(100%,340px);flex:0 0 auto}
+.ahh-fl{grid-area:1/1;margin:0;text-align:center;font:500 clamp(22px,6.7cqw,27px)/1.2 "Cormorant Garamond",Georgia,serif;color:#f7f4ef;text-wrap:balance;text-shadow:0 2px 14px rgba(0,0,0,.8);opacity:0;transform:translateY(10px);transition:opacity .55s,transform .55s;pointer-events:none}
+.ahh-fl span{display:block;color:#f5dfac;margin-bottom:3px}
+.ahh-fl em{font-style:normal}
+[data-b="3"] .ahh-fl[data-n="3"] em{font-style:italic;color:#f5dfac}
+[data-b="1"] .ahh-fl[data-n="1"],[data-b="2"] .ahh-fl[data-n="2"],[data-b="3"] .ahh-fl[data-n="3"]{opacity:1;transform:none}
+.ahh-fdots{display:flex;gap:9px;margin:16px 0 0;flex:0 0 auto}
+.ahh-fdots i{width:7px;height:7px;transform:rotate(45deg);border:1px solid #caaa67;opacity:.55;transition:background .3s,opacity .3s}
+[data-b="1"] .ahh-fdots i:nth-child(-n+1),[data-b="2"] .ahh-fdots i:nth-child(-n+2),[data-b="3"] .ahh-fdots i{background:#e0c17f;opacity:1}
+.ahh-go{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);min-width:176px;min-height:48px;padding:0 30px;border-radius:24px;pointer-events:auto;font:600 14px/1 Manrope,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f7f4ef;background:linear-gradient(180deg,#8c1228,#5d0c1c);border:1px solid rgba(245,223,172,.55);box-shadow:0 8px 22px rgba(0,0,0,.55),0 0 22px rgba(216,59,77,.25),inset 0 1px 0 rgba(245,223,172,.3);animation:ahh-in .5s cubic-bezier(.2,.7,.2,1) both}
+.ahh-go:active{transform:translateX(-50%) translateY(2px)}
+.ahh.calm .ahh-fav *,.ahh.calm .ahh-fav{transition:none!important;animation:none!important}
+.ahh.calm .ahh-fa .ahh-x.lit path,.ahh.calm .ahh-fb .ahh-x.lit path{stroke-dasharray:none!important}
+.ahh.calm .ahh-coin{transform:rotateY(540deg)!important}
+
+/* short screens: the hook reaches up only as far as it must */
+.ahh.tight .ahh-hook{padding:0 22px calc(8px + env(safe-area-inset-bottom))}
+.ahh.tight .ahh-hook h2{font-size:26px;margin:0 0 2px}
+.ahh.tight .ahh-line{min-height:44px;padding-top:4px;padding-bottom:4px;font-size:18px}
+.ahh.tight .ahh-ans{font-size:18px;margin-top:6px}
+.ahh.tight .ahh-close{margin-top:8px;font-size:11.5px}

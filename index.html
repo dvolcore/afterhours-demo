@@ -57,12 +57,28 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* texts-v2 */
 .m.emo{background:none!important;padding-top:2px!important;padding-bottom:2px!important}.m.emo>span:not(.tap){background:none!important;padding:0 2px!important;font-size:46px;line-height:1.15;letter-spacing:.02em}.m.emo::before,.m.emo::after,.m.emo>span:not(.tap)::before,.m.emo>span:not(.tap)::after{display:none!important}
 .tap.mine{left:auto!important;right:-14px!important;background:#34c759!important;--tapbg:#34c759}.tap.ha b{font:800 8.5px/8.5px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:.02em;color:#6b6b70;transform:rotate(-10deg);display:block;text-align:center}.tap.mine.ha b{color:#fff}
-</style><link rel="stylesheet" href="first/meter.css"></head><body><main id="stage">
+</style><link rel="stylesheet" href="first/meter.css"><link rel="stylesheet" href="room/look/look.css"><link rel="stylesheet" href="climb/climb.css"></head><body><main id="stage">
 <div id="film"><img id="still" alt=""><video playsinline webkit-playsinline preload="auto"></video><video playsinline webkit-playsinline preload="auto"></video><button id="hit" aria-label="Pause the film" tabindex="-1" hidden></button><div id="held" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l13-7.500z"/></svg></div></div><div id="dim"></div><div class="shade"></div>
 <div class="top" hidden><button id="snd" aria-label="Turn sound off"></button><span class="right"><button id="pause" aria-label="Pause"></button><button id="skip">Skip</button></span></div><div id="ui"></div></main>
 <script src="first/meter.js"></script>
-<script src="front/castle.js"></script><script src="first/stakes.js"></script><script src="front/front.js"></script><script src="score/score.js"></script>
+<script src="front/castle.js"></script><script src="first/stakes.js"></script><script src="front/front.js"></script><script id="ah3d-loader">window.AH3D={three:'obj/three.ah.js',env:"obj/envelope/media/",p:null,ok:false,
+ load(){if(this.p)return this.p;if(matchMedia("(prefers-reduced-motion: reduce)").matches)return Promise.resolve(false);
+  const me=this,t=window.AHTHREE?Promise.resolve(true):new Promise(r=>{let x=document.querySelector("script[data-ahthree]");if(!x){x=document.createElement("script");x.src=me.three;x.dataset.ahthree="1";document.head.appendChild(x)}
+   x.addEventListener("load",()=>r(!!window.AHTHREE));x.addEventListener("error",()=>{x.remove();r(false)})});
+  this.p=t.then(ok=>{if(!ok)throw 0;return window.ahEnvelope&&window.ahEnvelope.preload?window.ahEnvelope.preload({media:me.env,three:me.three}):true}).then(v=>{me.ok=!!v;if(!v)me.p=null;return v}).catch(()=>{this.p=null;return false});return this.p},
+ push(bd,ui,ms=600){const h=ui.getBoundingClientRect(),r=bd&&bd.getBoundingClientRect&&bd.getBoundingClientRect().width?bd.getBoundingClientRect():h;let fw=r.width,fh=r.height;if(fw/fh>9/16)fw=fh*9/16;else fh=fw*16/9;
+  const fx=r.left+(r.width-fw)/2-h.left,fy=r.top+(r.height-fh)/2-h.top,band={x:fx+fw*.45,y:fy+fh*.305,h:fh*.09},d=document.createElement("div"),c=document.createElement("canvas"),k=document.createElement("div"),q=Math.min(2,devicePixelRatio||1);
+  d.style.cssText="position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden";c.width=Math.round(fw*q);c.height=Math.round(fh*q);Object.assign(c.style,{position:"absolute",left:fx+"px",top:fy+"px",width:fw+"px",height:fh+"px",transformOrigin:(band.x-fx)+"px "+(band.y-fy)+"px"});
+  let drawn=true;try{c.getContext("2d").drawImage(bd,0,0,c.width,c.height)}catch(e){drawn=false}k.style.cssText="position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 72% 11% at "+band.x+"px "+band.y+"px,rgba(6,6,8,.50),rgba(6,6,8,.97))";const k2=document.createElement("div");k2.style.cssText="position:absolute;inset:0;opacity:0;background:#08090b";
+  if(drawn)d.append(c);d.append(k,k2);ui.append(d);c.animate([{transform:"scale(1)"},{transform:"scale(1.255)"}],{duration:ms,easing:"cubic-bezier(.45,0,.75,1)",fill:"forwards"});k.animate([{opacity:0},{opacity:1}],{duration:ms,easing:"ease-in",fill:"forwards"});
+  k2.animate([{opacity:0,offset:0},{opacity:0,offset:Math.max(0,1-500/ms)},{opacity:.55,offset:1}],{duration:ms,easing:"ease-in",fill:"forwards"});
+  return{el:d,band,done:new Promise(r=>setTimeout(r,ms))}},
+ reveal(host,band,ms=650){return new Promise(res=>{const H=host.clientHeight||844,t0=performance.now(),f=()=>{const t=Math.min(1,(performance.now()-t0)/ms),e=t*t*(3-2*t),s=band.h/2+e*H*1.1,g="linear-gradient(to bottom,transparent "+(band.y-s-70)+"px,#000 "+(band.y-s)+"px,#000 "+(band.y+s)+"px,transparent "+(band.y+s+70)+"px)";
+  host.style.webkitMaskImage=host.style.maskImage=g;host.style.opacity=Math.min(1,t*2.2);if(t<1)requestAnimationFrame(f);else{host.style.webkitMaskImage=host.style.maskImage="";host.style.opacity=1;res()}};f()})},
+ quick(host,o){if(host.dataset.quick)return;host.dataset.quick=1;host.animate([{opacity:getComputedStyle(host).opacity},{opacity:0}],{duration:220,fill:"forwards"}).finished.then(()=>o.destroy(),()=>o.destroy())}};
+addEventListener("load",()=>setTimeout(()=>AH3D.load(),200))</script><script src="obj/envelope/envelope.js"></script><script src="obj/silk/silk.js"></script><script src="score/score.js"></script><script src="join/join.js"></script>
 <script>
+/*join*/window.AHFX=window.AHFX||{ambient(){},init(){}};
 const $=(s,r=document)=>r.querySelector(s),ui=$('#ui'),film=$('#film'),still=$('#still'),vids=[...film.querySelectorAll('video')],shade=$('.shade'),dim=$('#dim'),topBar=$('.top');
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,wait=ms=>new Promise(r=>setTimeout(r,ms)),M=n=>`media/${n}.mp4`;
 let cur=0,muted=false,ended=null,seen={phone:false},ac=null,run=0;
@@ -89,7 +105,7 @@ addEventListener('keydown',e=>{if(e.code==='Space'&&ended&&e.target.tagName!=='B
 const icon=()=>{$('#snd').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path fill="currentColor" stroke="none" d="M2 9h4l6-5v16l-6-5H2z"/><path d="${muted?'M16 9l6 6M22 9l-6 6':'M15.5 8.5q3 3.5 0 7M18.5 5.5q6 6.500 0 13'}"/></svg>`;$('#snd').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off')};icon();
 $('#snd').onclick=e=>{if(e?.detail)e.currentTarget.blur();muted=!muted;vids.forEach(v=>v.muted=muted);icon()};
 const el=h=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
-const ask=(title,opts)=>new Promise(r=>{const a=el(`<div class="ask">${title?`<h2 class="in">${title}</h2>`:''}${opts.map((o,i)=>`<button class="card-btn in in${i+2}">${o}</button>`).join('')}</div>`);a.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{a.remove();r(i)});ui.append(a);shade.style.opacity=1});
+const ask=(title,opts,o={})=>new Promise(r=>{/*join*/const a=el(`<div class="ask">${title?`<h2 class="in">${title}</h2>`:''}${o.sub?`<p class="in in2" style="margin:0;color:var(--soft)">${o.sub}</p>`:''}${opts.map((x,i)=>`<button class="card-btn in in${i+(o.sub?3:2)}">${x}</button>`).join('')}</div>`);a.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{a.remove();r(i)});ui.append(a);shade.style.opacity=1});
 /* the wax is the button */
 async function breakSeal(){shade.style.opacity=1;const f=film.getBoundingClientRect(),s=$('#stage').getBoundingClientRect(),d=f.width*.50,b=el(`<button id="wax" aria-label="Break the seal" style="width:${d}px;height:${d}px;left:${f.left-s.left+f.width*.537-d/2}px;top:${f.top-s.top+f.height*.517-d/2}px"></button>`),h=el('<div class="ask"><h2 class="in">Break the seal.</h2></div>');ui.append(b,h);b.focus({preventScroll:true});await new Promise(r=>b.onclick=r);b.classList.add('hit');h.remove();navigator.vibrate?.(18);await play('2-seal','3-decides')}
 /* texting */
@@ -128,31 +144,118 @@ async function texting(script,done){seen.phone=true;dim.style.opacity=.5;
 let kit=null;const cardKit=()=>kit??=import('./cards/cards.js').then(m=>{const s=m.makeSound();return{...m,snd:{get on(){return!muted},play:(...a)=>{s.on=!muted;s.play(...a)}}}});
 const held=async(title,mount)=>{const k=await cardKit(),w=el(`<div class="hold${title?'':' bare'}">${title?`<h2 class="in">${title}</h2>`:''}<div></div></div>`);ui.append(w);let off;await new Promise(r=>{off=mount(k,w.lastElementChild,r)});w.classList.add('away');await wait(calm?20:420);off();w.remove()};
 /* the card: look at the front, turn it over, read the back, then the slip behind it */
-async function invitation(){fx.card();await held('',(k,h,done)=>{let seen=false;return k.mountInvitation(h,{front:'cards/media/card-front.webp',back:'cards/media/card-back.webp',side:'gold'},{onTurn:f=>{if(f==='back'&&!seen){seen=true;setTimeout(()=>{const b=el('<button class="ah-btn">Something’s behind it</button>');b.onclick=done;h.querySelector('.ah-row').append(b)},calm?0:1600)}}},{sound:k.snd,calm})});
- dim.style.opacity=.66;const s=el('<div id="read"><div id="slip" class="alone"><img src="media/slip.webp" alt="E. Langford. 10:30 PM. Front entrance, Langford, Shaw and Price."></div></div>');ui.append(s);fx.slip();await wait(calm?60:1100);await ask('A car, tonight. In her boss’s name.',['Don’t shred it'])}
+async function invitation(){/*3d-envelope*/const flat=async()=>{fx.card();await held('',(k,h,done)=>{let seen=false;return k.mountInvitation(h,{front:'cards/media/card-front.webp',back:'cards/media/card-back.webp',side:'gold'},{onTurn:f=>{if(f==='back'&&!seen){seen=true;setTimeout(()=>{const b=el('<button class="ah-btn">Something’s behind it</button>');b.onclick=done;h.querySelector('.ah-row').append(b)},calm?0:1600)}}},{sound:k.snd,calm})});
+ dim.style.opacity=.66;const s=el('<div id="read"><div id="slip" class="alone"><img src="media/slip.webp" alt="E. Langford. 10:30 PM. Front entrance, Langford, Shaw and Price."></div></div>');ui.append(s);fx.slip();await wait(calm?60:1100);await ask('A car, tonight. In her boss’s name.',['Don’t shred it'])};
+ if(calm||typeof window.ahEnvelope!=='function'||!window.AH3D)return flat();
+ const rest=async()=>{dim.style.opacity=.66;const s=el('<div id="read"><div id="slip" class="alone"><img src="media/slip.webp" alt="E. Langford. 10:30 PM. Front entrance, Langford, Shaw and Price."></div></div>');ui.append(s);fx.slip();await wait(calm?60:1100);await ask('A car, tonight. In her boss’s name.',['Don’t shred it'])};
+ const host=el('<div data-score="seal" style="position:absolute;inset:0;z-index:6"></div>');/*join*/ui.append(host);
+ const o=window.ahEnvelope(host,{media:AH3D.env,three:AH3D.three,calm,timeout:AH3D.ok?2500:1000,sound:{on:()=>!muted,ctx:()=>ac},backdrop:still.classList.contains('on')?still:vids[cur],ask:(t,a,h)=>{const q=ask(t,a,{host:h});const e=[...ui.children].reverse().find(x=>x.classList.contains('ask'));if(e)e.style.zIndex=9;return q}});
+ if(!(await o.ready)){o.destroy();host.remove();return flat()}
+ window.AHFX?.ambient?.(.7);const how=await o.done;window.AHFX?.ambient?.(0);const at=o.stage;o.destroy();host.remove();if(how!=='ok')return at==='back'||at==='slip'?rest():flat()}
 const WISH=[{id:'w1',heat:1,text:'Long, slow kissing with no plan to go any further'},{id:'w2',heat:2,text:'A full-body massage with warm oil and no deadline'},{id:'w3',heat:3,text:'Being told exactly what to do in a low voice'},{id:'w4',heat:4,text:'Blindfolded and touched with everything: mouth, hands, ice and heat'},{id:'w5',heat:4,text:'Being tied and teased until you beg'}];
 async function wish(){await held('Bring one thing you’ve never dared to ask for.',(k,h,done)=>k.mountHand(h,{wishes:WISH},{onSealed:w=>(window.ahSpice&&ahSpice.sealed(w),setTimeout(done,calm?500:1900))},{sound:k.snd,calm}));shade.style.opacity=0;
  const n=el('<div class="ask wished"><h2 class="in">Sealed, and in her bag. Somebody gets one guess tonight.</h2></div>');shade.style.opacity=1;ui.append(n);await wait(calm?900:2600);n.remove()}
 /* the silk: pull it away to see where she is */
-async function silk(){const s=el('<div id="silk"><div class="cloth"></div><div class="ask"><h2 class="in">“You can look now.”</h2><button class="card-btn in in2" style="text-align:center">Take it off</button></div></div>');ui.append(s);const c=$('.cloth',s);let x=0,y=0,sx=0,sy=0,down=false;
+async function silk(){/*3d-silk*/const flat=async()=>{const s=el('<div id="silk"><div class="cloth"></div><div class="ask"><h2 class="in">“You can look now.”</h2><button class="card-btn in in2" style="text-align:center">Take it off</button></div></div>');ui.append(s);const c=$('.cloth',s);let x=0,y=0,sx=0,sy=0,down=false;
  const put=()=>{c.style.transform=`translate(${x}px,${y}px) rotate(${x*.02}deg) scale(${1-Math.min(.12,Math.hypot(x,y)/3200)},1)`};
  await new Promise(r=>{let over=false;const off=()=>{if(over)return;over=true;fx.silk();$('.ask',s).remove();const l=Math.hypot(x,y)||1,dx=l>20?x/l:.12,dy=l>20?y/l:1;c.style.transition=`transform ${calm?.01:.75}s cubic-bezier(.45,0,.75,.6)`;x+=dx*900;y+=dy*1500;put();setTimeout(r,calm?20:430)};
   s.onpointerdown=e=>{if(e.target.closest('button')||over)return;down=true;sx=e.clientX;sy=e.clientY;s.setPointerCapture(e.pointerId)};s.onpointermove=e=>{if(!down||over)return;x=e.clientX-sx;y=e.clientY-sy;put();if(Math.hypot(x,y)>150)off()};s.onpointerup=s.onpointercancel=()=>{if(!down||over)return;down=false;c.style.transition='transform .4s cubic-bezier(.2,.9,.3,1)';x=y=0;put();setTimeout(()=>c.style.transition='',400)};$('button',s).onclick=off});
- s.style.pointerEvents='none';return s}
+ s.style.pointerEvents='none';return s};
+ if(calm||typeof window.ahSilk!=='function'||!window.AH3D)return flat();
+ const bd=still.classList.contains('on')?still:vids[cur],pre=AH3D.push(bd,ui);
+ const host=el('<div id="silk3d" style="position:absolute;inset:0;z-index:7;opacity:0"></div>');ui.append(host);let lift;const lifted=new Promise(r=>lift=r);
+ const o=window.ahSilk(host,{media:'obj/silk/',three:AH3D.three,calm,sound:{on:()=>!muted,ctx:()=>ac},backdrop:bd,onLift:()=>lift(),
+  clock:()=>{const v=vids.find(v=>v.dataset.n==='g-castle');return v&&v.classList.contains('on')?v.currentTime:null}});
+ const ok=await o.ready;await pre.done;
+ if(!ok){o.destroy();host.remove();setTimeout(()=>pre.el.remove(),400);return flat()}
+ AH3D.reveal(host,pre.band).then(()=>pre.el.remove());
+ if(!(await Promise.race([lifted.then(()=>1),o.done.then(()=>0)]))){o.destroy();host.remove();pre.el.remove();return flat()}
+ host.style.pointerEvents='none';const sk=$('#skip'),quick=()=>AH3D.quick(host,o);sk?.addEventListener('click',quick);const keep=new MutationObserver(()=>{if(host.dataset.quick||host.dataset.gone){keep.disconnect();return}if(!host.isConnected)ui.append(host)});keep.observe(ui,{childList:true});
+ o.done.then(()=>{host.dataset.gone=1;keep.disconnect();sk?.removeEventListener('click',quick);o.destroy();host.remove()});return el('<div></div>')}
 /* Gold's night, and only hers, from the office to the moment she is inside */
-async function finish(){const i=await ask('You’re inside. A man in a dark coat slips out a side door.',['Follow him','Stay at the desk']);ui.replaceChildren(el(`<div class="ask"><h2 class="in">${['You follow. The door is heavier than it looks.','You stay. The porter holds out his hand for your envelope.'][i]}</h2><p class="in in2" style="margin:0;color:var(--soft)">The night goes on from here.</p><button class="card-btn in in3" id="again">Play it again</button></div>`));$('#again').onclick=opening}
-async function goldNight(from){
+/*room*/
+const AHROOM={media:'room/look/media/',cuts:'../room/look/media/',mask:'room/mask/',three:'obj/three.ah.js',p:null,mp:null,tp:null,at:new URLSearchParams(location.search).get('at'),
+ script(src){return new Promise((r,j)=>{const x=document.createElement('script');x.src=src;x.onload=r;x.onerror=()=>{x.remove();j(new Error(src))};document.head.appendChild(x)})},
+ load(){return this.p??=(window.ahReception?Promise.resolve():this.script('room/look/look.js')).then(()=>{if(typeof window.ahReception!=='function')throw 0;return true}).catch(()=>{this.p=null;return false})},
+ three3(){if(window.AHTHREE)return Promise.resolve(true);return this.tp??=new Promise(r=>{let x=document.querySelector('script[data-ahthree]');if(!x){x=document.createElement('script');x.src=this.three;x.dataset.ahthree='1';document.head.appendChild(x)}x.addEventListener('load',()=>r(!!window.AHTHREE));x.addEventListener('error',()=>{x.remove();r(false)});setTimeout(()=>r(!!window.AHTHREE),8000)}).then(ok=>{if(!ok)this.tp=null;return ok})},
+ maskLoad(){if(calm)return Promise.resolve(false);return this.mp??=Promise.all([this.three3(),window.ahMask?1:this.script(this.mask+'mask.js')]).then(([t])=>{fetch(this.mask+'mask.bin').catch(()=>{});return !!t&&typeof window.ahMask==='function'}).catch(()=>false).then(ok=>{if(!ok)this.mp=null;return ok})},
+ /* fetch the room while the film before it plays */
+ warm(){this.load().then(ok=>{if(ok&&!calm)ahReception.warm(this.media)});this.maskLoad()},
+ back:()=>still.classList.contains('on')?still:vids[cur],
+ /* everything in the reception shares the films' own frame (#film): the room, the mask and the films never change size at a hand-off */
+ box(){const a=film.getBoundingClientRect(),o=getComputedStyle(ui).position!=='static'?ui:$('#stage'),u=o.getBoundingClientRect();return `position:absolute;left:${(a.left-u.left).toFixed(1)}px;top:${(a.top-u.top).toFixed(1)}px;width:${a.width.toFixed(1)}px;height:${a.height.toFixed(1)}px`},
+ /* the 3D mask: resolves a clean-up function once it is raised, or null if it cannot be shown. It is shown only once it has drawn, over the film's last frame (no black flash), and it grows from the porter's hands */
+ async mask3(){if(!await this.maskLoad())return null;const h=el(`<div data-score="none" style="${this.box()};z-index:6;opacity:0;transition:opacity .2s"></div>`);ui.append(h);let m=null;
+  try{m=window.ahMask(h,{backdrop:this.back(),calm,sound:{on:()=>!muted,ctx:()=>ac},three:this.three,from:{x:.53,y:.49,w:.52}});if(!(await m.ready)){m.destroy();h.remove();return null}
+   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r))));h.style.opacity=1;await m.done}catch(e){try{m&&m.destroy()}catch(_){}h.remove();return null}
+  return()=>{try{m.destroy()}catch(_){}h.remove()}},
+ /* no 3D (reduced motion, no WebGL, slow load): the mask as a still picture and a real button */
+ async maskStill(){dim.style.opacity=.55;const w=el(`<div data-score="none" style="${this.box()};z-index:5;display:grid;place-items:center;pointer-events:none;mix-blend-mode:screen"><img src="room/mask/still.webp" alt="The gold sunburst mask" style="width:78%;margin-top:-10%;-webkit-mask-image:radial-gradient(closest-side,#000 80%,transparent);mask-image:radial-gradient(closest-side,#000 80%,transparent)"></div>`);ui.append(w);await ask('',['Raise the mask'],{floor:'18%'});w.remove();dim.style.opacity=0}};
+/* the film pieces of the room play under the room: like play(), but nothing is cleared, and the room is let go once the picture is there.
+   It uses the player that already holds the piece (the room fetches both roads while you look). It never waits for ever: if the piece will not
+   load (error, or nothing after 7 s) the last frame is shown as a still and the story carries on; if the phone refuses to play it, the film
+   waits under the play sign and a tap plays it. */
+async function playRoom(f,after,next,o){const me=++run;let i=vids.findIndex(x=>x.dataset.n===f);if(i<0)i=1-cur;const v=vids[i],old=vids[1-i];load(v,f);v.muted=muted;if(!(o&&o.resume))try{v.currentTime=(o&&o.from)||0}catch(e){}shade.style.opacity=0;dim.style.opacity=0;
+  const shown=ready(v);let refused=false;const ok=new Promise(r=>{let t=0;const iv=setInterval(()=>{if(v.error||(t+=250)>=7000){clearInterval(iv);r(false)}},250);shown.then(()=>{clearInterval(iv);r(true)});v.addEventListener('error',()=>{clearInterval(iv);r(false)},{once:true})});
+  try{await v.play()}catch(e){v.muted=true;try{await v.play()}catch(_){refused=true}}
+  if(!await ok){if(me!==run)return new Promise(()=>{});delete v.dataset.n;v.removeAttribute('src');try{v.load()}catch(e){}still.src=`media/${f}-last.jpg`;try{await still.decode()}catch(e){}still.classList.add('on');vids.forEach(x=>x.classList.remove('on'));if(after)after();
+    topBar.hidden=false;$('#skip').hidden=false;await new Promise(r=>{ended=r;setTimeout(r,2600)});ended=null;$('#skip').hidden=true;return}
+  if(me!==run)return new Promise(()=>{});v.classList.add('on');old.classList.remove('on');old.pause();still.classList.remove('on');cur=i;topBar.hidden=false;$('#skip').hidden=$('#pause').hidden=$('#hit').hidden=false;if(after)after();if(next)cue(next);
+  await new Promise(r=>{ended=r;v.onended=r;if(o&&o.watch)o.watch(v,r);if(document.hidden||refused||v.paused)hold(true)});ended=null;v.onended=null;v.pause();if(!(o&&o.until!=null)&&v.duration&&v.currentTime<v.duration-.2){still.src=`media/${f}-last.jpg`;try{await still.decode()}catch(e){}still.classList.add('on');v.classList.remove('on')}hold(false,true);$('#skip').hidden=$('#pause').hidden=$('#hit').hidden=true}
+/*climb*/
+const AHCLIMB={p:null,
+ load(){return this.p??=(window.ahClimb?Promise.resolve():new Promise((r,j)=>{const x=document.createElement('script');x.src='climb/climb.js';x.onload=r;x.onerror=()=>{x.remove();j(new Error('climb'))};document.head.appendChild(x)})).then(()=>!!window.ahClimb&&typeof window.ahClimb.road==='function').catch(()=>{this.p=null;return false})},
+ async road(f,drop){if(!await this.load())return playRoom(f,drop);
+  return window.ahClimb.road({playRoom,load,vids:()=>vids,cur:()=>cur,ui,film,still,topBar,calm,muted:()=>muted,ac:()=>ac,ended:function(x){if(arguments.length)ended=x;return ended},follow:f,cuts:'../climb/media/',base:'climb/',drop,$,el})}};
+/* the reception: one room you look across; what you found decides the road */
+async function finish(){/*room-body*/
+  if(!await AHROOM.load())return finishFlat();
+  const host=el('<div id="room" data-score="none" style="position:absolute;inset:0;z-index:6"></div>');let room=null,road;
+  try{ui.replaceChildren(host);room=window.ahReception(host,{media:AHROOM.media,calm,sound:{on:()=>!muted,ctx:()=>ac},backdrop:AHROOM.back(),frame:film});
+    if(!(await room.ready)){room.destroy();host.remove();return finishFlat()}
+    AHROOM.maskLoad();const P0=n=>AHROOM.cuts+n;setTimeout(()=>{if(room&&!calm){load(vids[1-cur],P0('stay-1'));load(vids[cur],P0('follow'))}},1500);road=await room.done}
+  catch(e){try{room&&room.destroy()}catch(_){}host.remove();return finishFlat()}
+  const drop=()=>{if(!room)return;const r=room;room=null;const go=()=>{try{r.destroy()}catch(_){}host.remove()};if(calm)go();else{host.style.transition='opacity .45s';host.style.opacity=0;setTimeout(go,480)}},P=n=>AHROOM.cuts+n;
+  try{
+    if(road==='stay'){await playRoom(P('stay-1'),drop,P('stay-2'));const off=await AHROOM.mask3();if(!off){await AHROOM.maskStill();await playRoom(P('stay-lift'))}await playRoom(P('stay-2'),off)}
+    else await AHCLIMB.road(P('follow'),drop)}
+  catch(e){}
+  drop();/*hall*/await AHHALL.go(road);ui.replaceChildren();AHFX.ambient(.5);const end=ask('',['Play it again'],{sub:'The night goes on from here.',floor:'40%'});
+  (async()=>{for(let k=0;k<40;k++){await wait(100);const b=[...ui.querySelectorAll('button')].find(x=>/Play it again/.test(x.textContent));if(b){b.focus({preventScroll:true});break}}})();
+  await end;AHFX.ambient(0);opening()}
+async function finishFlat(){const i=await ask('You’re inside. A man in a dark coat slips out a side door.',['Follow him','Stay at the desk']);/*hall*/await AHHALL.go(i?'stay':'follow');ui.replaceChildren(el(`<div class="ask"><h2 class="in">${['You follow. The door is heavier than it looks.','You stay. The porter holds out his hand for your envelope.'][i]}</h2><p class="in in2" style="margin:0;color:var(--soft)">The night goes on from here.</p><button class="card-btn in in3" id="again">Play it again</button></div>`));$('#again').onclick=opening;/*hall*/AHHALL.after()}
+async function goldNight(from){if(!calm)AH3D.load();
  if(from==='seal'){const s=new Image();s.src='media/1-intro-last.jpg';try{await s.decode()}catch(e){}still.src=s.src;try{await still.decode()}catch(e){}still.classList.add('on');vids.forEach(v=>v.classList.remove('on'));topBar.hidden=false;$('#skip').hidden=$('#pause').hidden=$('#hit').hidden=true;cue('2-seal')}else await play('1-intro','2-seal');
  cardKit();const friendFirst=(await ask('It won’t shred. And that’s real wax.',['Phone a friend','Open it and read it']))===0;
  if(friendFirst)await texting(before,'Open it');await breakSeal();await invitation();await play('3-decides',friendFirst?'g-car':'4-phone');
  if(!friendFirst){await play('4-phone','g-car');await texting(after,'Put the phone away')}
- await wish();await play('g-car','g-castle');const s=await silk();const on=play('g-castle');ui.append(s);setTimeout(()=>s.remove(),calm?30:500);await on;await finish()}
+ await wish();if(!calm)AH3D.load();await play('g-car','g-castle');const s=await silk();const on=play('g-castle');ui.append(s);setTimeout(()=>s.remove(),calm?30:500);await on;await finish()}
 /* the front door comes first: title, sign in, who with, the invitation to play */
-function opening(){window.ahSpice&&ahSpice.reset();run++;vids.forEach(v=>{v.pause();v.classList.remove('on')});still.classList.remove('on');topBar.hidden=false;$('#skip').hidden=$('#pause').hidden=$('#hit').hidden=true;dim.style.opacity=0;shade.style.opacity=0;const root=el('<div id="front" style="position:absolute;inset:0;z-index:20"></div>');ui.replaceChildren(root);
+function opening(){/*join*/window.ahNight=null;window.ahSpice&&ahSpice.reset();run++;vids.forEach(v=>{v.pause();v.classList.remove('on')});still.classList.remove('on');topBar.hidden=false;$('#skip').hidden=$('#pause').hidden=$('#hit').hidden=true;dim.style.opacity=0;shade.style.opacity=0;const root=el('<div id="front" style="position:absolute;inset:0;z-index:20"></div>');ui.replaceChildren(root);
  const wake=()=>{ac??=new (window.AudioContext||webkitAudioContext)();ac.resume?.()};root.addEventListener('pointerdown',wake,{capture:true});root.addEventListener('keydown',wake,{capture:true});cue('1-intro');
  frontDoor({root,calm,media:new URL('front/media/',document.baseURI).href,sound:{on:()=>!muted,ctx:()=>ac},onStart:()=>{wake();root.remove();vids.forEach(v=>{v.muted=muted});goldNight(location.hash==='#seal'?'seal':'intro')}})}
 /* the soundtrack: every part you touch has its song, every film keeps its own sound */
 let atReception=false;{const f=finish;finish=async(...a)=>{atReception=true;return f(...a)};const o=opening;opening=(...a)=>{atReception=false;return o(...a)}}
 ahScore.start({ctx:()=>ac,muted:()=>muted,inside:()=>atReception,film:()=>{const v=vids.find(v=>!v.paused&&!v.ended)||(ended?vids[cur]:null);return v&&v.dataset.n?{n:v.dataset.n,t:v.currentTime,held:v.paused||v.readyState<3}:null}});
+/*hall-tail*/
+/* THE GREAT HALL: Belladonna's address, after the reception and before the ending card. If it cannot load, the night goes on. */
+const AHHALL={base:'hall/',p:null,v:null,ran:false,
+ load(){return this.p??=new Promise(r=>{if(window.ahHall)return r(true);const x=document.createElement('script');x.src=this.base+'hall.js';x.onload=()=>r(!!window.ahHall);x.onerror=()=>{x.remove();r(false)};document.head.appendChild(x);setTimeout(()=>r(!!window.ahHall),12000)}).then(ok=>{if(!ok)this.p=null;return ok})},
+ /* fetch the film while the castle film plays, so the doors open on it at once */
+ warm(){this.load().then(ok=>{if(ok&&!this.v)this.v=ahHall.preload({base:this.base})})},
+ async go(road){this.ran=false;if(!await this.load())return null;
+  const host=el('<div id="hall" style="position:absolute;inset:0;z-index:7"></div>'),back=still.classList.contains('on')?still:vids[cur];
+  ui.replaceChildren(host);shade.style.opacity=0;dim.style.opacity=0;topBar.hidden=false;$('#skip').hidden=$('#pause').hidden=$('#hit').hidden=true;try{window.AHFX&&AHFX.ambient&&AHFX.ambient(0)}catch(e){}
+  let r=null;try{r=await ahHall.run(host,{base:this.base,calm,sound:{on:()=>!muted,ctx:()=>ac},muted:()=>muted,backdrop:back,worn:road==='stay'&&typeof AHROOM!=='undefined',three:typeof AHROOM!=='undefined'?AHROOM.three:undefined,video:this.v,road});this.ran=!!r}catch(e){}
+  this.v=null;host.remove();return r},
+ after(){const r=this.ran;this.ran=false;if(r){const h=ui.querySelector('.ask h2');if(h)h.remove()}return r}};
+{const p1=play;play=(n,...a)=>{if(n==='g-castle')AHHALL.warm();return p1(n,...a)}}
+/*hall-tail-end*/
+/*room-tail*/
+/* the room is fetched while g-car plays, so it is there when the castle film ends */
+{const p0=play;play=(n,...a)=>{if(n==='g-car')AHROOM.warm();return p0(n,...a)}}
+/* test only: ?at=reception opens straight on the door frame, as the castle film leaves it, and runs the room */
+if(AHROOM.at==='reception'){const o=opening;let first=true;opening=(...a)=>{if(!first)return o(...a);first=false;AHFX.init({stage:$('#stage'),calm,ctx:()=>ac,on:()=>!muted});run++;const wake=()=>{ac??=new (window.AudioContext||webkitAudioContext)();ac.resume?.()};addEventListener('pointerdown',wake,{capture:true});addEventListener('keydown',wake,{capture:true});
+  still.src='media/g-castle-last.jpg';still.classList.add('on');topBar.hidden=false;$('#skip').hidden=$('#pause').hidden=$('#hit').hidden=true;ui.replaceChildren();return finish()}}
 opening();
 </script></body></html>
