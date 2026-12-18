@@ -1,3 +1,5 @@
+/*ah-guard*/if(window.AHB&&AHB.id!=="202612181830-h24fresh")throw AHB.stale("dance/dance.js");
+/*ah-fresh*/
 /* THE FIRST DANCE, Gold's phone. The next point after the address: window.ahDance.run(host, opts) -> Promise<{danced, talked, still}>
    opts: {base: folder holding dance.css and media/ (default: this script's folder), hallBase: the hall's folder ('hall/'), calm,
           road: 'follow'|'stay', ask(title, labels[, {sub}]) -> Promise<index> (the page's own card dealer; a plain one is used if absent),
@@ -11,7 +13,7 @@
    with data-score="none" stays on the page until the night restarts, so no second song comes in under the closing card.
    Desk road (road 'stay'): no Luc. Her held frame in the hall (desk-hall.jpg) and the card choice ("Let the card fall" / "Keep it in your hand"), the silver mask crosses to her, m01 (desk-meet.mp4) plays whole,
    then the first words over its last frame (desk-meet-last.jpg), then the same hand-off as the dance. The song starts once under the card and plays straight on (song.steady).
-   Songs: media/find-me.mp3 (155.84 s, 98 BPM, downbeats at 0.135 + n x 2.449 s; the voice enters at 10.23 s). Under the ask and its choice: the intro bars 0.135 to 5.033 s, looped.
+   Songs: media/find-me.mp3?v=4b280962 (155.84 s, 98 BPM, downbeats at 0.135 + n x 2.449 s; the voice enters at 10.23 s). Under the ask and its choice: the intro bars 0.135 to 5.033 s, looped.
    Under the dance: song second = film second - 0.069, so hook 1's downbeat (9.931) lands on the cut at film 10.000 and the next bar on the cut at 12.458. */
 (function () {
   'use strict';
@@ -96,7 +98,7 @@
   function songEl(base, ctx) {
     if (SONG.failed) return null;
     if (!SONG.a) {
-      const a = new Audio(); a.preload = 'auto'; a.loop = false; a.src = (W.base || base) + 'media/find-me.mp3';
+      const a = new Audio(); a.preload = 'auto'; a.loop = false; a.src = (W.base || base) + 'media/find-me.mp3?v=4b280962';
       a.addEventListener('error', () => { SONG.failed = true; note('song-error'); });
       SONG.a = a;
     }
@@ -239,11 +241,11 @@
         if (v.error) return finish('error');
         on(v, 'error', () => finish('error')); on(v, 'ended', () => finish('ended'));
         /* the first frame, or a film that never comes */
-        for (let k = 0; k < 600 && !over && !v.error && v.readyState < 2; k++) await sleep(100);      /* up to 60 s for the first frame (a seek to 0 does not fire loadeddata again, so the state is read, not waited for) */
+        if (window.AHB) await AHB.firstFrame(v, root, () => over || dead); else for (let k = 0; k < 120 && !over && !v.error && v.readyState < 2; k++) await sleep(100);      /* up to 60 s for the first frame (a seek to 0 does not fire loadeddata again, so the state is read, not waited for) */
         if (over) return; if (v.error || v.readyState < 2) return finish(v.error ? 'error' : 'stalled');
         skipNow = () => finish('skip'); bar.hidden = false; hit.hidden = false; held.hidden = true; paused = false; hold(false); held.hidden = true; pauseB.innerHTML = bars.on;
         playing = v; if (v.currentTime > 0) v.currentTime = 0; v.muted = v._muteNow();
-        try { await v.play(); } catch (e) { v.muted = true; refused = !muted(); try { await v.play(); } catch (_) { paused = true; held.hidden = false; pauseB.innerHTML = bars.off; } }
+        try { await v.play(); } catch (e) { v.muted = true; refused = !muted(); try { await v.play(); } catch (_) { paused = true; held.hidden = false; pauseB.innerHTML = bars.off; if (window.AHB) AHB.tapPlay(v, () => { paused = false; held.hidden = true; pauseB.innerHTML = bars.on; v.muted = v._muteNow(); }); } }
         if (refused) on(root, 'pointerdown', () => { refused = false; v.muted = v._muteNow(); }, { once: true });
         v.classList.add('on'); if (o.onStart) o.onStart(v);
         tm = setInterval(() => {
@@ -319,9 +321,9 @@
         /* the end, as the follow road's: the frame holds while the song fades, then the page lays it behind its closing card */
         song.fade(calm ? .15 : 1.6); await sleep(calm ? 200 : 1700);
         note('handoff', { still: lastOk ? 'desk-meet-last.jpg' : null });
-        if (typeof opts.handoff === 'function' && lastOk) { try { await opts.handoff(base + 'media/desk-meet-last.jpg'); } catch (e) {} }
+        if (typeof opts.handoff === 'function' && lastOk) { try { await opts.handoff(base + 'media/desk-meet-last.jpg?v=ae248972'); } catch (e) {} }
         keepScore();
-        return { danced: false, desk: true, fell, talked: 0, still: lastOk ? base + 'media/desk-meet-last.jpg' : null, film: why };
+        return { danced: false, desk: true, fell, talked: 0, still: lastOk ? base + 'media/desk-meet-last.jpg?v=ae248972' : null, film: why };
       };
       if (road === 'stay') return await desk();
       /* ---------------------------------------------------------- 1. the ask */

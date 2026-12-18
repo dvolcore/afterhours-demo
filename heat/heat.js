@@ -7,7 +7,7 @@
      log, counts, reset(), clear(), warm()   (tests and the "Play it again" clean-up)
    Level 1 a lick, 2 a lick with embers, 3 a bed of flame, 4 the screen catches.
    Engine: a small shader fire (one shared WebGL context, one small canvas per effect, drawn from it) for beds and the screen; rendered
-   sprite flames (media/flame_s.webp, drawn in code by our own script) for the marks, the meter and the no-WebGL fallback.
+   sprite flames (media/flame_s.webp?v=4a904592, drawn in code by our own script) for the marks, the meter and the no-WebGL fallback.
    Sound goes through the page's own AudioContext and its sound button; with sound off, nothing is created. Calm: a still warm glow and a flame mark.
    Every effect removes itself (hard timeout); nothing runs while the tab is hidden. Never edits another module. */
 (function () {
@@ -123,7 +123,7 @@ var atlas = { img: null, ready: false, loading: false, meta: { cw: 96, ch: 144, 
 function loadAtlas() {
   if (atlas.loading) return; atlas.loading = true;
   var i = new Image(); i.decoding = 'async'; i.onload = function () { atlas.img = i; atlas.ready = true; if (rests.length) restKick(); }; i.onerror = function () { atlas.loading = false; heat.atlasError = true; };
-  i.src = BASE + 'media/flame_s.webp';
+  i.src = BASE + 'media/flame_s.webp?v=4a904592';
 }
 /* draw one sprite flame: x centre, y base (css px in the canvas), h height, frame time ms, ph phase */
 function flameAt(ctx, d, x, y, h, ms, ph, a, flip) {

@@ -1,6 +1,6 @@
 /* self-hosted Cormorant Garamond for the cards: no swap and no wrap shift on a slow network */
-@font-face{font-family:"Cormorant Garamond";font-style:italic;font-weight:500;font-display:block;src:url("media/cormorant-500medium-italic.woff2") format("woff2")}
-@font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:600;font-display:block;src:url("media/cormorant-600semibold.woff2") format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-style:italic;font-weight:500;font-display:block;src:url("media/cormorant-500medium-italic.woff2?v=52d63ad9") format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:600;font-display:block;src:url("media/cormorant-600semibold.woff2?v=60ba1b0b") format("woff2")}
 /* After Hours: the choice system (ahChoice).  Everything that moves is transform or opacity.
    House look: black #08090b, oxblood #8c1228, gilt #e0c17f / #f5dfac / #caaa67, cream #f7f4ef, silver #c8cdd5. */
 .ahq{--ah-bg:#08090b;--ah-ox:#8c1228;--ah-ruby:#d83b4d;--ah-gilt:#e0c17f;--ah-gilt2:#f5dfac;--ah-gilt3:#caaa67;--ah-cream:#f7f4ef;

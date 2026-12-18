@@ -1,10 +1,12 @@
+/*ah-guard*/if(window.AHB&&AHB.id!=="202612181830-h24fresh")throw AHB.stale("hall/hall.js");
+/*ah-fresh*/
 /* THE GREAT HALL: Belladonna's address, the next big point of the night.
    window.ahHall.run(host, opts) -> Promise<{eyes: 0|1|2}>   (eyes: 0 the man who came in alone, 1 the stranger from the side door, 2 Belladonna)
    opts: {base: folder holding hall.css and media/ (default: this script's folder), calm, sound:{on(), ctx()}, muted(): true when the page's sound is off,
           backdrop: the <img>/<video> last shown (blurred behind the mask), worn: true if she has just raised the mask in the reception
           (then the flat rise is used, not the 3D one a second time), three: url of three.ah.js for the 3D mask, video: a <video> already
-          fetching media/address.mp4 (from ahHall.preload), spice: window.ahSpice or null}
-   1. the gold sunburst rises to her eyes (window.ahMask if it is on the page, otherwise media/mask.webp), and she looks through its two eye
+          fetching media/address.mp4?v=d0f4dd57 (from ahHall.preload), spice: window.ahSpice or null}
+   1. the gold sunburst rises to her eyes (window.ahMask if it is on the page, otherwise media/mask.webp?v=0347188b), and she looks through its two eye
       openings at the lit doors of the hall. One touch pushes the doors; the openings widen until the hall fills the screen.
    2. the address plays whole (86.9 s, its own sound, never cropped). Pause and Skip as on every film. At "Look at the seal on your invitation."
       her invitation rises at the foot of the screen, seal up; on "That's your key." the seal catches the light once; it lowers by itself.
@@ -44,7 +46,7 @@
   }
   function preload(o = {}) {
     const base = o.base || BASE, v = document.createElement('video');
-    v.preload = 'auto'; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.muted = true; v.src = base + 'media/address.mp4';
+    v.preload = 'auto'; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.muted = true; v.src = base + 'media/address.mp4?v=d0f4dd57';
     try { v.load(); } catch (e) {}
     for (const f of ['address-first.jpg', 'address-last.jpg', 'card.webp', 'wax.webp', 'mask.webp']) { const i = new Image(); i.src = base + 'media/' + f; }
     css(base);
@@ -93,12 +95,12 @@
           <g class="ahh-eye" data-k="1" transform="translate(${EX[1]},${EY})"><path d="${ALMOND}" transform="scale(-1,1)" fill="#000"/></g>
         </mask>
       </defs>
-      <g clip-path="url(#ahh-cl0)"><image class="ahh-hallimg" data-k="0" href="${base}media/address-first.jpg" x="0" y="0" width="900" height="1600" preserveAspectRatio="xMidYMid slice"/></g>
-      <g clip-path="url(#ahh-cl1)"><image class="ahh-hallimg" data-k="1" href="${base}media/address-first.jpg" x="0" y="0" width="900" height="1600" preserveAspectRatio="xMidYMid slice"/></g>
+      <g clip-path="url(#ahh-cl0)"><image class="ahh-hallimg" data-k="0" href="${base}media/address-first.jpg?v=5a920836" x="0" y="0" width="900" height="1600" preserveAspectRatio="xMidYMid slice"/></g>
+      <g clip-path="url(#ahh-cl1)"><image class="ahh-hallimg" data-k="1" href="${base}media/address-first.jpg?v=5a920836" x="0" y="0" width="900" height="1600" preserveAspectRatio="xMidYMid slice"/></g>
       <g class="ahh-lit"><ellipse cx="${EX[0]}" cy="${EY}" rx="330" ry="230" fill="url(#ahh-lit)" style="mix-blend-mode:screen"/><ellipse cx="${EX[1]}" cy="${EY}" rx="330" ry="230" fill="url(#ahh-lit)" style="mix-blend-mode:screen"/></g>
       <g mask="url(#ahh-holes)">
         <rect x="-2000" y="-2000" width="4900" height="5600" fill="#050506"/>
-        <image class="ahh-gold" href="${base}media/mask.webp" x="-898" y="-778" width="2745" height="2172" opacity=".62" filter="url(#ahh-blur)"/>
+        <image class="ahh-gold" href="${base}media/mask.webp?v=0347188b" x="-898" y="-778" width="2745" height="2172" opacity=".62" filter="url(#ahh-blur)"/>
       </g>
       ${rim(0)}${rim(1)}
     </svg>`;
@@ -111,8 +113,8 @@
     await css(base);
     const root = el(`<div class="ahh${calm ? ' calm' : ''}${opts.worn ? ' worn' : ''}" data-score="none" role="region" aria-label="The Great Hall">
       <div class="ahh-veil"></div><img class="ahh-back" alt="">
-      <div class="ahh-box"><img class="ahh-first" alt="The Great Hall, full of masked guests, Belladonna on the dais" src="${base}media/address-first.jpg"><img class="ahh-last" alt="The whole Court, Belladonna on the dais" src="${base}media/address-last.jpg"><button class="ahh-hit" aria-label="Pause the film" tabindex="-1" hidden></button><div class="ahh-held" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></div></div>
-      <div class="ahh-inv" aria-hidden="true"><div class="ahh-card"><img src="${base}media/card.webp" alt="" draggable="false"><img class="ahh-wax" src="${base}media/wax.webp" alt="" draggable="false"><div class="ahh-sheen"></div><div class="ahh-star"></div></div></div>
+      <div class="ahh-box"><img class="ahh-first" alt="The Great Hall, full of masked guests, Belladonna on the dais" src="${base}media/address-first.jpg?v=5a920836"><img class="ahh-last" alt="The whole Court, Belladonna on the dais" src="${base}media/address-last.jpg?v=fe7132be"><button class="ahh-hit" aria-label="Pause the film" tabindex="-1" hidden></button><div class="ahh-held" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></div></div>
+      <div class="ahh-inv" aria-hidden="true"><div class="ahh-card"><img src="${base}media/card.webp?v=e76c364a" alt="" draggable="false"><img class="ahh-wax" src="${base}media/wax.webp?v=d3ad06ca" alt="" draggable="false"><div class="ahh-sheen"></div><div class="ahh-star"></div></div></div>
       <div class="ahh-bar" hidden><button class="ahh-pause" aria-label="Pause">${bars.on}</button><button class="ahh-skip">Skip</button></div>
       <p class="ahh-sr" aria-live="polite"></p></div>`);
     const q = s => root.querySelector(s), box = q('.ahh-box'), veil = q('.ahh-veil'), first = q('.ahh-first'), last = q('.ahh-last'), hit = q('.ahh-hit'), held = q('.ahh-held'),
@@ -126,7 +128,7 @@
     try { const b = q('.ahh-back'); if (!opts.worn && backdrop && backdrop.tagName === 'IMG' && backdrop.src) { b.src = backdrop.src; b.classList.add('on'); }
       else if (backdrop && backdrop.tagName === 'VIDEO' && backdrop.videoWidth) { const c = document.createElement('canvas'); c.width = 180; c.height = 320; c.getContext('2d').drawImage(backdrop, 0, 0, 180, 320); c.className = 'ahh-back on'; b.replaceWith(c); } } catch (e) {}
     const v = (opts.video && opts.video.tagName === 'VIDEO') ? opts.video : preload({ base });
-    v.className = ''; v.removeAttribute('style'); v.playsInline = true; v.preload = 'auto'; if (!/address\.mp4/.test(v.currentSrc || v.src)) { v.src = base + 'media/address.mp4'; v.load(); }
+    v.className = ''; v.removeAttribute('style'); v.playsInline = true; v.preload = 'auto'; if (!/address\.mp4/.test(v.currentSrc || v.src)) { v.src = base + 'media/address.mp4?v=d0f4dd57'; v.load(); }
     v.setAttribute('aria-label', 'Belladonna’s address to the Blind Court'); box.insertBefore(v, hit);
     try { v.pause(); v.currentTime = 0; } catch (e) {}
     try { await first.decode(); } catch (e) {}
@@ -174,7 +176,7 @@
         h3.style.transition = 'opacity .5s'; h3.style.opacity = 0; await sleep(650); off3(); off3 = null; note('eyes', { via: '3d' });
       } else {
         /* the flat rise: the mask comes up from her hands to her eyes, then the eye openings pass her */
-        const img = el(`<img class="ahh-rise" alt="The gold sunburst mask" src="${base}media/mask.webp">`);
+        const img = el(`<img class="ahh-rise" alt="The gold sunburst mask" src="${base}media/mask.webp?v=0347188b">`);
         const W = box.clientWidth, H = box.clientHeight, IW = W * 3.063;
         const at = (w, cx, cy) => { const k = w / IW; return `translate(${cx - 442 / 900 * w}px,${cy - 537 / 712 * w * 712 / 900}px) scale(${k})`; };
         img.style.width = IW + 'px'; img.style.opacity = '0'; img.style.transform = at(W * .86, W * .5, H * 1.02);   /* set before the first paint, so no piece of it shows at the edge */
@@ -249,7 +251,7 @@
       /* THE FAVORS, EXPLAINED: the one place the speech is held. On the cutaway to the listening couple the film stops (dimmed) and three beats build on one screen. */
       const stakeN = (() => { const n = window.ahNight && Math.round(+window.ahNight.stakes); return n >= 1 && n <= 4 ? n : 3; })();
       const mark = (lit, i) => `<svg class="ahh-x${lit ? ' lit' : ''}" style="--i:${i}" viewBox="0 0 20 20" aria-hidden="true"><path pathLength="1" d="M3 3L17 17"/><path pathLength="1" d="M17 3L3 17"/></svg>`;
-      const row = (cls, name, lit, cover) => `<div class="ahh-frow ${cls}"><span class="ahh-rl">${name}</span><span class="ahh-xs">${[0, 1, 2, 3].map(i => mark(i < lit, i)).join('')}</span>${cover ? `<span class="ahh-wcover"><img src="${base}media/wax.webp" alt="" draggable="false"></span>` : ''}</div>`;
+      const row = (cls, name, lit, cover) => `<div class="ahh-frow ${cls}"><span class="ahh-rl">${name}</span><span class="ahh-xs">${[0, 1, 2, 3].map(i => mark(i < lit, i)).join('')}</span>${cover ? `<span class="ahh-wcover"><img src="${base}media/wax.webp?v=d3ad06ca" alt="" draggable="false"></span>` : ''}</div>`;
       const coinFace = (inner) => `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="ahh-cg" cx="38%" cy="32%" r="80%"><stop offset="0" stop-color="#f5dfac"/><stop offset=".5" stop-color="#caaa67"/><stop offset="1" stop-color="#7a5a28"/></radialGradient></defs><circle cx="50" cy="50" r="47" fill="url(#ahh-cg)"/><circle cx="50" cy="50" r="40" fill="none" stroke="#2a1f12" stroke-opacity=".55" stroke-width="1.6"/><circle cx="50" cy="50" r="43.5" fill="none" stroke="#fff3d0" stroke-opacity=".5" stroke-width="1"/>${inner}</svg>`;
       const startFav = async (mt) => {
         if (favDone || faving || ended || dead) return; faving = true; favDone = true;
@@ -300,16 +302,17 @@
         if (md.mediaTime >= CUE.hold) { try { v.pause(); } catch (e) {} startFav(md.mediaTime); } else v.requestVideoFrameCallback(f); }; v.requestVideoFrameCallback(f); };
       const tick = () => { if (dead) return; stat.ticks++; if (!ended) { const m = muted(); if (v.muted !== m && !refused) v.muted = m; if (!faving) cardAt(v.currentTime); if (!favDone && !v.paused && v.currentTime >= CUE.hold + .12 && v.currentTime < CUE.hold + 1.5) startFav(null); if (v.duration && v.currentTime >= v.duration - .04 && !v.paused) stop('ended');  /* a timer for each cue too, so a busy frame cannot make the word wait */ if (!v.paused) for (const c of [CUE.look, CUE.insertEnd, CUE.insert]) { const d = c - v.currentTime; if (d > 0 && d < .25 && !armed.has(c)) { armed.add(c); setTimeout(() => { if (!dead && !ended) cardAt(v.currentTime); }, d * 1000 + 5); } } } raf = requestAnimationFrame(tick); };
       /* start: as play() does it. Shown once a frame is drawn; refused with sound, it plays silent; refused again, it waits under the play sign */
-      const drawn = new Promise(r => { let d = 0; const ok = () => { if (!d) { d = 1; r(true); } }; if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(() => requestAnimationFrame(ok)); else v.addEventListener('timeupdate', ok, { once: true }); setTimeout(() => r(false), 60000); });
+      const drawn = new Promise(r => { let d = 0; const ok = () => { if (!d) { d = 1; r(true); } }; if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(() => requestAnimationFrame(ok)); else v.addEventListener('timeupdate', ok, { once: true }); window.AHB ? AHB.stall(v, root, r) : setTimeout(() => r(false), 9000); });
       v.muted = muted();
-      try { await v.play(); } catch (e) { v.muted = true; refused = !muted(); try { await v.play(); } catch (_) { paused = true; } }
+      try { const pp = v.play(); if (pp && pp.catch) pp.catch(() => {}); await Promise.race([pp, drawn.then(() => {})]); } catch (e) { v.muted = true; refused = !muted(); try { const p2 = v.play(); if (p2 && p2.catch) p2.catch(() => {}); await Promise.race([p2, drawn.then(() => {})]); } catch (_) { if (!(v.error || (_ && _.name === 'NotSupportedError'))) paused = true; } }
       bar.hidden = false; hit.hidden = false; started = true; showHeld(paused); tick(); watch();
-      if (paused) { note('refused'); drawn.then(() => {}); }
+      if (paused) { note('refused'); drawn.then(() => {}); if (window.AHB) AHB.tapPlay(v, () => { paused = false; showHeld(false); v.muted = muted(); }); }
       const ok = paused ? true : await Promise.race([drawn, filmDone.then(() => true)]);
       if (refused) { /* sound was refused by the phone: the first touch anywhere brings it back */ const back = () => { refused = false; v.muted = muted(); }; on(root, 'pointerdown', back, { once: true }); }
       if (!ok && !ended) stop('stalled');
       if (!ended) { v.classList.add('on'); first.classList.remove('on'); note('film', { t: +v.currentTime.toFixed(3) }); }
       const why = await filmDone;
+      if (why === 'stalled' && window.AHB && AHB.hallWords) { bar.hidden = true; hit.hidden = true; held.hidden = true; inv.classList.remove('on'); note('words', { why }); try { await last.decode(); } catch (e) {} last.classList.add('on'); v.classList.remove('on'); first.classList.remove('on'); await AHB.hallWords(root); }
       /* ---------------------------------------------------------- 3. the hook, on the held last picture */
       bar.hidden = true; hit.hidden = true; held.hidden = true; inv.classList.remove('on');
       if (why !== 'ended' || v.currentTime < CUE.end - .3) { try { await last.decode(); } catch (e) {} }

@@ -1,3 +1,4 @@
+/*ah-guard*/if(window.AHB&&AHB.id!=="202612181830-h24fresh")throw AHB.stale("climb/climb.js");
 /* After Hours, THE LADDER.  window.ahClimb.road(env)  ->  Promise, resolves when the Follow road is over (the film has played to its end).
    The film follows her out onto the terrace; the door shuts; she knocks at the rear door and nobody comes. Here the film holds on its own
    frame and two cards come up: "Knock again" (a knock, a beat, the film carries on: Luc opens the door) or "Climb down the ladder" (the fall
@@ -176,7 +177,7 @@
        different colour paths, about 4 levels apart on this dark frame). Under the players lies the same frame as a picture (hold.jpg, frame 1053 of
        follow.mp4): if the player ever drops its picture (a tab put away and brought back) the frame is still there. */
     function mkHold() {
-      if (hold) return hold; hold = el('<img class="ahc-hold" alt="" src="' + base + 'media/hold.jpg" decoding="sync">'); hold.style.opacity = 1; film.insertBefore(hold, film.firstChild);
+      if (hold) return hold; hold = el('<img class="ahc-hold" alt="" src="' + base + 'media/hold.jpg?v=c43acdf8" decoding="sync">'); hold.style.opacity = 1; film.insertBefore(hold, film.firstChild);
       veil = el('<div class="ahc-veil" aria-hidden="true"></div>'); tint = el('<div class="ahc-tint" aria-hidden="true"></div>'); film.append(tint, veil); return hold;
     }
     /* put the follow player back on, paused on the held frame (seeking there to be sure it has it) */
@@ -292,7 +293,7 @@
         env.still.src = base + 'media/' + seq[i][0]; try { await env.still.decode(); } catch (e) { } env.still.classList.add('on'); env.vids().forEach(function (x) { x.classList.remove('on'); });
         await Promise.race([sleep(seq[i][1] * 1000), ends]);
       }
-      env.ended(null); sk().hidden = true; env.still.src = base + 'media/fall-last.jpg'; try { await env.still.decode(); } catch (e) { }
+      env.ended(null); sk().hidden = true; env.still.src = base + 'media/fall-last.jpg?v=5d953bdb'; try { await env.still.decode(); } catch (e) { }
       return done ? 0 : seq[2][1];   /* seconds of the blood still already shown */
     }
     async function card(withDrain, seen, need) {
@@ -324,7 +325,7 @@
     return (async function () {
       snd.begin();
       try {
-        mkHold(); img(base + 'media/hold.jpg'); img(base + 'media/door.jpg'); img(base + 'media/ladder.jpg'); snd.prefetch();
+        mkHold(); img(base + 'media/hold.jpg?v=c43acdf8'); img(base + 'media/door.jpg?v=a3028900'); img(base + 'media/ladder.jpg?v=870df670'); snd.prefetch();
         await toHold(true);
         var v = vf(); if (!v || v.error) { dbg.phase = 'no hold'; return; }   /* the film never played: the road is as it was */
         var skipped = v.currentTime < H - .15;

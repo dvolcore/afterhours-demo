@@ -1,9 +1,402 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>After Hours, the opening</title>
+<html lang="en"><head><!--ah-fresh--><meta name="ah-build" content="202612181830-h24fresh"><script id="ah-fresh">/* After Hours: the fresh-build runtime. Inlined into index.html by fresh/apply.py (first thing in <head>).
+   It does five things, and nothing is sent anywhere or stored:
+   1. every script, style, film, picture and fetch carries its build stamp (so a new index.html never runs old cached files);
+   2. it asks version.json (cache: no-store) whether a newer build is up, and moves onto it at the title / the end card only;
+      it also fetches the code of the whole night (every script and stylesheet, with this build's ?v= stamp, never the films) at the start, so a push
+      that lands mid-visit cannot take a late script away from a night that is already going (see section 2b);
+   3. a quiet sign of waiting, and a "Go on" tap, for slow files and for films the phone will not start by itself;
+   4. the build mark on the title and the closing card;
+   5. the trail (?trail=1): what ran, kept in memory only. */
+(function () {
+  var D = window.AHB_DATA = /*ah-data*/{"id":"202612181830-h24fresh","mark":"1218 · 1830","files":{"cards/media/card-back.webp":"e76c364a","cards/media/card-front.webp":"4c6e74fd","choice/media/cormorant-500medium-italic.woff2":"52d63ad9","choice/media/cormorant-600semibold.woff2":"60ba1b0b","choice/media/emblem.svg":"0ab71181","climb/media/door.jpg":"a3028900","climb/media/fall-last.jpg":"5d953bdb","climb/media/fall-s1.jpg":"6e4b72c9","climb/media/fall-s2.jpg":"8769a5c5","climb/media/fall.mp4":"69a9b224","climb/media/hold.jpg":"c43acdf8","climb/media/ladder.jpg":"870df670","climb/media/mourn-full.mp3":"d68506ed","climb/media/mourn-low.mp3":"cb055a1f","dance/media/ask-desk.mp4":"b1d99070","dance/media/ask-last.jpg":"cdb6c0fd","dance/media/ask-talk.jpg":"bac33864","dance/media/ask.mp4":"c5db4e1f","dance/media/dance-stop-1746.jpg":"5085e822","dance/media/dance.mp4":"a8dcc72d","dance/media/desk-hall.jpg":"9ec15fa4","dance/media/desk-meet-last.jpg":"ae248972","dance/media/desk-meet.mp4":"985a63b6","dance/media/find-me.mp3":"4b280962","door/media/bolt.webp":"e6de25e4","door/media/follow-1-first.jpg":"dd9257d6","door/media/follow-1-last.jpg":"b6902414","door/media/follow-1.mp4":"309164dc","door/media/follow-2-first.jpg":"570afbc9","door/media/follow-2-last.jpg":"aff44006","door/media/follow-2.mp4":"b301a693","door/media/follow-3-first.jpg":"36ac6680","door/media/follow-3-last.jpg":"20140b83","door/media/follow-3.mp4":"89781afd","door/media/follow-4-first.jpg":"588d6ef2","door/media/follow-4-last.jpg":"ab721fc7","door/media/follow-4.mp4":"5c4ea218","door/media/knock-first.jpg":"fd46c589","door/media/knock-last.jpg":"9e4a37fd","door/media/knock.mp4":"8b0c2b5b","door/media/lift/lift-00.webp":"02630e8f","door/media/lift/lift-01.webp":"6a64f4cb","door/media/lift/lift-02.webp":"c3bf9e1f","door/media/lift/lift-03.webp":"33f96ef4","door/media/lift/lift-04.webp":"44cfa5a2","door/media/lift/lift-05.webp":"d729af9b","door/media/lift/lift-06.webp":"9ffa7aa1","door/media/lift/lift-07.webp":"13715b19","door/media/lift/lift-08.webp":"8c9f2d02","first/media/hero.webp":"50665e85","first/media/x.webp":"0959c9f7","first/media/xx.webp":"7038a1f6","first/media/xxx.webp":"5cdcc9a0","first/media/xxxx.webp":"f330d85c","first/spiceup/assets/flame_s.webp":"4a904592","first/spiceup/assets/flames.json":"ddd7217a","front/media/castle.jpg":"c3f43653","front/media/envelope.jpg":"69aa33ba","front/media/reel.json":"dda09955","front/media/reel.mp4":"20bd96c5","front/media/seal-first.jpg":"3e6e88d9","front/media/seal-last.jpg":"908b6f7e","front/media/seal.mp4":"5af6b68a","front/media/wax.webp":"d3ad06ca","front/media/castle/maps.png":"63a446a5","front/media/castle/plate.jpg":"7b31f107","front/media/castle/sky.jpg":"121deeae","hall/media/address-first.jpg":"5a920836","hall/media/address-last.jpg":"fe7132be","hall/media/address.mp4":"d0f4dd57","hall/media/card.webp":"e76c364a","hall/media/lines.json":"888521b0","hall/media/mask.webp":"0347188b","hall/media/wax.webp":"d3ad06ca","heat/media/flame_s.webp":"4a904592","media/1-intro-first.jpg":"c603bb4d","media/1-intro-last.jpg":"ffc5b431","media/1-intro.mp4":"607b0bab","media/2-seal-first.jpg":"f2c00da8","media/2-seal-last.jpg":"46b6c538","media/2-seal.mp4":"4244caf4","media/3-decides-first.jpg":"5ef8b9d4","media/3-decides-last.jpg":"d0d2f9a7","media/3-decides.mp4":"c1d805f9","media/4-phone-first.jpg":"aae7e14b","media/4-phone-last.jpg":"bf69ec75","media/4-phone.mp4":"50287fff","media/card.webp":"4c6e74fd","media/dress.webp":"bb4d8577","media/g-car-first.jpg":"0dc15511","media/g-car-last.jpg":"eea3d942","media/g-car.mp4":"ac6bcb06","media/g-castle-first.jpg":"7f2f9218","media/g-castle-last.jpg":"c810f9c3","media/g-castle.mp4":"e7c8d32e","media/lakayla.webp":"7eabadc2","media/reception-first.jpg":"af6cfe5e","media/reception-last.jpg":"a8f39c19","media/reception.mp4":"20d5218b","media/s-look-first.jpg":"7fe761e6","media/s-look-last.jpg":"df5d9d3d","media/s-look.mp4":"d1d61090","media/silk.webp":"8d3eca49","media/slip.webp":"97e573a3","media/steps-card-g760.jpg":"6309e239","media/steps-card-g828.jpg":"8efa6480","obj/envelope/media/back.webp":"a49aa978","obj/envelope/media/back_p.webp":"87b5137d","obj/envelope/media/envelope-still.webp":"35a6be39","obj/envelope/media/front.webp":"2ea24e27","obj/envelope/media/front_p.webp":"a918f68b","obj/envelope/media/geo.bin":"08f4acb8","obj/envelope/media/paper.webp":"16201ff9","obj/envelope/media/slip.webp":"ab32836d","obj/envelope/media/slip_p.webp":"610c6580","obj/envelope/media/wax_a.webp":"c5479dca","obj/envelope/media/wax_n.jpg":"4b318113","room/look/media/body.webp":"20a5a6e5","room/look/media/corridor-after.jpg":"282520e0","room/look/media/corridor.jpg":"f5141bb8","room/look/media/corridor.mp3":"18fd3cd3","room/look/media/cuts.json":"bf41e1b7","room/look/media/depth.webp":"3c731b40","room/look/media/desk.jpg":"79bd50ac","room/look/media/desk.mp3":"a17417ad","room/look/media/enter.jpg":"c810f9c3","room/look/media/follow-first.jpg":"dd9257d6","room/look/media/follow-last.jpg":"c3da1a2a","room/look/media/follow.mp4":"15b57413","room/look/media/hall.mp3":"459f88d1","room/look/media/music.mp3":"651b575a","room/look/media/room.bin":"e672e99f","room/look/media/stairs.jpg":"bad21832","room/look/media/stay-1-first.jpg":"201bccac","room/look/media/stay-1-last.jpg":"b821a447","room/look/media/stay-1.mp4":"5afad1ce","room/look/media/stay-2-first.jpg":"439a7b7f","room/look/media/stay-2-last.jpg":"9ec15fa4","room/look/media/stay-2.mp4":"056b1f7b","room/look/media/stay-lift-first.jpg":"cfb6a1d0","room/look/media/stay-lift-last.jpg":"b04a8233","room/look/media/stay-lift.mp4":"e5e49095","room/mask/mask.bin":"d95dd041","room/mask/mask.json":"06db11e6","room/mask/still.webp":"0347188b","score/gates.mp3":"e5fbc473","score/gold.mp3":"749d83d6","score/invitation.mp3":"73fd2320","score/secret.mp3":"e720b083","score/silk.mp3":"8cf326ad"},"code":["door/door.js","climb/climb.js","hall/hall.js","hall/hall.css","dance/dance.js","dance/dance.css","room/look/look.js","room/mask/mask.js","cards/cards.js"]}/*ah-data-end*/;
+  var AHB = window.AHB = { id: D.id, mark: D.mark, tr: {}, notes: [], failed: [], slow: [], endShown: false, pending: false, tapOut: {}, staleCode: false, unsure: false };
+  var Q = new URLSearchParams(location.search), TRAIL = Q.get('trail') === '1';
+  var BASEURL = new URL('.', document.baseURI), BASEPATH = BASEURL.pathname;
+
+  /* ------------------------------------------------------------ 1. the stamp */
+  function stamp(u) {
+    try {
+      if (typeof u !== 'string' || !u || /^(data|blob|javascript|about):/i.test(u)) return u;
+      var hashAt = u.indexOf('#'), frag = hashAt < 0 ? '' : u.slice(hashAt), body = hashAt < 0 ? u : u.slice(0, hashAt);
+      var a = new URL(body, document.baseURI);
+      if (a.origin !== location.origin || a.pathname.indexOf(BASEPATH) !== 0) return u;
+      if (/[?&]v=/.test(a.search)) return u;
+      var rel = a.pathname.slice(BASEPATH.length);
+      if (!rel || rel === 'version.json' || /(^|\/)index\.html$/.test(rel)) return u;
+      var h = D.files[rel];
+      if (!h && /\.(js|css)$/.test(rel)) h = D.id;
+      if (!h) return u;
+      return body + (body.indexOf('?') < 0 ? '?' : '&') + 'v=' + h + frag;
+    } catch (e) { return u; }
+  }
+  AHB.stamp = stamp;
+  function wrapSet(proto, prop, fn) {
+    try {
+      var d = Object.getOwnPropertyDescriptor(proto, prop); if (!d || !d.set) return;
+      Object.defineProperty(proto, prop, { configurable: true, enumerable: d.enumerable, get: d.get, set: function (v) { d.set.call(this, fn ? (typeof v === 'string' ? fn(v) : v) : stamp(String(v))); } });
+    } catch (e) { }
+  }
+  /* pictures named inside html strings and inline styles (innerHTML, insertAdjacentHTML, style.backgroundImage, setProperty) */
+  var ATTRE = /(\s(?:src|href)=)(["'])([^"']+)\2/g, URLRE = /url\(\s*(["']?)([^)"']+)\1\s*\)/g;
+  function stampHTML(h) {
+    if (typeof h !== 'string' || (h.indexOf('src=') < 0 && h.indexOf('href=') < 0 && h.indexOf('url(') < 0)) return h;
+    return h.replace(ATTRE, function (m, a, q, u) { return a + q + stamp(u) + q; }).replace(URLRE, function (m, q, u) { return 'url(' + q + stamp(u) + q + ')'; });
+  }
+  AHB.stampHTML = stampHTML;
+  wrapSet(HTMLMediaElement.prototype, 'src'); wrapSet(HTMLImageElement.prototype, 'src'); wrapSet(HTMLScriptElement.prototype, 'src');
+  wrapSet(HTMLSourceElement.prototype, 'src'); wrapSet(HTMLLinkElement.prototype, 'href');
+  wrapSet(Element.prototype, 'innerHTML', stampHTML); wrapSet(CSSStyleDeclaration.prototype, 'backgroundImage', stampHTML); wrapSet(CSSStyleDeclaration.prototype, 'background', stampHTML);
+  try { var ia = Element.prototype.insertAdjacentHTML; Element.prototype.insertAdjacentHTML = function (w, h) { return ia.call(this, w, stampHTML(h)); }; } catch (e) { }
+  try { var sp = CSSStyleDeclaration.prototype.setProperty; CSSStyleDeclaration.prototype.setProperty = function (n, v, pr) { return sp.call(this, n, typeof v === 'string' ? stampHTML(v) : v, pr); }; } catch (e) { }
+  try {
+    var sa = Element.prototype.setAttribute;
+    Element.prototype.setAttribute = function (n, v) {
+      if ((n === 'src' || n === 'href') && /^(IMG|VIDEO|AUDIO|SOURCE|SCRIPT|LINK)$/.test(this.tagName)) v = stamp(String(v));
+      return sa.call(this, n, v);
+    };
+  } catch (e) { }
+  try {
+    var f0 = window.fetch;
+    window.fetch = function (i, o) {
+      var u = typeof i === 'string' ? stamp(i) : i, p = f0.call(this, u, o);
+      p.then(function (r) { if (r && !r.ok) AHB.fail(r.url); }, function () { if (typeof u === 'string') AHB.fail(u); });
+      return p;
+    };
+  } catch (e) { }
+
+  /* ------------------------------------------------------------ the trail (memory only) */
+  var short = function (u) { try { var a = new URL(u, document.baseURI); return a.pathname.slice(BASEPATH.length) || a.pathname; } catch (e) { return String(u).slice(-40); } };
+  AHB.fail = function (u) { if (!u || /fonts\.(googleapis|gstatic)/.test(u)) return; var s = short(u); if (AHB.failed.indexOf(s) < 0) AHB.failed.push(s); };
+  AHB.note = function (k, v) { AHB.tr[k] = v; AHB.notes.push(Math.round(performance.now() / 100) / 10 + 's ' + k + ': ' + v); };
+  addEventListener('error', function (e) { var t = e.target; if (t && t !== window && (t.src || t.href) && !(t.tagName === 'LINK' && /fonts\./.test(t.href))) AHB.fail(t.currentSrc || t.src || t.href); }, true);
+  try { new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { if (e.duration > 5000 && e.name.indexOf(location.origin) === 0) { var s = short(e.name) + ' ' + (e.duration / 1000).toFixed(1) + 's'; AHB.slow.push(s); } }); }).observe({ type: 'resource', buffered: true }); } catch (e) { }
+
+  /* ------------------------------------------------------------ 3. the quiet sign of waiting, and "Go on" */
+  function box(cls) { var st = document.getElementById('stage'), d = document.createElement('div'); d.className = 'ahw ' + (cls || ''); d.setAttribute('role', 'status'); (st || document.body).appendChild(d); return d; }
+  function sign(o) {
+    var d = null, t1 = 0, t2 = 0, gone = false;
+    function stop() { gone = true; clearTimeout(t1); clearTimeout(t2); if (d) d.remove(); d = null; }
+    t1 = setTimeout(function () {
+      if (gone) return; d = box('wait'); d.innerHTML = '<i aria-hidden="true"></i><p>The house takes its time.</p>';
+      if (o.tap) t2 = setTimeout(function () { if (gone || !d) return; var b = document.createElement('button'); b.className = 'card-btn'; b.textContent = 'Go on'; b.onclick = function () { stop(); if (o.onTap) o.onTap(); }; d.appendChild(b); }, Math.max(0, o.tap - o.after));
+    }, o.after);
+    return { stop: stop };
+  }
+  /* a loader that must finish: waits as long as it takes, shows the sign, and gives a tap only after a long wait */
+  AHB.need = function (fn, label) {
+    return new Promise(function (res) {
+      var done = false, s = sign({ after: 4000, tap: 45000, onTap: function () { if (done) return; done = true; AHB.tapOut[label] = true; AHB.note(label, 'skipped: tapped Go on after a long wait'); res(false); } });
+      Promise.resolve().then(fn).then(function (ok) { if (done) return; done = true; s.stop(); res(!!ok); }, function () { if (done) return; done = true; s.stop(); res(false); });
+    });
+  };
+  /* retries a loader that reports false (its own promise cache is cleared on failure) */
+  AHB.retry = function (o, fn, label) {
+    var f = o[fn], pend = null;
+    o[fn] = function () {
+      var self = this; if (pend) return pend;
+      pend = (async function () {
+        for (var i = 0; i < 3; i++) {
+          if (AHB.staleCode) break;
+          var ok = false; try { ok = await f.call(self); } catch (e) { }
+          if (ok) return true; AHB.note(label + ' load', 'try ' + (i + 1) + ' failed'); if (i < 2 && !AHB.staleCode) await new Promise(function (r) { setTimeout(r, 1200 * (i + 1)); });
+        }
+        return false;
+      })().then(function (ok) { if (!ok) pend = null; return ok; });
+      return pend;
+    };
+  };
+  /* a film that is not on screen yet: the sign after a few seconds; o.tap gives a Go on that sets v._ahGo */
+  AHB.waitSign = function (p, v, o) {
+    o = o || {}; v._ahGo = false; var s = sign({ after: o.after || 6000, tap: o.tap, onTap: function () { v._ahGo = true; AHB.note('film', 'skipped on a tap after a long wait'); } });
+    p.then(s.stop, s.stop); return p;
+  };
+  /* the hall film: gives true once it plays, false on a real error or a tap, never on a mere delay */
+  AHB.stall = function (v, host, give) {
+    var t0 = Date.now(), d = null, b = false, iv;
+    function hide() { if (d) { d.remove(); d = null; b = false; } }
+    function end() { clearInterval(iv); hide(); }
+    iv = setInterval(function () {
+      if (host && !host.isConnected) return end();
+      if (v.error) { AHB.note('hall film', 'stalled: the file failed'); end(); return give(false); }
+      if (v.readyState >= 3 && !v.paused && v.currentTime > .25) { end(); return give(true); }
+      if (v.paused) { hide(); return; }
+      var t = Date.now() - t0;
+      if (t > 240000) { AHB.note('hall film', 'stalled: no frame in 4 minutes'); end(); return give(false); }
+      if (t > 6000 && !d) { d = box('wait'); d.innerHTML = '<i aria-hidden="true"></i><p>The house takes its time.</p>'; }
+      if (t > 40000 && d && !b) { b = true; var bt = document.createElement('button'); bt.className = 'card-btn'; bt.textContent = 'Go on'; bt.onclick = function () { AHB.note('hall film', 'skipped on a tap after a long wait'); end(); give(false); }; d.appendChild(bt); }
+    }, 250);
+  };
+  /* the dance: the first frame of a film, as long as it takes */
+  AHB.firstFrame = function (v, host, over) {
+    return new Promise(function (res) {
+      var t0 = Date.now(), tapped = false, s = sign({ after: 6000, tap: 40000, onTap: function () { tapped = true; AHB.note('dance film', 'skipped on a tap after a long wait'); } });
+      var iv = setInterval(function () { if (over() || v.error || v.readyState >= 2 || tapped || Date.now() - t0 > 240000) { clearInterval(iv); s.stop(); res(); } }, 100);
+    });
+  };
+  /* a film the phone will not start without a touch: a Go on, in the house style, and the touch starts it */
+  AHB.tapPlay = function (v, pre) {
+    if (document.querySelector('.ahw.play')) return; AHB.note('film', 'waiting for a tap to start (the phone refused to play it)');
+    var el = box('play'), b = document.createElement('button'); b.className = 'card-btn'; b.textContent = 'Go on';
+    b.onclick = function () { try { if (pre) pre(); } catch (e) { } var p = v.play(); if (p && p.catch) p.catch(function () { v.muted = true; return v.play(); }).catch(function () { }); };
+    el.appendChild(b);
+    var iv = setInterval(function () { if (!v.paused || !el.isConnected) { clearInterval(iv); el.remove(); } }, 250);
+  };
+
+  /* ------------------------------------------------------------ 2. always the newest build
+     The page asks version.json (never cached) at the start, when the tab comes back, and on "Play it again". A newer build is
+     taken at once if nothing would be lost (no film has been seen playing, the front door is not past its first choice),
+     otherwise it waits (AHB.pending) and is taken at the next safe moment or when "Play it again" is tapped. */
+  function fetchBuild(ms) {
+    return new Promise(function (res) {
+      var done = false, ac = window.AbortController ? new AbortController() : null;
+      var t = setTimeout(function () { if (!done) { done = true; if (ac) ac.abort(); res({ b: null, slow: true }); } }, ms);
+      fetch('version.json', { cache: 'no-store', signal: ac ? ac.signal : undefined }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (done) return; done = true; clearTimeout(t); res({ b: j && j.build ? String(j.build) : null, slow: false });
+      }, function () { if (done) return; done = true; clearTimeout(t); res({ b: null, slow: false }); });
+    });
+  }
+  function tried(b) { return Q.get('b') === b; }       /* we were already sent to this build once: do not loop if a cache still serves the old page */
+  function moveTo(b, o) {
+    AHB.note('build', 'moving from ' + AHB.id + ' to ' + b + (o && o.at ? ' (resuming at the ' + o.at + ')' : ''));
+    var u = new URL(location.href); u.searchParams.set('b', b); if (o && o.at) u.searchParams.set('at', o.at); location.replace(u.href);
+  }
+  /* a film the person is in the middle of: one that is playing, or that was paused by hand (the front door's "Paused. Tap to go on."). Looping films under the title are not films. */
+  function filmLive() {
+    var vs = document.querySelectorAll('video'), i, v;
+    for (i = 0; i < vs.length; i++) { v = vs[i]; if (!v.loop && !v.ended && !v.paused && v.currentTime > .05 && v.readyState > 1) return true; }
+    var tn = document.querySelector('#front .fd-tapnote'); return !!(tn && !tn.hidden);
+  }
+  /* safe = nothing would be lost by reloading now: the front door is up, no film is mid-way, and it is not past the first choice */
+  var gotInput = false; ['pointerdown', 'touchstart', 'keydown'].forEach(function (e) { addEventListener(e, function () { gotInput = true; }, true); });
+  AHB.safe = function () {
+    if (!gotInput && performance.now() < 8000 && document.getElementById('front') && !window.ahNight) return true;     /* just opened, nothing touched: a film that began a moment ago has cost nobody anything */
+    return !!document.getElementById('front') && !window.ahNight && !document.querySelector('#front .sk-scene') && !document.querySelector('#front [data-w]') && !filmLive();
+  };
+  function recheck(why) {
+    return fetchBuild(5000).then(function (r) {
+      var b = r.b;
+      if (!b) { AHB.unsure = true; return; }
+      AHB.unsure = false;
+      if (b === AHB.id) { AHB.pending = false; return; }
+      if (tried(b)) { AHB.note('build', 'server says ' + b + ' but this page is ' + AHB.id + ' after one move (a cache is late)'); return; }
+      AHB.pending = b;
+      if (AHB.safe() && !document.hidden) moveTo(b);
+    });
+  }
+  /* a safe moment arrives later (the title again, a film ended): take the newer build then */
+  setInterval(function () { if (AHB.pending && !document.hidden && AHB.safe() && !tried(AHB.pending)) moveTo(AHB.pending); }, 500);
+  /* "Play it again": the build is asked for with patience. A slow network is not an answer. The old build is only played again when the
+     server cannot be reached at all (and then the question is asked again in the background while the title is up). */
+  AHB.again = function () {
+    return new Promise(function (resolve) {
+      var s = sign({ after: 2500 }), tries = 0;
+      function finish() { s.stop(); if (AHB.unsure) retryLater(1); resolve(); }
+      function go(b) { s.stop(); moveTo(b); }
+      if (AHB.pending && !tried(AHB.pending)) return go(AHB.pending);
+      function once(ms) {
+        fetchBuild(ms).then(function (r) {
+          tries++;
+          if (r.b) { AHB.unsure = false; if (r.b !== AHB.id && !tried(r.b)) return go(r.b); AHB.pending = false; return finish(); }
+          if (tries === 1) return once(r.slow ? 14000 : 6000);      /* a slow answer gets a longer second wait; a refused one is asked again once */
+          AHB.unsure = true; finish();
+        });
+      }
+      once(6000);
+    });
+  };
+  function retryLater(n) { if (n > 6) return; setTimeout(function () { if (!AHB.unsure || document.hidden) return retryLater(n + 1); recheck('later').then(function () { if (AHB.unsure) retryLater(n + 1); }); }, 9000); }
+  /* code that belongs to another build is refused by the guard line at the top of every lazily loaded script (see apply.py) */
+  AHB.code = {}; AHB.codeFail = {}; AHB.prefetched = false; AHB.kept = [];
+  /* has any late-loaded part of the night (the doors, the climb, the hall, the dance, the mask, the room) started running? */
+  function lazyRunning() { return !!(window.ahDoor || window.ahClimb || window.ahHall || window.ahDance || window.ahMask || window.ahReception); }
+  /* a late script of ANOTHER build reached this page. First choice: this page's own copy, fetched at the start, runs in its place (it is
+     evaluated while the refused script is still the current script, so it finds its folder exactly as it would have). Second choice, only while
+     no late part of the night has started: go to the newest build at a clean point (the title, or the reception) and say nothing of it. */
+  AHB.stale = function (rel) {
+    var t = AHB.code[rel];
+    if (t) {
+      try { (0, eval)(t); AHB.kept.push(rel); AHB.note('build', 'kept ' + rel + ' from the copy fetched at the start (a newer build is up)'); recheck('kept'); return new Error('ah-stale ' + rel); }
+      catch (e) { AHB.note('build', 'the kept copy of ' + rel + ' did not run: ' + e); }
+    }
+    AHB.staleCode = true; AHB.note('build', 'refused ' + rel + ': it belongs to a newer build than this page (' + AHB.id + ')');
+    recheck('stale').then(function () { leave('a late script is from a newer build'); });
+    return new Error('ah-stale ' + rel);
+  };
+  /* move to the newest build now, but only at a clean point: nothing late has started, and nobody is in the middle of a film.
+     On the title that is the title again; in the night it is the reception. */
+  function leave(why) {
+    var b = AHB.pending; if (!b || tried(b) || AHB.leaving || lazyRunning()) return false;
+    AHB.leaving = true; AHB.note('build', why);
+    var night = !AHB.safe();
+    moveTo(b, night ? { at: 'reception' } : null); return true;
+  }
+  AHB.leave = leave;
+  /* ---- 2b. the code of the night, fetched at the start. A script or stylesheet of this build is asked for with exactly the stamp the loaders will use,
+     so the later load is served from the browser's own copy under the same id and never meets a newer build's file. The text of the scripts is
+     also kept in memory (below ~1 MB), and is what runs if a late script still comes back from a newer build (AHB.stale above). The films are not touched. */
+  AHB.prefetch = function () {
+    var list = (D.code || []).slice(); if (!D.id || !list.length || AHB.prefetched) return; AHB.prefetched = true;
+    var GRE = /^\/\*ah-guard\*\/if\(window\.AHB&&AHB\.id!=="([^"]+)"/, running = 0, left = list.length, mixed = false;
+    function done() {
+      if (--left > 0) return;
+      AHB.note('code', Object.keys(AHB.code).length + ' scripts kept' + (mixed ? ', a newer build came in while they were fetched' : '') + (Object.keys(AHB.codeFail).length ? ', not fetched: ' + Object.keys(AHB.codeFail).join(', ') : ''));
+      if (mixed || Object.keys(AHB.codeFail).length) recheck('code');
+    }
+    function one(rel, n) {
+      var u = AHB.stamp(rel);
+      return fetch(u, { cache: 'force-cache', credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (t) {
+        if (/\.js$/.test(rel)) {
+          var m = GRE.exec(t);
+          if (m && m[1] !== AHB.id) { mixed = AHB.mixed = true; AHB.codeFail[rel] = 'newer'; AHB.note('code', rel + ' came from build ' + m[1]); return; }
+          AHB.code[rel] = t;
+        }
+      }, function (e) { if (n < 1) return new Promise(function (r) { setTimeout(r, 1500); }).then(function () { return one(rel, n + 1); }); AHB.codeFail[rel] = String(e); });
+    }
+    function pump() {
+      while (running < 2 && list.length) { running++; one(list.shift(), 0).then(function () { running--; done(); pump(); }, function () { running--; done(); pump(); }); }
+    }
+    pump();
+  };
+  /* the cards (an ES module, so it cannot be swapped like a script): imported from this build's own fetched copy, unless a newer build was seen while the copies were fetched */
+  AHB.cards = function (plain) {
+    var t = AHB.code['cards/cards.js'];
+    if (t && !AHB.mixed) { try { return import(URL.createObjectURL(new Blob([t], { type: 'text/javascript' }))).catch(function () { return plain(); }); } catch (e) { } }
+    return plain();
+  };
+  /* start it once the page is parsed: the code is small next to one film */
+  (function () { var go = function () { setTimeout(AHB.prefetch, 300); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); })();
+  addEventListener('error', function (e) { if (e && e.error && /^ah-stale /.test(String(e.error.message || ''))) e.preventDefault(); }, true);   /* the refusal is already noted; it is not an error to shout about */
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) recheck('visible'); });
+  addEventListener('pageshow', function (e) { if (e.persisted) recheck('pageshow'); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { recheck('start'); }); else recheck('start');
+
+  /* ------------------------------------------------------------ 3b. the story in words, when a film or a part of the night is truly gone
+     Never a silent skip: what the film would have said is put on the screen in the house voice, a line at a time (a tap hurries it),
+     and the night goes on to the same next step. These lines are the page's own words (hall/media/lines.json?v=888521b0, hall.js, dance.js). */
+  var HALL_SAY = ['“Good evening. I’m Belladonna. Welcome to the Blind Court.”', '“Give someone a chance to want you before they find out what you’re worth.”',
+    '“For two hundred years, the families of this Court have done each other favors. Once every five years, we give our guests a chance to earn one.”',
+    'A favor is something real. Win it in the Court’s games, and you ask. They give it. Tonight, or after.',
+    'You each set your stakes in private. A favor can go no higher than the lower of your two marks.',
+    'Match each other, and the house opens what it keeps shut. Spicier. Kinkier. Further in.',
+    '“Open the last door in this house and the Court owes you one favor. Look at the seal on your invitation. That’s your key.”'];
+  var HALL_EYES = ['The man who came in alone.', 'The stranger from the side door.', 'Belladonna.'];
+  var HALL_ANS = ['He came in alone, and he does not mean to leave that way. When his eyes find yours, they stay.',
+    'The side door is still swinging. He is close enough now that you can feel the night air coming off him.', 'She is already looking at you. And she does not look away first.'];
+  var DANCE_ASK = { follow: ['“Now, about that rescue…”', '“May I have this dance?”'], stay: ['“May I have this dance?”'] };
+  var DANCE_TALK = ['“Not yet,” you tell him. “Talk to me first.”', 'He takes it well. One brow lifts behind the dark mask, and he does not move an inch.', '“Somewhere I can hear you,” you add, and let a whole bar of the waltz go by without you.'];
+  var DANCE_AGAIN = ['“Ask me like you mean it.”', 'The smile goes out of his face, and what is left is better. “Please.”'];
+  var DANCE_GO = ['You give him your hand, and he closes his over it.', 'The floor takes you both.', 'The Court turns toward the floor.'];
+  function isCalm() { try { return typeof calm !== 'undefined' && !!calm; } catch (e) { return false; } }
+  /* words(container, lines, {pic, alt, label}): resolves once the last line has had its time. A tap, the Go on button, Enter or Space hurries a line. */
+  AHB.words = function (cont, lines, o) {
+    o = o || {};
+    return new Promise(function (res) {
+      var w = document.createElement('div'), i = 0, timer = 0, over = false, c = isCalm();
+      w.className = 'ahw-words' + (c ? ' calm' : '') + (o.bare ? ' bare' : ''); w.setAttribute('role', 'group'); w.setAttribute('aria-label', o.label || 'The night, in words');
+      w.innerHTML = (o.pic ? '<img class="ahw-pic" alt="' + (o.alt || '') + '" src="' + o.pic + '">' : '') + '<div class="ahw-lines" aria-live="polite"></div><button type="button" class="card-btn ahw-go">Go on</button>';
+      cont.appendChild(w);
+      var box = w.querySelector('.ahw-lines'), btn = w.querySelector('.ahw-go');
+      function end() { if (over) return; over = true; clearTimeout(timer); document.removeEventListener('keydown', kd, true); w.remove(); res(); }
+      function next() {
+        if (over) return; clearTimeout(timer);
+        if (i >= lines.length) return end();
+        var k; for (k = 0; k < box.children.length; k++) box.children[k].className = 'old';
+        while (box.children.length > 2) box.removeChild(box.firstChild);
+        var p = document.createElement('p'); p.textContent = lines[i]; box.appendChild(p);
+        timer = setTimeout(next, Math.min(5600, Math.max(2400, 1500 + lines[i].length * 42)) * (c ? .9 : 1)); i++;
+      }
+      function kd(e) { if ((e.key === 'Enter' || e.key === ' ') && !(e.target && e.target.closest && e.target.closest('button'))) { e.preventDefault(); next(); } }
+      document.addEventListener('keydown', kd, true);
+      btn.onclick = function (e) { e.stopPropagation(); next(); }; w.addEventListener('click', next);
+      next(); try { btn.focus({ preventScroll: true }); } catch (e) { }
+    });
+  };
+  /* the address and the favors, over the held hall picture (hall.js calls this when its film is gone for good) */
+  AHB.hallWords = function (cont, o) { AHB.note('hall', 'the address is shown in words (the film did not play)'); return AHB.words(cont, HALL_SAY, Object.assign({ label: 'Belladonna’s address, in words', bare: true }, o || {})); };
+  /* hall.js itself did not load: the address in words, "And yours?", the answer, and the same hand-off to the dance */
+  AHB.hallFallback = async function (host, askFn) {
+    AHB.note('hall', 'hall.js did not load: the address and "And yours?" are shown in words');
+    await AHB.words(host, HALL_SAY, { pic: 'hall/media/address-last.jpg?v=fe7132be', alt: 'The whole Court, Belladonna on the dais', label: 'Belladonna’s address, in words' });
+    var i = 1; try { i = await askFn('And yours?', HALL_EYES); } catch (e) { }
+    if (!(i >= 0 && i <= 2)) i = 1;
+    try { if (i < 2 && window.ahSpice && typeof ahSpice.raise === 'function') ahSpice.raise(.5); } catch (e) { }
+    await AHB.words(host, [HALL_ANS[i], 'The players lift their bows. The floor begins to move.'], { pic: 'hall/media/address-last.jpg?v=fe7132be', alt: '', label: 'The hall' });
+    return { eyes: i };
+  };
+  /* dance.js itself did not load: her ask, her choice and the floor, in words, then the same closing card */
+  AHB.danceFallback = async function (host, road, askFn, handoff) {
+    AHB.note('dance', 'dance.js did not load: the ask and the dance are shown in words');
+    var pic = 'dance/media/ask-last.jpg?v=cdb6c0fd', o = { pic: pic, alt: '', label: 'The first dance, in words' };
+    await AHB.words(host, DANCE_ASK[road === 'stay' ? 'stay' : 'follow'], o);
+    var i = 0; try { i = await askFn('His hand is waiting.', ['Dance', 'Talk first']); } catch (e) { }
+    if (i === 1) {
+      await AHB.words(host, DANCE_TALK, o);
+      try { await askFn('His hand is out again.', ['Dance', 'Make him ask once more']); } catch (e) { }
+      await AHB.words(host, DANCE_AGAIN, o);
+    }
+    await AHB.words(host, DANCE_GO, { pic: 'dance/media/dance-stop-1746.jpg?v=5085e822', alt: '', label: 'The first dance, in words' });
+    if (handoff) { try { await handoff('dance/media/dance-stop-1746.jpg?v=5085e822'); } catch (e) { } }
+    return { played: 'words' };
+  };
+
+  /* ------------------------------------------------------------ 4. the build mark, 5. the trail */
+  var mk = null, tl = null;
+  function titleUp() { var f = document.getElementById('front'); return !!f && !window.ahNight && !document.querySelector('#front .sk-scene') && !document.querySelector('#front [data-w]'); }
+  setInterval(function () {
+    var st = document.getElementById('stage'); if (!st) return;
+    var show = AHB.endShown || titleUp();
+    if (show && !mk && AHB.mark) { mk = document.createElement('div'); mk.id = 'ahmark'; mk.setAttribute('aria-hidden', 'true'); mk.textContent = AHB.mark; st.appendChild(mk); }
+    if (!show && mk) { mk.remove(); mk = null; }
+    if (mk) { var c = AHB.endShown ? '' : 't'; if (mk.className !== c) mk.className = c; }   /* the title's card runs to the bottom edge: its mark sits at the top edge instead */
+  }, 400);
+  AHB.webgl = function () { try { var c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } };
+  AHB.roomKind = function (calm, host, tries) {
+    if (!host.querySelector('.ahr-plain')) return '3D';
+    return 'plain, three pictures (' + (calm ? 'reduced motion' : !AHB.webgl() ? 'no WebGL' : tries ? 'second try, plain by choice' : 'the room film came late, or WebGL was lost') + ')';
+  };
+  function logOf(m, keys) { var out = [], g = window[m]; if (!g || !g.log) return out; g.log.forEach(function (x) { if (keys.indexOf(x.e) >= 0) out.push(m.slice(2).toLowerCase() + ' ' + x.e + (x.key ? ' ' + x.key : '') + (x.why ? ' (' + x.why + ')' : '')); }); return out; }
+  AHB.ending = function (on) {
+    AHB.endShown = !!on;
+    if (tl) { tl.remove(); tl = null; }
+    if (!on || !TRAIL) return;
+    var L = ['build ' + AHB.id, 'room: ' + (AHB.tr.room || 'not reached'), 'hall: ' + (AHB.tr.hall || 'not reached'), 'dance: ' + (AHB.tr.dance || 'not reached')];
+    logOf('ahHall', ['film-end', 'refused', 'film']).concat(logOf('ahDance', ['film-end', 'film-lost'])).forEach(function (x) { L.push(x); });
+    Object.keys(AHB.tr).forEach(function (k) { if (!/^(room|hall|dance)$/.test(k)) L.push(k + ': ' + AHB.tr[k]); });
+    L.push('failed: ' + (AHB.failed.length ? AHB.failed.join(', ') : 'none'));
+    L.push('slow (over 5 s): ' + (AHB.slow.length ? AHB.slow.slice(0, 6).join(', ') : 'none'));
+    tl = document.createElement('div'); tl.className = 'ahtrail'; tl.setAttribute('aria-hidden', 'true'); tl.textContent = L.join('\n');
+    (document.getElementById('stage') || document.body).appendChild(tl);
+  };
+})();
+</script><style id="ah-fresh-css">/* After Hours: the fresh-build parts. Sign of waiting, Go on, build mark, trail. House colours and type only. */
+.ahw{position:absolute;left:0;right:0;bottom:0;z-index:15;display:grid;justify-items:center;gap:10px;padding:64px 20px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(12,8,9,.8) 55%);pointer-events:none;animation:fade .6s both}
+.ahw i{display:block;width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(229,184,102,.85);animation:ring 1.7s ease-out infinite}
+.ahw p{margin:0;font:italic 500 20px/1.2 var(--display);color:var(--soft);text-align:center}
+.ahw .card-btn{pointer-events:auto;text-align:center;max-width:390px;min-height:54px}
+.ahw.play{padding-top:24px}
+#ahmark{position:absolute;left:0;right:0;bottom:calc(3px + env(safe-area-inset-bottom));z-index:25;text-align:center;font:500 9px/1 var(--body);letter-spacing:.16em;color:rgba(243,232,220,.3);pointer-events:none;font-variant-numeric:tabular-nums;user-select:none}
+#ahmark.t{top:calc(3px + env(safe-area-inset-top));bottom:auto}
+.ahtrail{position:absolute;top:calc(60px + env(safe-area-inset-top));left:8px;right:8px;z-index:40;pointer-events:none;background:rgba(6,4,5,.84);border:1px solid #4a343a;border-radius:6px;padding:6px 8px;font:500 10px/1.35 var(--body);color:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere;max-height:58%;overflow:hidden}
+/* the story in words (AHB.words): when a film or a part of the night is gone for good, its words are shown instead, over its own picture */
+.ahw-words{position:absolute;inset:0;z-index:20;display:grid;grid-template-rows:1fr auto auto;background:#08090b;color:#f7f4ef;pointer-events:auto;overflow:hidden;cursor:pointer}
+.ahw-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.92}
+.ahw-words::after{content:"";position:absolute;left:0;right:0;bottom:0;height:64%;background:linear-gradient(rgba(8,9,11,0),rgba(8,9,11,.74) 45%,rgba(8,9,11,.95));pointer-events:none}
+.ahw-lines{position:relative;z-index:2;grid-row:2;padding:0 26px 14px;display:flex;flex-direction:column;gap:12px}
+.ahw-lines p{margin:0;font:italic 500 clamp(21px,6.4vw,25px)/1.22 var(--display);color:#f7f4ef;text-wrap:pretty;text-shadow:0 2px 14px rgba(0,0,0,.8);animation:ahwIn .6s cubic-bezier(.2,.7,.2,1) both}
+.ahw-lines p.old{opacity:.5;transition:opacity .5s;animation:none}
+.ahw-words.bare{background:transparent}
+.ahw-words .ahw-go{position:relative;z-index:2;grid-row:3;justify-self:center;width:calc(100% - 52px);max-width:340px;min-height:54px;text-align:center;margin:0 0 calc(22px + env(safe-area-inset-bottom));border:0;border-radius:6px;padding:10px 18px;background:linear-gradient(170deg,#f1dcbb,#d8b27f);color:#2a1710;font:700 16px/1.2 var(--body);box-shadow:0 6px 18px rgba(0,0,0,.45);cursor:pointer}
+.ahw-words.calm .ahw-lines p{animation:none}
+@keyframes ahwIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* the dance and the rear door both name their root "ahd"; the door's rule (pointer-events:none) must not reach the dance's root, or its Pause, Skip and tap-to-resume cannot be pressed */
+.ahd:not(.ahr){pointer-events:auto}
+.ahd.ahr{z-index:7}   /* and the dance's own ".ahd" (z-index 6, loaded later) must not lower the door's overlay on a second play */
+</style><!--/ah-fresh--><meta charset="utf-8"><title>After Hours, the opening</title>
 <meta name="claude:search" content="After Hours playable demo on one phone, from the first time the app opens until Gold is inside the castle. Title animation, sample sign in, play with a partner or Jordan, sending and opening the invitation to play, then The Ninth Bell story: office, sealed envelope, texts with a friend, invitation, a secret wish card, the car and the castle. Has sound, pause and skip.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><meta name="theme-color" content="#0c0809">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,500;0,600;1,500&family=Pinyon+Script&display=swap">
-<link rel="stylesheet" href="cards/cards.css"><link rel="stylesheet" href="front/front.css"><link rel="stylesheet" href="first/stakes.css">
+<link rel="stylesheet" href="cards/cards.css?v=202612181830-h24fresh"><link rel="stylesheet" href="front/front.css?v=202612181830-h24fresh"><link rel="stylesheet" href="first/stakes.css?v=202612181830-h24fresh">
 <style>
 /* layout: the 9:16 film fills the width, untouched. Words and choices live in the dark under it, or over its lower edge on short phones. */
 :root{--bg:#0c0809;--panel:#1c1216;--line:#4a343a;--text:#f3e8dc;--soft:#c3b1a9;--candle:#e5b866;--wax:#8d1f2c;--green:#1d3a30;--display:"Cormorant Garamond",Georgia,serif;--body:"Manrope",system-ui,sans-serif;color-scheme:dark}
@@ -32,7 +425,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .ah-t p{text-wrap:balance}
 #stage:has(#front) .top{z-index:21}
 .hold{position:absolute;inset:0;z-index:6;display:grid;grid-template-rows:auto 1fr;padding:calc(58px + env(safe-area-inset-top)) 0 calc(8px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 38%,rgba(58,26,42,.93),rgba(16,8,12,.97) 78%);animation:fade .45s both}.hold.bare{grid-template-rows:1fr}.hold h2{font:500 27px/1.12 var(--display);margin:0;padding:0 24px 4px;text-align:center;text-wrap:balance}.hold>div{min-height:0;position:relative}.hold.away{opacity:0;transition:opacity .4s}
-#silk{position:absolute;inset:0;z-index:7;overflow:hidden;touch-action:none;cursor:grab;animation:fade .35s both}#silk .cloth{position:absolute;inset:-6% -14%;width:128%;height:112%;background:url(media/silk.webp) center/100% 100%;transform-origin:50% 0;will-change:transform}#silk .cloth::after{content:"";position:absolute;inset:auto 0 0;height:26px;background:linear-gradient(transparent,rgba(0,0,0,.65))}#silk .ask{z-index:1}#silk h2{text-align:center}
+#silk{position:absolute;inset:0;z-index:7;overflow:hidden;touch-action:none;cursor:grab;animation:fade .35s both}#silk .cloth{position:absolute;inset:-6% -14%;width:128%;height:112%;background:url(media/silk.webp?v=8d3eca49) center/100% 100%;transform-origin:50% 0;will-change:transform}#silk .cloth::after{content:"";position:absolute;inset:auto 0 0;height:26px;background:linear-gradient(transparent,rgba(0,0,0,.65))}#silk .ask{z-index:1}#silk h2{text-align:center}
 /* her phone: a light text thread. Her words green with white, her friend's grey with black. */
 #phone{position:absolute;inset:calc(6px + env(safe-area-inset-top)) 6px calc(6px + env(safe-area-inset-bottom));z-index:10;border-radius:46px;background:linear-gradient(100deg,#274b3e,var(--green) 30%,#15291f);padding:7px;box-shadow:0 0 0 1px #3d6655 inset,0 -20px 60px rgba(0,0,0,.7);animation:lift .62s cubic-bezier(.2,.8,.2,1) both;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color:#000;color-scheme:light;letter-spacing:-.01em}#phone.away{animation:drop .45s cubic-bezier(.6,0,.9,.4) both}@keyframes lift{from{transform:translateY(105%) rotate(3deg)}}@keyframes drop{to{transform:translateY(108%) rotate(3deg)}}
 .glass{height:100%;border-radius:40px;background:#fff;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto auto;position:relative}
@@ -57,11 +450,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* texts-v2 */
 .m.emo{background:none!important;padding-top:2px!important;padding-bottom:2px!important}.m.emo>span:not(.tap){background:none!important;padding:0 2px!important;font-size:46px;line-height:1.15;letter-spacing:.02em}.m.emo::before,.m.emo::after,.m.emo>span:not(.tap)::before,.m.emo>span:not(.tap)::after{display:none!important}
 .tap.mine{left:auto!important;right:-14px!important;background:#34c759!important;--tapbg:#34c759}.tap.ha b{font:800 8.5px/8.5px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:.02em;color:#6b6b70;transform:rotate(-10deg);display:block;text-align:center}.tap.mine.ha b{color:#fff}
-</style><link rel="stylesheet" href="first/meter.css"><link rel="stylesheet" href="first/textskip.css"><link rel="stylesheet" href="first/spiceup/spiceup.css"><!--ahspiceup--><link rel="stylesheet" href="room/look/look.css"><link rel="stylesheet" href="climb/climb.css"><link rel="stylesheet" href="door/door.css"><!--choice--><link rel="preload" href="choice/media/cormorant-500medium-italic.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="choice/media/cormorant-600semibold.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="choice/choice.css"><link rel="stylesheet" href="choice/skin.css"><link rel="stylesheet" href="motion/motion.css"><!--ahmo--><link rel="stylesheet" href="heat/heat.css"><!--ahheat--></head><body><main id="stage">
+</style><link rel="stylesheet" href="first/meter.css?v=202612181830-h24fresh"><link rel="stylesheet" href="first/textskip.css?v=202612181830-h24fresh"><link rel="stylesheet" href="first/spiceup/spiceup.css?v=202612181830-h24fresh"><!--ahspiceup--><link rel="stylesheet" href="room/look/look.css?v=202612181830-h24fresh"><link rel="stylesheet" href="climb/climb.css?v=202612181830-h24fresh"><link rel="stylesheet" href="door/door.css?v=202612181830-h24fresh"><!--choice--><link rel="preload" href="choice/media/cormorant-500medium-italic.woff2?v=52d63ad9" as="font" type="font/woff2" crossorigin><link rel="preload" href="choice/media/cormorant-600semibold.woff2?v=60ba1b0b" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="choice/choice.css?v=202612181830-h24fresh"><link rel="stylesheet" href="choice/skin.css?v=202612181830-h24fresh"><link rel="stylesheet" href="motion/motion.css?v=202612181830-h24fresh"><!--ahmo--><link rel="stylesheet" href="heat/heat.css?v=202612181830-h24fresh"><!--ahheat--></head><body><main id="stage">
 <div id="film"><img id="still" alt=""><video playsinline webkit-playsinline preload="auto"></video><video playsinline webkit-playsinline preload="auto"></video><button id="hit" aria-label="Pause the film" tabindex="-1" hidden></button><div id="held" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l13-7.500z"/></svg></div></div><div id="dim"></div><div class="shade"></div>
 <div class="top" hidden><button id="snd" aria-label="Turn sound off"></button><span class="right"><button id="pause" aria-label="Pause"></button><button id="skip">Skip</button></span></div><div id="ui"></div></main>
-<script src="first/meter.js"></script><script src="first/spiceup/spiceup.js"></script><!--ahspiceup-->
-<script src="front/castle.js"></script><script src="first/stakes.js"></script><script src="front/front.js"></script><script id="ah3d-loader">window.AH3D={three:'obj/three.ah.js',env:"obj/envelope/media/",p:null,ok:false,
+<script src="first/meter.js?v=202612181830-h24fresh"></script><script src="first/spiceup/spiceup.js?v=202612181830-h24fresh"></script><!--ahspiceup-->
+<script src="front/castle.js?v=202612181830-h24fresh"></script><script src="first/stakes.js?v=202612181830-h24fresh"></script><script src="front/front.js?v=202612181830-h24fresh"></script><script id="ah3d-loader">window.AH3D={three:'obj/three.ah.js',env:"obj/envelope/media/",p:null,ok:false,
  load(){if(this.p)return this.p;if(matchMedia("(prefers-reduced-motion: reduce)").matches)return Promise.resolve(false);
   const me=this,t=window.AHTHREE?Promise.resolve(true):new Promise(r=>{let x=document.querySelector("script[data-ahthree]");if(!x){x=document.createElement("script");x.src=me.three;x.dataset.ahthree="1";document.head.appendChild(x)}
    x.addEventListener("load",()=>r(!!window.AHTHREE));x.addEventListener("error",()=>{x.remove();r(false)})});
@@ -76,7 +469,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
  reveal(host,band,ms=650){return new Promise(res=>{const H=host.clientHeight||844,t0=performance.now(),f=()=>{const t=Math.min(1,(performance.now()-t0)/ms),e=t*t*(3-2*t),s=band.h/2+e*H*1.1,g="linear-gradient(to bottom,transparent "+(band.y-s-70)+"px,#000 "+(band.y-s)+"px,#000 "+(band.y+s)+"px,transparent "+(band.y+s+70)+"px)";
   host.style.webkitMaskImage=host.style.maskImage=g;host.style.opacity=Math.min(1,t*2.2);if(t<1)requestAnimationFrame(f);else{host.style.webkitMaskImage=host.style.maskImage="";host.style.opacity=1;res()}};f()})},
  quick(host,o){if(host.dataset.quick)return;host.dataset.quick=1;host.animate([{opacity:getComputedStyle(host).opacity},{opacity:0}],{duration:220,fill:"forwards"}).finished.then(()=>o.destroy(),()=>o.destroy())}};
-addEventListener("load",()=>setTimeout(()=>AH3D.load(),200))</script><script src="obj/envelope/envelope.js"></script><script src="obj/silk/silk.js"></script><script src="choice/choice.js"></script><script src="score/score.js"></script><script src="join/join.js"></script>
+addEventListener("load",()=>setTimeout(()=>AH3D.load(),200))</script><script src="obj/envelope/envelope.js?v=202612181830-h24fresh"></script><script src="obj/silk/silk.js?v=202612181830-h24fresh"></script><script src="choice/choice.js?v=202612181830-h24fresh"></script><script src="score/score.js?v=202612181830-h24fresh"></script><script src="join/join.js?v=202612181830-h24fresh"></script>
 <script>
 /*join*/window.AHFX=window.AHFX||{ambient(){},init(){}};
 const $=(s,r=document)=>r.querySelector(s),ui=$('#ui'),film=$('#film'),still=$('#still'),vids=[...film.querySelectorAll('video')],shade=$('.shade'),dim=$('#dim'),topBar=$('.top');
@@ -93,9 +486,9 @@ const fx={key:()=>hear('key'+(Math.random()*3|0),.8),send:()=>hear('out'),get:()
 const load=(v,n)=>{if(v.dataset.n!==n){v.dataset.n=n;v.src=M(n);v.load()}};
 const ready=v=>new Promise(r=>{let d=0;const ok=()=>{if(!d){d=1;r()}};if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(()=>requestAnimationFrame(ok));else v.addEventListener('timeupdate',ok,{once:true});setTimeout(()=>{const w=()=>v.readyState>2?ok():setTimeout(w,120);w()},900)});
 const cue=n=>load(vids[1-cur],n);
-async function play(n,next){const me=++run,v=vids[1-cur],old=vids[cur];load(v,n);v.muted=muted;v.currentTime=0;ui.replaceChildren();shade.style.opacity=0;dim.style.opacity=0;const shown=ready(v);try{await v.play()}catch(e){v.muted=true;try{await v.play()}catch(_){}}
+async function play(n,next){const me=++run,v=vids[1-cur],old=vids[cur];load(v,n);v.muted=muted;v.currentTime=0;ui.replaceChildren();shade.style.opacity=0;dim.style.opacity=0;const shown=AHB.waitSign(ready(v),v);let refused=false;try{await v.play()}catch(e){v.muted=true;try{await v.play()}catch(_){refused=true}}
  await shown;if(me!==run)return new Promise(()=>{});v.classList.add('on');old.classList.remove('on');old.pause();still.classList.remove('on');cur=1-cur;topBar.hidden=false;$('#skip').hidden=$('#pause').hidden=$('#hit').hidden=false;if(next)cue(next);
- await new Promise(r=>{ended=r;v.onended=r;if(document.hidden)hold(true)});ended=null;v.onended=null;v.pause();if(!(window.AHSTEPS&&AHSTEPS.held)&&v.duration&&v.currentTime<v.duration-.2){still.src=`media/${n}-last.jpg`;try{await still.decode()}catch(e){}still.classList.add('on');v.classList.remove('on')}hold(false,true);$('#skip').hidden=$('#pause').hidden=$('#hit').hidden=true}
+ await new Promise(r=>{ended=r;v.onended=r;if(document.hidden)hold(true);else if(refused)AHB.tapPlay(v,()=>{v.muted=muted})});ended=null;v.onended=null;v.pause();if(!(window.AHSTEPS&&AHSTEPS.held)&&v.duration&&v.currentTime<v.duration-.2){still.src=`media/${n}-last.jpg`;try{await still.decode()}catch(e){}still.classList.add('on');v.classList.remove('on')}hold(false,true);$('#skip').hidden=$('#pause').hidden=$('#hit').hidden=true}
 $('#skip').onclick=()=>{if(ended){hold(false,true);ended()}};
 /* pause: tap the film, press the button or the space bar; leaving the page pauses by itself */
 let paused=false;const bars={on:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4.500h4v15H6zM14 4.500h4v15h-4z"/></svg>',off:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.500v15l13-7.500z"/></svg>'};
@@ -107,15 +500,15 @@ $('#snd').onclick=e=>{if(e?.detail)e.currentTarget.blur();muted=!muted;vids.forE
 const el=h=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
 const ask=(title,opts,o={})=>opts.length>1&&window.ahChoice?ahChoice.fromAsk(title,opts,o,{sound:{on:()=>!muted,ctx:()=>ac},calm,mount:$('#stage'),mark:ui})/*choice*/:new Promise(r=>{/*join*/const a=el(`<div class="ask">${title?`<h2 class="in">${title}</h2>`:''}${o.sub?`<p class="in in2" style="margin:0;color:var(--soft)">${o.sub}</p>`:''}${opts.map((x,i)=>`<button class="card-btn in in${i+(o.sub?3:2)}">${x}</button>`).join('')}</div>`);a.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{a.remove();r(i)});ui.append(a);shade.style.opacity=1});
 /*choice*/window.ahChoice&&ahChoice.register({
- 'It won’t shred. And that’s real wax.':{line:'It won’t shred.\nAnd that’s *real wax.*',bg:'media/3-decides-last.jpg',cards:[
-  {label:'Text La Kayla',sub:'She’ll say don’t. I’ll go anyway.',pic:'media/lakayla.webp',grade:'night',catch:'52% 38%',aria:'Phone a friend: text La Kayla first. She’ll say don’t. I’ll go anyway.'},
-  {label:'Open it',sub:'Real wax. Worth the mess.',pic:'media/1-intro-last.jpg',catch:'56% 52%',crack:true,aria:'Open it and read it. Real wax. Worth the mess.'}]},
- 'You’re inside. A man in a dark coat slips out a side door.':{bg:'media/reception-last.jpg',cards:[
-  {label:'Follow him',sub:'Whoever he is, he’s in a hurry.',pic:'room/look/media/follow-first.jpg'},
-  {label:'Stay at the desk',sub:'Be good. Hand over the envelope.',pic:'room/look/media/desk.jpg'}]}
+ 'It won’t shred. And that’s real wax.':{line:'It won’t shred.\nAnd that’s *real wax.*',bg:'media/3-decides-last.jpg?v=d0d2f9a7',cards:[
+  {label:'Text La Kayla',sub:'She’ll say don’t. I’ll go anyway.',pic:'media/lakayla.webp?v=7eabadc2',grade:'night',catch:'52% 38%',aria:'Phone a friend: text La Kayla first. She’ll say don’t. I’ll go anyway.'},
+  {label:'Open it',sub:'Real wax. Worth the mess.',pic:'media/1-intro-last.jpg?v=ffc5b431',catch:'56% 52%',crack:true,aria:'Open it and read it. Real wax. Worth the mess.'}]},
+ 'You’re inside. A man in a dark coat slips out a side door.':{bg:'media/reception-last.jpg?v=a8f39c19',cards:[
+  {label:'Follow him',sub:'Whoever he is, he’s in a hurry.',pic:'room/look/media/follow-first.jpg?v=dd9257d6'},
+  {label:'Stay at the desk',sub:'Be good. Hand over the envelope.',pic:'room/look/media/desk.jpg?v=79bd50ac'}]}
 });
-/*desk-cards*/ahChoice&&ahChoice.register({'The card is still blank.':{cards:[{sub:'Let it slip. See who notices.',pic:'room/look/media/stay-2-last.jpg'},{sub:'Hold on to it. Make them earn it.',pic:'room/look/media/stay-1-last.jpg'}]}});
-/*dance-cards*/ahChoice&&ahChoice.register({'His hand is waiting.':{cards:[{sub:'Let him lead. For now.',pic:'dance/media/dance-stop-1746.jpg'},{sub:'Make him wait for it.',pic:'dance/media/ask-talk.jpg'}]},'His hand is out again.':{cards:[{sub:'He’s waited long enough.',pic:'dance/media/dance-stop-1746.jpg'},{sub:'He asks so nicely.',pic:'dance/media/ask-talk.jpg'}]}});
+/*desk-cards*/ahChoice&&ahChoice.register({'The card is still blank.':{cards:[{sub:'Let it slip. See who notices.',pic:'room/look/media/stay-2-last.jpg?v=9ec15fa4'},{sub:'Hold on to it. Make them earn it.',pic:'room/look/media/stay-1-last.jpg?v=b821a447'}]}});
+/*dance-cards*/ahChoice&&ahChoice.register({'His hand is waiting.':{cards:[{sub:'Let him lead. For now.',pic:'dance/media/dance-stop-1746.jpg?v=5085e822'},{sub:'Make him wait for it.',pic:'dance/media/ask-talk.jpg?v=bac33864'}]},'His hand is out again.':{cards:[{sub:'He’s waited long enough.',pic:'dance/media/dance-stop-1746.jpg?v=5085e822'},{sub:'He asks so nicely.',pic:'dance/media/ask-talk.jpg?v=bac33864'}]}});
 /* the wax is the button */
 async function breakSeal(){shade.style.opacity=1;const f=film.getBoundingClientRect(),s=$('#stage').getBoundingClientRect(),d=f.width*.50,b=el(`<button id="wax" aria-label="Break the seal" style="width:${d}px;height:${d}px;left:${f.left-s.left+f.width*.537-d/2}px;top:${f.top-s.top+f.height*.517-d/2}px"></button>`),h=el('<div class="ask"><h2 class="in">Break the seal.</h2></div>');ui.append(b,h);b.focus({preventScroll:true});await new Promise(r=>b.onclick=r);b.classList.add('hit');h.remove();navigator.vibrate?.(18);await play('2-seal','3-decides')}
 /* texting */
@@ -129,7 +522,7 @@ const before=[{pick:['Got a minute? Work thing. Sort of 😬','Talk me out of so
 const after=[{pick:['Soooo about drinks tonight 😬','Don’t be mad at me 😬']},{them:'Nope. Nuh uh. Explain 🤨'},{photo:1},{me:'I was supposed to shred this'},{them:'Hold up',slow:1},{them:'THE NINTH BELL??'},{them:'What is this, a cult 😂'},{me:'Relax 😂 It’s a party. One night, every five years'},{me:'It’s my boss’s. She’s gone till Monday'},{me:'And there’s a car coming for her at 10:30'},{them:'A CAR.'},{them:'And you’re sitting here texting ME??'},{pick:doubt},{them:'It was going in the SHREDDER 😭'},...go,...gown,{me:'Breakfast on me. I’ll tell you everything'},{heart:1},{them:'EVERYTHING everything 👀'},{them:'Text me when you get home. Or don’t 😏'}];
 const KEYS='<div class="keys" aria-hidden="true">'+['qwertyuiop','asdfghjkl','⇧zxcvbnm⌫','1 .'].map((r,i)=>'<div>'+(i<3?[...r].map(c=>`<s${'⇧⌫'.includes(c)?' class="g"':` data-k="${c}"`}>${c}</s>`).join(''):'<s class="g">123</s><s class="sp" data-k=" ">space</s><s class="g">return</s>')+'</div>').join('')+'</div>';
 async function texting(script,done){seen.phone=true;dim.style.opacity=.5;
- const p=el(`<section id="phone" aria-label="Text messages with ${THEM}"><div class="glass"><div><div class="bar"><span>4:31</span><span class="isle"></span><span class="sig" aria-hidden="true"><svg viewBox="0 0 18 12"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="5.500" width="3" height="6.500" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="22" height="11" rx="3.500" fill="none" stroke="#000" opacity=".4"/><rect x="2" y="2" width="14" height="8" rx="2"/><path d="M24 4v4q1.600-.6 1.600-2T24 4z" opacity=".5"/></svg></span></div><div class="who"><svg viewBox="0 0 14 22" aria-hidden="true"><path d="M11 2 2.500 11 11 20"/></svg><div><img src="media/lakayla.webp" alt="La Kayla’s contact photo">${THEM} <i>›</i></div><svg viewBox="0 0 30 22" aria-hidden="true"><rect x="1.500" y="3" width="18" height="16" rx="4"/><path d="m20 9.500 7.500-4.500v12L20 12.500"/></svg></div></div><div class="msgs" role="log" aria-live="polite" tabindex="0"></div><div class="write"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v14M2 9h14"/></svg><div class="box empty">Text Message</div></div><div class="under"></div></div></section>`);
+ const p=el(`<section id="phone" aria-label="Text messages with ${THEM}"><div class="glass"><div><div class="bar"><span>4:31</span><span class="isle"></span><span class="sig" aria-hidden="true"><svg viewBox="0 0 18 12"><rect y="8" width="3" height="4" rx="1"/><rect x="5" y="5.500" width="3" height="6.500" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="22" height="11" rx="3.500" fill="none" stroke="#000" opacity=".4"/><rect x="2" y="2" width="14" height="8" rx="2"/><path d="M24 4v4q1.600-.6 1.600-2T24 4z" opacity=".5"/></svg></span></div><div class="who"><svg viewBox="0 0 14 22" aria-hidden="true"><path d="M11 2 2.500 11 11 20"/></svg><div><img src="media/lakayla.webp?v=7eabadc2" alt="La Kayla’s contact photo">${THEM} <i>›</i></div><svg viewBox="0 0 30 22" aria-hidden="true"><rect x="1.500" y="3" width="18" height="16" rx="4"/><path d="m20 9.500 7.500-4.500v12L20 12.500"/></svg></div></div><div class="msgs" role="log" aria-live="polite" tabindex="0"></div><div class="write"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v14M2 9h14"/></svg><div class="box empty">Text Message</div></div><div class="under"></div></div></section>`);
  const log=$('.msgs',p),under=$('.under',p);let hurry=false,last='',first=true,sk=0,pj=null;const SKIP=Symbol('skip');log.onclick=e=>{if(!e.target.closest('.pic'))hurry=true};
  const rest=async ms=>{if(sk===1)throw SKIP;hurry=false;const t=performance.now();while((performance.now()-t<ms&&!hurry)||document.hidden){await wait(30);if(sk===1)throw SKIP}};
  const down=()=>log.scrollTo({top:log.scrollHeight,behavior:calm||!p.isConnected?'auto':'smooth'});
@@ -149,16 +542,16 @@ async function texting(script,done){seen.phone=true;dim.style.opacity=.5;
  try{await rest(calm?50:1500)}catch(e){if(e!==SKIP)throw e}
  const tail=async()=>{sk=2;sb.hidden=true;log.querySelectorAll('.dots').forEach(d=>d.remove());idle();keys();const g=gown.find(x=>x.pic),fast=ms=>wait(ms);if(!log.querySelector('.m.pic:not(.me)')){photo(`media/${g.pic}.webp`,g.alt,'');fx.get();await fast(420)}if(![...log.querySelectorAll('.m:not(.me):not(.pic):not(.dots)')].some(m=>m.textContent.trim()==='You can borrow mine 😌')){add('You can borrow mine 😌');fx.get();await fast(420)}add('Ok, ok. I’m going already 😂','me');fx.send();await fast(1100)};
  const tap=(side,k)=>{const all=log.querySelectorAll(side==='me'?'.m.me':'.m:not(.me):not(.dots)'),m=all[all.length-1];m.append(el(`<span class="tap${side==='me'?'':' mine'}${k==='ha'?' ha':''}">${k==='ha'?`<b role="img" aria-label="${side==='me'?'La Kayla':'You'} laughed at this">HA<br>HA</b>`:''}</span>`));fx.heart();down()};
- try{for(const s of script){if(sk===1)throw SKIP;if(s.spice)await ahSpice.talk({them,pick,type});else if(s.ha){await rest(700);tap(s.ha,'ha');await rest(650)}else if(s.pick)await type(s.pick[await pick(s.pick)]);else if(s.me){await rest(350);await type(s.me)}else if(s.pic)await them('',s);else if(s.them)await them(s.them,s);else if(s.photo){await rest(500);photo('media/card.webp','A photo of the invitation','me card');fx.send();await rest(900)}else if(s.heart){await rest(1500);const all=log.querySelectorAll('.me');all[all.length-1].append(el('<span class="tap"><svg viewBox="0 0 24 24" role="img" aria-label="La Kayla loved this"><path d="M12 21S3 14.500 3 8.500A4.700 4.700 0 0 1 12 6a4.700 4.700 0 0 1 9 2.500C21 14.500 12 21 12 21z"/></svg></span>'));fx.heart();await rest(700)}}}catch(e){if(e!==SKIP)throw e}
+ try{for(const s of script){if(sk===1)throw SKIP;if(s.spice)await ahSpice.talk({them,pick,type});else if(s.ha){await rest(700);tap(s.ha,'ha');await rest(650)}else if(s.pick)await type(s.pick[await pick(s.pick)]);else if(s.me){await rest(350);await type(s.me)}else if(s.pic)await them('',s);else if(s.them)await them(s.them,s);else if(s.photo){await rest(500);photo('media/card.webp?v=4c6e74fd','A photo of the invitation','me card');fx.send();await rest(900)}else if(s.heart){await rest(1500);const all=log.querySelectorAll('.me');all[all.length-1].append(el('<span class="tap"><svg viewBox="0 0 24 24" role="img" aria-label="La Kayla loved this"><path d="M12 21S3 14.500 3 8.500A4.700 4.700 0 0 1 12 6a4.700 4.700 0 0 1 9 2.500C21 14.500 12 21 12 21z"/></svg></span>'));fx.heart();await rest(700)}}}catch(e){if(e!==SKIP)throw e}
  if(sk)await tail();else{sb.hidden=true;await new Promise(r=>{const b=el(`<button class="go">${done}</button>`),w=el('<div class="says"></div>');b.onclick=r;w.append(b);under.replaceChildren(w);down()})}window.ahSpice&&ahSpice.phoneDown();p.classList.add('away');dim.style.opacity=0;topBar.hidden=false;$('#skip').hidden=true;await wait(calm?30:430);p.remove()}
 /* card moments */
-let kit=null;const cardKit=()=>kit??=import('./cards/cards.js').then(m=>{const s=m.makeSound();return{...m,snd:{get on(){return!muted},play:(...a)=>{s.on=!muted;s.play(...a)}}}});
+let kit=null;const cardKit=()=>kit??=AHB.cards(()=>import('./cards/cards.js?v=202612181830-h24fresh')).then(m=>{const s=m.makeSound();return{...m,snd:{get on(){return!muted},play:(...a)=>{s.on=!muted;s.play(...a)}}}});
 const held=async(title,mount)=>{const k=await cardKit(),w=el(`<div class="hold${title?'':' bare'}">${title?`<h2 class="in">${title}</h2>`:''}<div></div></div>`);ui.append(w);let off;await new Promise(r=>{off=mount(k,w.lastElementChild,r)});w.classList.add('away');await wait(calm?20:420);off();w.remove()};
 /* the card: look at the front, turn it over, read the back, then the slip behind it */
-async function invitation(){/*3d-envelope*/const flat=async()=>{/*env-still*/{const sp=el('<div id="envstill" style="position:absolute;inset:0;z-index:5;background:rgba(8,9,11,.86);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);opacity:0;pointer-events:none;transition:opacity '+(calm?0:.3)+'s linear"><div style="position:absolute;left:4%;right:4%;top:30%;bottom:12%;display:flex;align-items:center;justify-content:center;pointer-events:auto;transform:translateY('+(calm?0:7)+'%);transition:transform '+(calm?0:.7)+'s cubic-bezier(.2,.7,.2,1)"><img src="obj/envelope/media/envelope-still.webp" alt="A cream envelope with a deep pointed flap. Its wax seal is broken, the flap is open, and the invitation is inside." style="max-width:100%;max-height:100%;object-fit:contain"></div></div>');ui.append(sp);void sp.offsetWidth;sp.style.opacity=1;sp.firstChild.style.transform='none';await Promise.race([wait(calm?900:1700),new Promise(r=>{sp.firstChild.onclick=r})]);sp.style.opacity=0;if(!calm)await wait(280);sp.remove()}fx.card();await held('',(k,h,done)=>{let seen=false;return k.mountInvitation(h,{front:'cards/media/card-front.webp',back:'cards/media/card-back.webp',side:'gold'},{onTurn:f=>{if(f==='back'&&!seen){seen=true;setTimeout(()=>{const b=el('<button class="ah-btn">Something’s behind it</button>');b.onclick=done;h.querySelector('.ah-row').append(b)},calm?0:1600)}}},{sound:k.snd,calm})});
- dim.style.opacity=.66;const s=el('<div id="read"><div id="slip" class="alone"><img src="media/slip.webp" alt="E. Langford. 10:30 PM. Front entrance, Langford, Shaw and Price."></div></div>');ui.append(s);fx.slip();await wait(calm?60:1100);await ask('A car, tonight. In her boss’s name.',['Don’t shred it'])};
+async function invitation(){/*3d-envelope*/const flat=async()=>{/*env-still*/{const sp=el('<div id="envstill" style="position:absolute;inset:0;z-index:5;background:rgba(8,9,11,.86);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);opacity:0;pointer-events:none;transition:opacity '+(calm?0:.3)+'s linear"><div style="position:absolute;left:4%;right:4%;top:30%;bottom:12%;display:flex;align-items:center;justify-content:center;pointer-events:auto;transform:translateY('+(calm?0:7)+'%);transition:transform '+(calm?0:.7)+'s cubic-bezier(.2,.7,.2,1)"><img src="obj/envelope/media/envelope-still.webp?v=35a6be39" alt="A cream envelope with a deep pointed flap. Its wax seal is broken, the flap is open, and the invitation is inside." style="max-width:100%;max-height:100%;object-fit:contain"></div></div>');ui.append(sp);void sp.offsetWidth;sp.style.opacity=1;sp.firstChild.style.transform='none';await Promise.race([wait(calm?900:1700),new Promise(r=>{sp.firstChild.onclick=r})]);sp.style.opacity=0;if(!calm)await wait(280);sp.remove()}fx.card();await held('',(k,h,done)=>{let seen=false;return k.mountInvitation(h,{front:'cards/media/card-front.webp?v=4c6e74fd',back:'cards/media/card-back.webp?v=e76c364a',side:'gold'},{onTurn:f=>{if(f==='back'&&!seen){seen=true;setTimeout(()=>{const b=el('<button class="ah-btn">Something’s behind it</button>');b.onclick=done;h.querySelector('.ah-row').append(b)},calm?0:1600)}}},{sound:k.snd,calm})});
+ dim.style.opacity=.66;const s=el('<div id="read"><div id="slip" class="alone"><img src="media/slip.webp?v=97e573a3" alt="E. Langford. 10:30 PM. Front entrance, Langford, Shaw and Price."></div></div>');ui.append(s);fx.slip();await wait(calm?60:1100);await ask('A car, tonight. In her boss’s name.',['Don’t shred it'])};
  if(calm||typeof window.ahEnvelope!=='function'||!window.AH3D)return flat();
- const rest=async()=>{dim.style.opacity=.66;const s=el('<div id="read"><div id="slip" class="alone"><img src="media/slip.webp" alt="E. Langford. 10:30 PM. Front entrance, Langford, Shaw and Price."></div></div>');ui.append(s);fx.slip();await wait(calm?60:1100);await ask('A car, tonight. In her boss’s name.',['Don’t shred it'])};
+ const rest=async()=>{dim.style.opacity=.66;const s=el('<div id="read"><div id="slip" class="alone"><img src="media/slip.webp?v=97e573a3" alt="E. Langford. 10:30 PM. Front entrance, Langford, Shaw and Price."></div></div>');ui.append(s);fx.slip();await wait(calm?60:1100);await ask('A car, tonight. In her boss’s name.',['Don’t shred it'])};
  const host=el('<div data-score="seal" style="position:absolute;inset:0;z-index:6"></div>');/*join*/ui.append(host);
  const o=window.ahEnvelope(host,{media:AH3D.env,three:AH3D.three,calm,timeout:AH3D.ok?2500:1000,sound:{on:()=>!muted,ctx:()=>ac},backdrop:still.classList.contains('on')?still:vids[cur],ask:(t,a,h)=>{const q=ask(t,a,{host:h});const e=[...ui.children].reverse().find(x=>x.classList.contains('ask'));if(e)e.style.zIndex=9;return q}});
  if(!(await o.ready)){o.destroy();host.remove();return flat()}
@@ -188,7 +581,7 @@ async function silk(){/*3d-silk*/const flat=async()=>{const s=el('<div id="silk"
 const AHROOM={media:'room/look/media/',cuts:'../room/look/media/',mask:'room/mask/',three:'obj/three.ah.js',p:null,mp:null,tp:null,at:new URLSearchParams(location.search).get('at'),
  script(src){return new Promise((r,j)=>{const x=document.createElement('script');x.src=src;x.onload=r;x.onerror=()=>{x.remove();j(new Error(src))};document.head.appendChild(x)})},
  load(){return this.p??=(window.ahReception?Promise.resolve():this.script('room/look/look.js')).then(()=>{if(typeof window.ahReception!=='function')throw 0;return true}).catch(()=>{this.p=null;return false})},
- three3(){if(window.AHTHREE)return Promise.resolve(true);return this.tp??=new Promise(r=>{let x=document.querySelector('script[data-ahthree]');if(!x){x=document.createElement('script');x.src=this.three;x.dataset.ahthree='1';document.head.appendChild(x)}x.addEventListener('load',()=>r(!!window.AHTHREE));x.addEventListener('error',()=>{x.remove();r(false)});setTimeout(()=>r(!!window.AHTHREE),8000)}).then(ok=>{if(!ok)this.tp=null;return ok})},
+ three3(){if(window.AHTHREE)return Promise.resolve(true);return this.tp??=new Promise(r=>{let x=document.querySelector('script[data-ahthree]');if(!x){x=document.createElement('script');x.src=this.three;x.dataset.ahthree='1';document.head.appendChild(x)}x.addEventListener('load',()=>r(!!window.AHTHREE));x.addEventListener('error',()=>{x.remove();r(false)});setTimeout(()=>r(!!window.AHTHREE),30000)}).then(ok=>{if(!ok)this.tp=null;return ok})},
  maskLoad(){if(calm)return Promise.resolve(false);return this.mp??=Promise.all([this.three3(),window.ahMask?1:this.script(this.mask+'mask.js')]).then(([t])=>{fetch(this.mask+'mask.bin').catch(()=>{});return !!t&&typeof window.ahMask==='function'}).catch(()=>false).then(ok=>{if(!ok)this.mp=null;return ok})},
  /* fetch the room while the film before it plays */
  warm(){/*reception-film: the drag-room is not opened, so nothing to fetch*/},
@@ -207,12 +600,12 @@ const AHROOM={media:'room/look/media/',cuts:'../room/look/media/',mask:'room/mas
    load (error, or nothing after 7 s) the last frame is shown as a still and the story carries on; if the phone refuses to play it, the film
    waits under the play sign and a tap plays it. */
 async function playRoom(f,after,next,o){const me=++run;let i=vids.findIndex(x=>x.dataset.n===f);if(i<0)i=1-cur;const v=vids[i],old=vids[1-i];load(v,f);v.muted=muted;if(!(o&&o.resume))try{v.currentTime=(o&&o.from)||0}catch(e){}shade.style.opacity=0;dim.style.opacity=0;
-  const shown=ready(v);let refused=false;const ok=new Promise(r=>{let t=0;const iv=setInterval(()=>{if(v.error||(t+=250)>=60000){clearInterval(iv);r(false)}},250);shown.then(()=>{clearInterval(iv);r(true)});v.addEventListener('error',()=>{clearInterval(iv);r(false)},{once:true})});
-  try{await v.play()}catch(e){v.muted=true;try{await v.play()}catch(_){refused=true}}
-  if(!await ok){if(me!==run)return new Promise(()=>{});delete v.dataset.n;v.removeAttribute('src');try{v.load()}catch(e){}still.src=`media/${f}-last.jpg`;try{await still.decode()}catch(e){}still.classList.add('on');vids.forEach(x=>x.classList.remove('on'));if(after)after();
+  const shown=AHB.waitSign(ready(v),v,{tap:30000});let refused=false;const ok=new Promise(r=>{let t=0;const iv=setInterval(()=>{if(v.error||v._ahGo||(t+=250)>=240000){clearInterval(iv);r(false)}},250);shown.then(()=>{clearInterval(iv);r(true)});v.addEventListener('error',()=>{clearInterval(iv);r(false)},{once:true})});
+  try{const pp=v.play();pp&&pp.catch&&pp.catch(()=>{});await Promise.race([pp,ok])}catch(e){v.muted=true;try{const p2=v.play();p2&&p2.catch&&p2.catch(()=>{});await Promise.race([p2,ok])}catch(_){refused=true}}
+  if(!await ok){if(me!==run)return new Promise(()=>{});AHB.note('film','lost: '+f);delete v.dataset.n;v.removeAttribute('src');try{v.load()}catch(e){}still.src=`media/${f}-last.jpg`;try{await still.decode()}catch(e){}still.classList.add('on');vids.forEach(x=>x.classList.remove('on'));if(after)after();
     topBar.hidden=false;$('#skip').hidden=false;await new Promise(r=>{ended=r;setTimeout(r,2600)});ended=null;$('#skip').hidden=true;return}
   if(me!==run)return new Promise(()=>{});v.classList.add('on');old.classList.remove('on');old.pause();still.classList.remove('on');cur=i;topBar.hidden=false;$('#skip').hidden=$('#pause').hidden=$('#hit').hidden=false;if(after)after();if(next)cue(next);
-  await new Promise(r=>{ended=r;v.onended=r;if(o&&o.watch)o.watch(v,r);if(document.hidden||refused||v.paused)hold(true)});ended=null;v.onended=null;v.pause();if(!(o&&o.until!=null)&&v.duration&&v.currentTime<v.duration-.2){still.src=`media/${f}-last.jpg`;try{await still.decode()}catch(e){}still.classList.add('on');v.classList.remove('on')}hold(false,true);$('#skip').hidden=$('#pause').hidden=$('#hit').hidden=true}
+  await new Promise(r=>{ended=r;v.onended=r;if(o&&o.watch)o.watch(v,r);if(document.hidden)hold(true);else if(refused||v.paused)AHB.tapPlay(v,()=>{v.muted=muted})});ended=null;v.onended=null;v.pause();if(!(o&&o.until!=null)&&v.duration&&v.currentTime<v.duration-.2){still.src=`media/${f}-last.jpg`;try{await still.decode()}catch(e){}still.classList.add('on');v.classList.remove('on')}hold(false,true);$('#skip').hidden=$('#pause').hidden=$('#hit').hidden=true}
 /*climb*/
 const AHCLIMB={p:null,
  load(){return this.p??=(window.ahClimb?Promise.resolve():new Promise((r,j)=>{const x=document.createElement('script');x.src='climb/climb.js';x.onload=r;x.onerror=()=>{x.remove();j(new Error('climb'))};document.head.appendChild(x)})).then(()=>!!window.ahClimb&&typeof window.ahClimb.road==='function').catch(()=>{this.p=null;return false})},
@@ -246,12 +639,21 @@ async function finish(){/*reception-film*/
     if(road==='stay'){await playRoom(P('stay-1'),drop,P('stay-2'));const off=await AHDOOR.lift();if(!off){await AHROOM.maskStill();await playRoom(P('stay-lift'))}await playRoom(P('stay-2'),off)}
     else await AHDOOR.road(P('follow'),drop)}
   catch(e){}
-  drop();/*hall*/await AHHALL.go(road);ui.replaceChildren();AHFX.ambient(.5);const end=ask('',['Play it again'],{sub:'The night goes on from here.',floor:'40%'});
+  drop();/*hall*/await AHHALL.go(road);await AHEND()}
+/* ah-fresh: ONE closing card for every road, one room-trouble handler. The question screen is only for when the reception room cannot be shown:
+   it picks the road, and the REAL road follows (the knock, the ladder, the mask, the hall, the dance), never a short cut to the card */
+let AHTRY=0;
+async function AHEND(){ui.replaceChildren();AHFX.ambient(.5);const end=ask('',['Play it again'],{sub:'The night goes on from here.',floor:'40%'});AHB.ending(true);
   (async()=>{for(let k=0;k<40;k++){await wait(100);const b=[...ui.querySelectorAll('button')].find(x=>/Play it again/.test(x.textContent));if(b){b.focus({preventScroll:true});break}}})();
-  await end;AHFX.ambient(0);opening()}
-async function finishFlat(){const i=await ask('You’re inside. A man in a dark coat slips out a side door.',['Follow him','Stay at the desk']);/*hall*/await AHHALL.go(i?'stay':'follow');AHHALL.ran=false;ui.replaceChildren();AHFX.ambient(.5);await ask('',['Play it again'],{sub:'The night goes on from here.',floor:'40%'});AHFX.ambient(0);opening()}
+  await end;AHFX.ambient(0);AHB.ending(false);AHTRY=0;await AHB.again();opening()}
+async function AHROOMFAIL(why){AHB.note('room','trouble: '+why);if(AHB.tapOut.room){AHB.tapOut.room=false;return finishFlat()}if(++AHTRY<3){await wait(1200*AHTRY);ui.replaceChildren();return finish()}return finishFlat()}
+async function finishFlat(){AHB.note('room','the room is not shown ('+(AHB.tr.room||'')+'): the question, then the real road');
+  const i=await ask('You’re inside. A man in a dark coat slips out a side door.',['Follow him','Stay at the desk']),road=i?'stay':'follow',P=n=>AHROOM.cuts+n,drop=()=>{};
+  try{if(road==='stay'){await playRoom(P('stay-1'),drop,P('stay-2'));const off=await AHDOOR.lift();if(!off){await AHROOM.maskStill();await playRoom(P('stay-lift'))}await playRoom(P('stay-2'),off)}else await AHDOOR.road(P('follow'),drop)}
+  catch(e){AHB.note('road','the road threw: '+e)}
+  /*hall*/await AHHALL.go(road);AHHALL.ran=false;await AHEND()}
 async function goldNight(from){if(!calm)AH3D.load();
- if(from==='seal'){const s=new Image();s.src='media/1-intro-last.jpg';try{await s.decode()}catch(e){}still.src=s.src;try{await still.decode()}catch(e){}still.classList.add('on');vids.forEach(v=>v.classList.remove('on'));topBar.hidden=false;$('#skip').hidden=$('#pause').hidden=$('#hit').hidden=true;cue('2-seal')}else await play('1-intro','2-seal');
+ if(from==='seal'){const s=new Image();s.src='media/1-intro-last.jpg?v=ffc5b431';try{await s.decode()}catch(e){}still.src=s.src;try{await still.decode()}catch(e){}still.classList.add('on');vids.forEach(v=>v.classList.remove('on'));topBar.hidden=false;$('#skip').hidden=$('#pause').hidden=$('#hit').hidden=true;cue('2-seal')}else await play('1-intro','2-seal');
  cardKit();const friendFirst=(await ask('It won’t shred. And that’s real wax.',['Phone a friend','Open it and read it']))===0;
  if(friendFirst)await texting(before,'Open it');await breakSeal();await invitation();await play('3-decides',friendFirst?'g-car':'4-phone');
  if(!friendFirst){await play('4-phone','g-car');await texting(after,'Put the phone away')}
@@ -292,9 +694,9 @@ const AHSTEPS={held:false,
    if(way==='ignore')(async()=>{for(let k=0;k<200&&(v.paused||v.currentTime<from);k++)await wait(30);const t0=performance.now(),f=()=>{const k=Math.min(1,(performance.now()-t0)/350);try{v.volume=k}catch(e){}if(k<1)requestAnimationFrame(f)};f()})();
    await go;try{v.volume=1}catch(e){}
   }catch(e){try{const v=this.film('g-castle');if(v){v.volume=1;if(v.paused&&v.currentTime<v.duration-.5)await playRoom('g-castle',null,null,{from:716/24+.002})}}catch(_){}}}};
-window.ahChoice&&ahChoice.register({'A man below the steps\nlifts his hand to *you.*':{line:'A man below the steps\nlifts his hand to *you.*',bg:'media/s-look-last.jpg',cards:[
- {label:'Smile. Two fingers up.',sub:'Let him wonder.',pic:'media/steps-card-g760.jpg',aria:'Smile and throw up two fingers. Let him wonder.'},
- {label:'Walk by.',sub:'Pretend you don’t see him.',pic:'media/steps-card-g828.jpg',aria:'Walk by. Pretend you don’t see him.'}]}});
+window.ahChoice&&ahChoice.register({'A man below the steps\nlifts his hand to *you.*':{line:'A man below the steps\nlifts his hand to *you.*',bg:'media/s-look-last.jpg?v=df5d9d3d',cards:[
+ {label:'Smile. Two fingers up.',sub:'Let him wonder.',pic:'media/steps-card-g760.jpg?v=6309e239',aria:'Smile and throw up two fingers. Let him wonder.'},
+ {label:'Walk by.',sub:'Pretend you don’t see him.',pic:'media/steps-card-g828.jpg?v=8efa6480',aria:'Walk by. Pretend you don’t see him.'}]}});
 /*steps-end*/
 /* the front door comes first: title, sign in, who with, the invitation to play */
 function opening(){/*join*/window.ahNight=null;window.ahSpice&&ahSpice.reset();run++;vids.forEach(v=>{v.pause();v.classList.remove('on')});still.classList.remove('on');topBar.hidden=false;$('#skip').hidden=$('#pause').hidden=$('#hit').hidden=true;dim.style.opacity=0;shade.style.opacity=0;const root=el('<div id="front" style="position:absolute;inset:0;z-index:20"></div>');ui.replaceChildren(root);
@@ -306,14 +708,15 @@ ahScore.start({ctx:()=>ac,muted:()=>muted,inside:()=>atReception,film:()=>{const
 /*hall-tail*/
 /* THE GREAT HALL: Belladonna's address, after the reception and before the ending card. If it cannot load, the night goes on. */
 const AHHALL={base:'hall/',p:null,v:null,ran:false,
- load(){return this.p??=new Promise(r=>{if(window.ahHall)return r(true);const x=document.createElement('script');x.src=this.base+'hall.js';x.onload=()=>r(!!window.ahHall);x.onerror=()=>{x.remove();r(false)};document.head.appendChild(x);setTimeout(()=>r(!!window.ahHall),60000)}).then(ok=>{if(!ok)this.p=null;return ok})},
+ load(){return this.p??=new Promise(r=>{if(window.ahHall)return r(true);const x=document.createElement('script');x.src=this.base+'hall.js';x.onload=()=>r(!!window.ahHall);x.onerror=()=>{x.remove();r(false)};document.head.appendChild(x);setTimeout(()=>r(!!window.ahHall),150000)}).then(ok=>{if(!ok)this.p=null;return ok})},
  /* fetch the film while the castle film plays, so the doors open on it at once */
  warm(){this.load().then(ok=>{if(ok&&!this.v)this.v=ahHall.preload({base:this.base})})},
- async go(road){this.ran=false;if(!await this.load())return null;
+ async go(road){this.ran=false;await AHB.need(()=>this.load(),'hall');
   const host=el('<div id="hall" style="position:absolute;inset:0;z-index:7"></div>'),back=still.classList.contains('on')?still:vids[cur];
   ui.replaceChildren(host);shade.style.opacity=0;dim.style.opacity=0;topBar.hidden=false;$('#skip').hidden=$('#pause').hidden=$('#hit').hidden=true;try{window.AHFX&&AHFX.ambient&&AHFX.ambient(0)}catch(e){}
-  /*dance*/AHDANCE.warm(road);let r=null;try{r=await ahHall.run(host,{base:this.base,calm,sound:{on:()=>!muted,ctx:()=>ac},muted:()=>muted,backdrop:back,worn:road==='stay'&&typeof AHROOM!=='undefined',three:typeof AHROOM!=='undefined'?AHROOM.three:undefined,video:this.v,road});this.ran=!!r}catch(e){}
-  /*dance*/if(r){try{await AHDANCE.go(host,road,r)}catch(e){}}
+  /*dance*/AHDANCE.warm(road);let r=null;try{if(!window.ahHall)throw new Error('hall.js did not load');r=await ahHall.run(host,{base:this.base,calm,sound:{on:()=>!muted,ctx:()=>ac},muted:()=>muted,backdrop:back,worn:road==='stay'&&typeof AHROOM!=='undefined',three:typeof AHROOM!=='undefined'?AHROOM.three:undefined,video:this.v,road});this.ran=!!r;AHB.note('hall',r?'played':'skipped: it gave nothing')}catch(e){AHB.note('hall','skipped: it threw '+e)}
+  /*dance*/if(!r){try{r=await AHB.hallFallback(host,async(t,o)=>{host.style.zIndex=4;try{return await ask(t,o)}finally{host.style.zIndex=7;shade.style.opacity=0}})}catch(e){AHB.note('hall','the words fell too: '+e)}}
+  try{await AHDANCE.go(host,road,r||{eyes:0})}catch(e){AHB.note('dance','skipped: it threw '+e)}
   this.v=null;host.remove();return r},
  after(){const r=this.ran;this.ran=false;if(r){const h=ui.querySelector('.ask h2');if(h)h.remove()}return r}};
 {const p1=play;play=(n,...a)=>{if(n==='g-castle')AHHALL.warm();return p1(n,...a)}}
@@ -321,22 +724,23 @@ const AHHALL={base:'hall/',p:null,v:null,ran:false,
 /*dance-tail*/
 /* THE FIRST DANCE (Gold's phone), after the address's hook and before the closing card. If it cannot load, the night goes on. */
 const AHDANCE={base:'dance/',p:null,
- load(){return this.p??=new Promise(r=>{if(window.ahDance)return r(true);const x=document.createElement('script');x.src=this.base+'dance.js';x.onload=()=>r(!!window.ahDance);x.onerror=()=>{x.remove();r(false)};document.head.appendChild(x);setTimeout(()=>r(!!window.ahDance),60000)}).then(ok=>{if(!ok)this.p=null;return ok})},
+ load(){return this.p??=new Promise(r=>{if(window.ahDance)return r(true);const x=document.createElement('script');x.src=this.base+'dance.js';x.onload=()=>r(!!window.ahDance);x.onerror=()=>{x.remove();r(false)};document.head.appendChild(x);setTimeout(()=>r(!!window.ahDance),150000)}).then(ok=>{if(!ok)this.p=null;return ok})},
  opts(road){return{base:this.base,hallBase:AHHALL.base,calm,road,muted:()=>muted,sound:{on:()=>!muted,ctx:()=>ac},spice:window.ahSpice}},
  warm(road){this.load().then(ok=>{if(ok)ahDance.warm(Object.assign(this.opts(road),{phase:1}))})},
- async go(host,road,hall){if(!await this.load())return null;
+ async go(host,road,hall){if(!await AHB.need(()=>this.load(),'dance'))return AHB.danceFallback(host,road,async(t,o)=>{host.style.zIndex=4;try{return await ask(t,o)}finally{host.style.zIndex=7;shade.style.opacity=0}},async src=>{still.src=src;try{await still.decode()}catch(e){}still.classList.add('on');vids.forEach(v=>v.classList.remove('on'))});
   /* her choice goes up as the page's own cards, over the held frame (the host steps under the cards for it) */
   const ask2=async(t,o)=>{host.style.zIndex=4;try{return await ask(t,o)}finally{host.style.zIndex=7;shade.style.opacity=0}};
   /* the last frame goes into the page's own still while the dance's is still showing, so the closing card has it behind it */
   const handoff=async src=>{still.src=src;try{await still.decode()}catch(e){}still.classList.add('on');vids.forEach(v=>v.classList.remove('on'))};
   topBar.hidden=false;$('#skip').hidden=$('#pause').hidden=$('#hit').hidden=true;
-  return await ahDance.run(host,Object.assign(this.opts(road),{ask:ask2,handoff}))}};
+  const dr=await ahDance.run(host,Object.assign(this.opts(road),{ask:ask2,handoff}));AHB.note('dance','played');return dr}};
 /*dance-tail-end*/
 /*room-tail*/
 /* the room is fetched while g-car plays, so it is there when the castle film ends */
 {const p0=play;play=(n,...a)=>{if(n==='g-car')AHROOM.warm();return p0(n,...a)}}
 /* test only: ?at=reception opens straight on the door frame, as the castle film leaves it, and runs the room */
 if(AHROOM.at==='reception'){const o=opening;let first=true;opening=(...a)=>{if(!first)return o(...a);first=false;AHFX.init({stage:$('#stage'),calm,ctx:()=>ac,on:()=>!muted});run++;const wake=()=>{ac??=new (window.AudioContext||webkitAudioContext)();ac.resume?.()};addEventListener('pointerdown',wake,{capture:true});addEventListener('keydown',wake,{capture:true});
-  still.src='media/g-castle-last.jpg';still.classList.add('on');topBar.hidden=false;$('#skip').hidden=$('#pause').hidden=$('#hit').hidden=true;ui.replaceChildren();return finish()}}
+  still.src='media/g-castle-last.jpg?v=c810f9c3';still.classList.add('on');topBar.hidden=false;$('#skip').hidden=$('#pause').hidden=$('#hit').hidden=true;ui.replaceChildren();return finish()}}
+/*ah-fresh-wrap*/AHB.retry(AHROOM,'load','room');AHB.retry(AHCLIMB,'load','climb');typeof AHDOOR!=='undefined'&&AHB.retry(AHDOOR,'load','door');AHB.retry(AHHALL,'load','hall');AHB.retry(AHDANCE,'load','dance');
 opening();
-</script><script src="motion/motion.js"></script><!--ahmo--><script src="heat/heat.js"></script><!--ahheat--></body></html>
+</script><script src="motion/motion.js?v=202612181830-h24fresh"></script><!--ahmo--><script src="heat/heat.js?v=202612181830-h24fresh"></script><!--ahheat--></body></html>

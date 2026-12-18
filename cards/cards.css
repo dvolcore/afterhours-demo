@@ -2,7 +2,7 @@
 .ah {
   --plum: #2a1420; --plum-hi: #3a1a2a; --burgundy: #6b1a27; --blush: #f0d3cc; --blush-line: rgba(240, 211, 204, .42);
   --candle: #e0c17f; --candle-hi: #f5dfac; --candle-lo: #caaa67; --ink: #2b2320; --wine-ink: #3a0d18;
-  --ah-paper: url(media/card-back.webp);
+  --ah-paper: url(media/card-back.webp?v=e76c364a);
   position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; overflow: hidden;
   font-family: "EB Garamond", Georgia, serif; color: var(--blush);
   -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;

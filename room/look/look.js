@@ -1,3 +1,5 @@
+/*ah-guard*/if(window.AHB&&AHB.id!=="202612181830-h24fresh")throw AHB.stale("room/look/look.js");
+/*ah-fresh*/
 /* After Hours, THE RECEPTION: a room you look across by dragging.
    var r = window.ahReception(host, { media, calm, sound:{on(),ctx()}, backdrop });
    host      a positioned element (the story page's #ui); the room fills it
@@ -169,7 +171,7 @@
       var n = 54, d = new Float32Array(n * 4), sd = 7; function rnd() { sd = (sd * 16807) % 2147483647; return sd / 2147483647; } for (var i = 0; i < n; i++) { d[i * 4] = rnd(); d[i * 4 + 1] = rnd(); d[i * 4 + 2] = Math.pow(rnd(), 1.8); d[i * 4 + 3] = rnd(); }
       dustBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, dustBuf); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); S.dustN = n;
       gl.enable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
-      on(cv, 'webglcontextlost', function (e) { e.preventDefault(); if (!dead && !answered) goPlain(); });
+      on(cv, 'webglcontextlost', function (e) { e.preventDefault(); if (!dead && !answered) goPlain().then(function (ok) { if (ok && !S.started) { S.started = true; S.begun = true; begin(); readyR(true); } }); });
     }
 
     /* ---- geometry: a plate is always a little larger than the screen, so there is room to turn inside it ---- */
@@ -376,7 +378,7 @@
       var test = /[?&]ahr=plain/.test(location.search);
       if (calm || test || o.plain) { goPlain().then(function (ok) { if (ok) begin(); readyR(ok); }); return; }
       try { setupGL(); } catch (e) { if (window.console) console.info('After Hours reception: ' + e.message); goPlain().then(function (ok) { if (ok) begin(); readyR(ok); }); return; }
-      pack = fetchPack(media); var late = false, tm = setTimeout(function () { late = true; if (!S.started) goPlain(true).then(function (ok) { if (ok) begin(); readyR(ok); }); }, o.patience || 2500);
+      pack = fetchPack(media); var late = false, tm = setTimeout(function () { late = true; if (!S.started) goPlain(true).then(function (ok) { if (ok || S.plain) { if (!S.begun) { S.begun = true; begin(); } } readyR(ok || !!S.plain); }); }, o.patience || 2500);
       Promise.all([pack.when(function () { return pack.all && pack.meta; }), loadImg(media + 'body.webp'), loadImg(media + 'depth.webp')]).then(function (r) {
         if (dead || (late && !S.soft)) return; segs = pack.meta.segs;
         var first = pair(segs.crowd, 46 - 36 * G.enterFrom), coarseList = []; segs.crowd.f.forEach(function (fi, j) { if (j % 4 === 0) coarseList.push(fi); }); coarseList.push(segs.desk.f[0], segs.desk.f[segs.desk.f.length - 1], segs.cor.f[0], segs.cor.f[segs.cor.f.length - 1]);
