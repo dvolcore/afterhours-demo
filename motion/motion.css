@@ -1,0 +1,76 @@
+/* After Hours motion layer: wax and gilt light. Installed as motion/motion.css. Nothing here takes a tap. */
+#mo-top{position:absolute;inset:0;z-index:30;pointer-events:none;overflow:hidden;contain:layout paint}
+#mo-top *,#film .mo-hold,#film .mo-hold *{pointer-events:none}
+.mo-door{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(245,223,172,.95) 0,rgba(224,193,127,.55) 18%,rgba(224,193,127,.2) 32%,rgba(224,193,127,0) 45%);transform-origin:50% 50%;will-change:transform,opacity}
+.mo-cover{position:absolute;inset:0;background:#0a0b10;pointer-events:none;will-change:opacity}
+.mo-ring{position:absolute;border-radius:50%;border:2px solid rgba(245,223,172,.9);box-shadow:0 0 18px rgba(224,193,127,.55);opacity:0;will-change:transform,opacity}
+.mo-ring.mo-press{border-color:rgba(216,59,77,.8);box-shadow:0 0 22px rgba(140,18,40,.7)}
+.mo-ring.mo-flash{border-width:3px;border-color:#fff3d2}
+.mo-chip{position:absolute;border-radius:2px;box-shadow:0 0 0 1px #e0c17f,0 1px 4px rgba(0,0,0,.5);will-change:transform,opacity}
+.mo-wash{position:absolute;inset:0;background:rgba(13,26,42,.4);opacity:0}
+#mo-rain{position:absolute;inset:0;width:100%;height:100%;opacity:1}
+.mo-card{position:absolute;left:0;right:0;text-align:center;display:grid;gap:3px;opacity:0;padding:0 16px}
+.mo-card .a:empty{display:none}
+.mo-card .a{font:600 13px/1.2 var(--body,"Manrope",system-ui,sans-serif);letter-spacing:.22em;text-transform:uppercase;color:#c8cdd5}
+.mo-card .b{font:italic 500 28px/1.1 var(--display,"Cormorant Garamond",Georgia,serif);color:#e0c17f}
+.mo-ember{position:absolute;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,#fff2d0 0,#d83b4d 52%,rgba(216,59,77,0) 100%);box-shadow:0 0 14px 4px rgba(224,193,127,.75);will-change:transform,opacity}
+.mo-ember.tr{width:12px;height:12px;box-shadow:0 0 8px 2px rgba(224,193,127,.4)}
+
+/* M1: the living hold. It sits above #dim and the shade (its own host, same frame as the film) and below every word and button the page draws */
+#mo-holdhost{position:absolute;top:0;left:50%;height:min(100cqh,177.778cqw);aspect-ratio:9/16;transform:translateX(-50%);overflow:hidden;pointer-events:none}
+.mo-hold{position:absolute;inset:0;overflow:hidden}
+.mo-vig{position:absolute;inset:0;background:radial-gradient(ellipse at 52% 50%,rgba(8,9,11,0) 38%,rgba(8,9,11,.6) 100%);opacity:0;animation:mo-fadein 1.4s .1s ease-out both}
+.mo-rim{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(224,193,127,0) 56%,rgba(224,193,127,.3) 100%);opacity:.15;will-change:opacity}
+.mo-light{position:absolute;width:160%;aspect-ratio:1;left:50%;top:50%;margin:-80% 0 0 -80%;border-radius:50%;background:radial-gradient(circle,rgba(255,226,160,.95) 0,rgba(224,193,127,.55) 16%,rgba(224,150,80,.16) 36%,rgba(224,193,127,0) 58%);opacity:.12;will-change:opacity}
+.mo-flame{position:absolute;width:70%;aspect-ratio:1;left:50%;top:50%;margin:-35% 0 0 -35%;border-radius:50%;background:radial-gradient(circle,rgba(255,214,140,.9) 0,rgba(236,160,84,.4) 24%,rgba(236,160,84,0) 62%);opacity:.16;will-change:opacity}
+.mo-sheen{position:absolute;top:-10%;bottom:-10%;left:0;width:60%;background:linear-gradient(105deg,rgba(255,244,214,0) 0,rgba(255,244,214,.04) 18%,rgba(255,244,214,.16) 38%,rgba(255,244,214,.2) 50%,rgba(255,244,214,.16) 62%,rgba(255,244,214,.04) 82%,rgba(255,244,214,0) 100%);opacity:0;transform:translateX(-130%);will-change:transform,opacity}
+.mo-grain{position:absolute;inset:-30%;opacity:.07;background-size:128px 128px;mix-blend-mode:normal;animation:mo-grain .8s steps(1) infinite;will-change:transform}
+@keyframes mo-fadein{from{opacity:0}to{opacity:1}}
+@keyframes mo-grain{0%{transform:translate(0,0)}10%{transform:translate(-6%,-9%)}20%{transform:translate(4%,6%)}30%{transform:translate(-9%,3%)}40%{transform:translate(7%,-5%)}50%{transform:translate(-3%,9%)}60%{transform:translate(8%,2%)}70%{transform:translate(-7%,-3%)}80%{transform:translate(2%,-8%)}90%{transform:translate(5%,7%)}}
+
+/* M4: the card table is oxblood and house black, not plum; a candle behind the cards */
+.hold{background:radial-gradient(circle at 50% 38%,rgba(66,14,26,.93),rgba(8,9,11,.97) 78%)}
+.hold>.mo-bloom{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 50% 56%,rgba(224,193,127,.36),rgba(224,193,127,.1) 38%,rgba(224,193,127,0) 66%);transform-origin:50% 56%;animation:mo-bloom .9s ease-out both}
+@keyframes mo-bloom{from{opacity:0;transform:scale(.6)}55%{opacity:1}to{opacity:.7;transform:scale(1)}}
+
+/* M5: the line inks in word by word */
+.ask.wished h2 .mo-w{display:inline-block;opacity:0;animation:mo-word .34s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 60ms + 150ms)}
+@keyframes mo-word{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* M7: the page's 2000 px spread shadow is replaced by .mo-sur (a stage-sized gradient the layer closes in like an iris); the page's own ring waits */
+#wax::before{box-shadow:0 0 50px 8px rgba(229,184,102,.3) inset!important}
+#wax.mo-in::after{visibility:hidden}
+.mo-sur{position:absolute;inset:0;pointer-events:none;will-change:transform,opacity}
+.mo-flare{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,244,214,.95) 0,rgba(245,223,172,.6) 22%,rgba(224,193,127,.18) 46%,rgba(224,193,127,0) 66%);opacity:0;will-change:transform,opacity}
+.mo-glow{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(245,223,172,.5),rgba(224,193,127,.18) 55%,rgba(224,193,127,0) 80%);opacity:0;will-change:opacity}
+/* fault 2: the phone's lift, stretched to a 1.05 s S-curve (the page's own is 0.62 s and front-loaded). Same keyframes; .away keeps the page's own drop (higher specificity). */
+#phone{animation-duration:1.05s;animation-timing-function:cubic-bezier(.3,.05,.2,1)}
+.mo-bag{position:absolute;transform-origin:50% 60%;will-change:transform,opacity}
+.mo-clone *{visibility:hidden}.mo-clone .ah-sealed,.mo-clone .ah-sealed *{visibility:visible}
+
+/* M9: one glint across the glass when the phone lands; M6: its edge warms for the first ember */
+#phone.mo-glint .glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,rgba(255,255,255,0) 28%,rgba(255,255,255,.5) 50%,rgba(255,255,255,0) 72%);transform:translateX(-120%);animation:mo-glint 1s .55s ease-in-out both}
+@keyframes mo-glint{from{transform:translateX(-120%)}to{transform:translateX(120%)}}
+#phone::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:0 0 0 2px rgba(216,59,77,.6) inset,0 0 26px 4px rgba(216,59,77,.5) inset;opacity:0}
+#phone.mo-warm::after{animation:mo-warm .9s ease-out both}
+@keyframes mo-warm{0%{opacity:0}35%{opacity:.55}100%{opacity:0}}
+
+/* calm: the page turns every CSS transition to 0.01 ms, which would make the dark arrive in one step; the dim and the shade keep a plain 380 ms fade (opacity only) */
+@media (prefers-reduced-motion:reduce){#dim,.shade{transition-duration:.6s!important}}
+
+/* wax -> seal film: both pictures fade over 420 ms for the length of the swap (calm: the page's 0.01 ms rule is overridden, still opacity only) */
+#film.mo-xf video,#film.mo-xf img{transition:opacity .65s ease-in-out}
+@media (prefers-reduced-motion:reduce){#film.mo-xf video,#film.mo-xf img{transition-duration:.65s!important}}
+/* the phone leaving: see onPhone(): a copy of the phone makes the exit (0.76 s), the real one is hidden */
+#phone.mo-hide{visibility:hidden}
+#phone.mo-ghost{animation:none!important;pointer-events:none;will-change:transform,opacity}
+
+/* the wishes table: the page's fade-in is 0.45 s (the white cards land on a dark frame inside ~200 ms); 0.8 s here. Calm: the same fade, 0.7 s, opacity only. */
+.hold{animation-duration:.8s}
+@media (prefers-reduced-motion:reduce){.hold{animation-duration:.7s!important}}
+.hold.mo-ghost{animation:none!important;pointer-events:none}
+
+/* the phone's exit copy has no id (see onPhone): it keeps the two page rules it needs */
+.mo-ghost .who{position:relative}
+.mo-ghost .tx-skip{visibility:hidden}
+.mo-ghost{pointer-events:none}
