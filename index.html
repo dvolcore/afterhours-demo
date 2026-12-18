@@ -95,7 +95,7 @@ const ready=v=>new Promise(r=>{let d=0;const ok=()=>{if(!d){d=1;r()}};if(v.reque
 const cue=n=>load(vids[1-cur],n);
 async function play(n,next){const me=++run,v=vids[1-cur],old=vids[cur];load(v,n);v.muted=muted;v.currentTime=0;ui.replaceChildren();shade.style.opacity=0;dim.style.opacity=0;const shown=ready(v);try{await v.play()}catch(e){v.muted=true;try{await v.play()}catch(_){}}
  await shown;if(me!==run)return new Promise(()=>{});v.classList.add('on');old.classList.remove('on');old.pause();still.classList.remove('on');cur=1-cur;topBar.hidden=false;$('#skip').hidden=$('#pause').hidden=$('#hit').hidden=false;if(next)cue(next);
- await new Promise(r=>{ended=r;v.onended=r;if(document.hidden)hold(true)});ended=null;v.onended=null;v.pause();if(v.duration&&v.currentTime<v.duration-.2){still.src=`media/${n}-last.jpg`;try{await still.decode()}catch(e){}still.classList.add('on');v.classList.remove('on')}hold(false,true);$('#skip').hidden=$('#pause').hidden=$('#hit').hidden=true}
+ await new Promise(r=>{ended=r;v.onended=r;if(document.hidden)hold(true)});ended=null;v.onended=null;v.pause();if(!(window.AHSTEPS&&AHSTEPS.held)&&v.duration&&v.currentTime<v.duration-.2){still.src=`media/${n}-last.jpg`;try{await still.decode()}catch(e){}still.classList.add('on');v.classList.remove('on')}hold(false,true);$('#skip').hidden=$('#pause').hidden=$('#hit').hidden=true}
 $('#skip').onclick=()=>{if(ended){hold(false,true);ended()}};
 /* pause: tap the film, press the button or the space bar; leaving the page pauses by itself */
 let paused=false;const bars={on:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4.500h4v15H6zM14 4.500h4v15h-4z"/></svg>',off:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.500v15l13-7.500z"/></svg>'};
@@ -255,7 +255,47 @@ async function goldNight(from){if(!calm)AH3D.load();
  cardKit();const friendFirst=(await ask('It won’t shred. And that’s real wax.',['Phone a friend','Open it and read it']))===0;
  if(friendFirst)await texting(before,'Open it');await breakSeal();await invitation();await play('3-decides',friendFirst?'g-car':'4-phone');
  if(!friendFirst){await play('4-phone','g-car');await texting(after,'Put the phone away')}
- await wish();if(!calm)AH3D.load();await play('g-car','g-castle');const s=await silk();const on=play('g-castle','reception');ui.append(s);setTimeout(()=>s.remove(),calm?30:500);await on;await finish()}
+ await wish();if(!calm)AH3D.load();await play('g-car','g-castle');const s=await silk();const on=AHSTEPS.castle('reception');ui.append(s);setTimeout(()=>s.remove(),calm?30:500);await on;await finish()}
+/*steps*/
+/* THE STEPS (Gold's phone). She climbs, glances back and sees him; her answer decides how the castle film goes on.
+   The castle film is held on g715 (29.792 s), the last frame it shares with the cut: 2.0 s of his side (s-look.mp4, Silver master new 5240-5287) was taken out at 29.833.
+   peace  = the film as it was shot from g716 (her smile, two fingers up, the doors).   ignore = from g810 (33.75 s, her back at the doors).
+   Both films carry their own music, so the game score is silent under them (score.js: s-look) and under the card (data-score=none). */
+const AHSTEPS={held:false,
+ title:'A man below the steps\nlifts his hand to *you.*',
+ ways:['Smile. Two fingers up.','Walk by. Pretend you don’t see him.'],
+ from:{peace:716/24+.002,ignore:810/24+.002},
+ say:{peace:{text:'Two fingers and a smile. That’s how it starts.',t0:32.4,t1:35.4},ignore:{text:'Eyes ahead. He’ll have to work for it.',t0:34.3,t1:37.3}},
+ film(n){return vids.find(x=>x.dataset.n===n)},
+ /* stop the castle film on g715, to the frame */
+ async stop(){let x;for(let k=0;k<500;k++){x=this.film('g-castle');if(x&&x.classList.contains('on')&&!x.paused)break;x=null;await wait(40)}if(!x)return;
+  const T=715/24-.012,hit=()=>{this.held=true;x.pause();try{x.currentTime=715.5/24}catch(e){}const e=ended;if(e)e()};
+  await new Promise(res=>{if(x.requestVideoFrameCallback){const f=(now,md)=>{if(x.ended||!x.classList.contains('on')){res();return}if(md.mediaTime>=T){hit();res();return}x.requestVideoFrameCallback(f)};x.requestVideoFrameCallback(f)}
+   else{const iv=setInterval(()=>{if(x.ended||!x.classList.contains('on')){clearInterval(iv);res();return}if(x.currentTime>=T){clearInterval(iv);hit();res()}},8)}})},
+ /* a line over the film, by film time (Pause holds it), in the page's own caption style */
+ async caption(x,text,t0,t1){const me=run,cap=el(`<div class="ask" style="pointer-events:none"><h2 class="in">${text}</h2></div>`);let shown=false;
+  while(me===run){await wait(60);if(!x.classList.contains('on'))continue;if(!shown&&x.currentTime>=t0&&!x.paused){ui.append(cap);shade.style.opacity=1;shown=true}if(x.ended||x.currentTime>=t1)break}
+  if(shown){cap.style.transition='opacity .35s';cap.style.opacity=0;if(me===run)shade.style.opacity=0;await wait(380)}cap.remove()},
+ async castle(next){this.held=false;const on=play('g-castle','s-look');this.stop();await on;
+  const x=this.film('g-castle');if(!x)return;
+  try{
+   if(!this.held){if(x.duration&&x.currentTime>=x.duration-.5)return;/* skipped: park the film on g715 */
+    try{x.currentTime=715.5/24}catch(e){}await new Promise(r=>{x.addEventListener('seeked',r,{once:true});setTimeout(r,900)});vids.forEach(o=>o!==x&&o.classList.remove('on'));x.classList.add('on');still.classList.remove('on')}
+   this.held=false;
+   await playRoom('s-look',null,null);
+   const mk=el('<div data-score="none" style="display:none"></div>');ui.append(mk);let i;try{i=await ask(this.title,this.ways)}finally{mk.remove()}
+   const way=i===0?'peace':'ignore',N=window.ahNight=window.ahNight||{};N.stepsLook=way;if(way==='peace')N.trust=(N.trust||0)+1;
+   const v=this.film('g-castle'),from=this.from[way];if(way==='ignore'){try{v.volume=0}catch(e){}}
+   const go=playRoom('g-castle',null,null,{from}),s=this.say[way];if(next)setTimeout(()=>cue(next),1500);
+   setTimeout(()=>{try{window.ahSpice&&ahSpice.raise(.5)}catch(e){}},900);
+   this.caption(v,s.text,s.t0,s.t1);
+   if(way==='ignore')(async()=>{for(let k=0;k<200&&(v.paused||v.currentTime<from);k++)await wait(30);const t0=performance.now(),f=()=>{const k=Math.min(1,(performance.now()-t0)/350);try{v.volume=k}catch(e){}if(k<1)requestAnimationFrame(f)};f()})();
+   await go;try{v.volume=1}catch(e){}
+  }catch(e){try{const v=this.film('g-castle');if(v){v.volume=1;if(v.paused&&v.currentTime<v.duration-.5)await playRoom('g-castle',null,null,{from:716/24+.002})}}catch(_){}}}};
+window.ahChoice&&ahChoice.register({'A man below the steps\nlifts his hand to *you.*':{line:'A man below the steps\nlifts his hand to *you.*',bg:'media/s-look-last.jpg',cards:[
+ {label:'Smile. Two fingers up.',sub:'Let him wonder.',pic:'media/steps-card-g760.jpg',aria:'Smile and throw up two fingers. Let him wonder.'},
+ {label:'Walk by.',sub:'Pretend you don’t see him.',pic:'media/steps-card-g828.jpg',aria:'Walk by. Pretend you don’t see him.'}]}});
+/*steps-end*/
 /* the front door comes first: title, sign in, who with, the invitation to play */
 function opening(){/*join*/window.ahNight=null;window.ahSpice&&ahSpice.reset();run++;vids.forEach(v=>{v.pause();v.classList.remove('on')});still.classList.remove('on');topBar.hidden=false;$('#skip').hidden=$('#pause').hidden=$('#hit').hidden=true;dim.style.opacity=0;shade.style.opacity=0;const root=el('<div id="front" style="position:absolute;inset:0;z-index:20"></div>');ui.replaceChildren(root);
  const wake=()=>{ac??=new (window.AudioContext||webkitAudioContext)();ac.resume?.()};root.addEventListener('pointerdown',wake,{capture:true});root.addEventListener('keydown',wake,{capture:true});cue('1-intro');

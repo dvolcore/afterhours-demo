@@ -22,6 +22,7 @@ window.ahScore = (function () {
   };
   /* films: [film second, song or null, level, seconds to arrive, song second at that film second (pins the song to the picture)] */
   var films = {
+    's-look': [[0, null, 0, .3]],   /* steps beat: his 2.0 s film carries its own music, the game score is off under it */
     '1-intro': [[0, null, 0, 2.6],
       [14.9, 'invitation', .2, 1.6, 0],       /* slips in under "shred the loose papers... and the envelope" */
       [33.25, 'invitation', .4, .6]],         /* she is alone with it: up as "so much" ends (33.2), so the beat lands full on the cut at 33.9 */
