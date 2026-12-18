@@ -1,0 +1,67 @@
+/* After Hours: heat. House colours: black #08090b, oxblood #8c1228, ruby #d83b4d, gilt #caaa67 #e0c17f #f5dfac, cream #f7f4ef. */
+#ah-heat{position:absolute;inset:0;z-index:60;pointer-events:none;overflow:hidden;contain:layout paint style}
+#ah-heat *{pointer-events:none}
+.ah-hcv,.ah-hglow,.ah-he,.ah-hmark,.ah-hc{will-change:transform,opacity}
+.ah-hmark{transition:opacity .45s}
+.ah-hline{position:absolute;z-index:70;max-width:min(86%,320px);text-align:center;font:italic 600 19px/1.1 "Cormorant Garamond",Georgia,serif;letter-spacing:.01em;color:#f5dfac;text-shadow:0 0 12px rgba(216,59,77,.85),0 1px 6px #08090b,0 0 3px #08090b;opacity:0;white-space:nowrap}
+.ah-hline.ah-hbig{font-size:23px;color:#fff1cf}
+
+/* ---- Stakes ladder at rest: the marks read as heat by level, before any tap ---- */
+.sk-rung .sk-marks .sk-xs,.sk-idx button{position:relative}
+.sk-rung.ah-hot .sk-x:not(.sk-lit){transition:stroke .4s,filter .4s}
+.sk-rung.ah-hot1 .sk-x:not(.sk-lit) path{stroke:#e48a7a;stroke-opacity:.95}
+.sk-rung.ah-hot1 .sk-x:not(.sk-lit){filter:drop-shadow(0 0 3px rgba(216,59,77,.45)) drop-shadow(0 1px 2px rgba(8,9,11,.9))}
+.sk-rung.ah-hot2 .sk-x:not(.sk-lit) path{stroke:#ee9a78}
+.sk-rung.ah-hot2 .sk-x:not(.sk-lit){filter:drop-shadow(0 0 4px rgba(216,59,77,.6)) drop-shadow(0 1px 2px rgba(8,9,11,.9))}
+.sk-rung.ah-hot3 .sk-x:not(.sk-lit) path{stroke:#f4b27a}
+.sk-rung.ah-hot3 .sk-x:not(.sk-lit){filter:drop-shadow(0 0 5px rgba(224,120,70,.7)) drop-shadow(0 1px 2px rgba(8,9,11,.9))}
+.sk-rung.ah-hot4 .sk-x:not(.sk-lit) path{stroke:#ffd99a}
+.sk-rung.ah-hot4 .sk-x:not(.sk-lit){filter:drop-shadow(0 0 6px rgba(240,150,80,.85)) drop-shadow(0 1px 2px rgba(8,9,11,.9))}
+.sk-rung.ah-hot .sk-x.sk-lit{filter:drop-shadow(0 0 5px rgba(216,59,77,.8)) drop-shadow(0 1px 2px rgba(8,9,11,.9))}
+.sk-rung .ah-rest{z-index:4}
+.ah-edge{position:absolute;left:0;right:0;bottom:0;height:2px;z-index:6;pointer-events:none;background:linear-gradient(90deg,rgba(140,18,40,0),rgba(216,59,77,.9) 22%,rgba(245,223,172,.9) 50%,rgba(216,59,77,.9) 78%,rgba(140,18,40,0));box-shadow:0 0 12px 1px rgba(216,59,77,.55)}
+/* the index strip at the top: X a dim ember, XXXX four tiny flames */
+.sk-idx button[data-jump]:not(.sk-lit){text-shadow:0 0 6px rgba(216,59,77,.35)}
+.sk-idx button[data-jump="1"]:not(.sk-lit){color:#e3a090}
+.sk-idx button[data-jump="2"]:not(.sk-lit){color:#eba88a;text-shadow:0 0 7px rgba(216,59,77,.5)}
+.sk-idx button[data-jump="3"]:not(.sk-lit){color:#f3bb8c;text-shadow:0 0 8px rgba(224,120,70,.6)}
+.sk-idx button[data-jump="4"]:not(.sk-lit){color:#ffe0ad;text-shadow:0 0 9px rgba(240,150,80,.75)}
+.sk-idx button .ah-rest{position:absolute;left:0;top:0;z-index:0}
+
+/* ---- the spice meter at rest: ember glass, a flame that flickers, pips that glow ---- */
+#ah-spice[data-heat] .ahs-b{background:linear-gradient(180deg,rgba(8,9,11,.7),rgba(40,10,18,.66))}
+#ah-spice[data-heat].lit .ahs-f{fill:url(#ah-hflame);transform-origin:50% 100%;animation:ah-flick 1.7s ease-in-out infinite}
+#ah-spice[data-heat].lit .ahs-b{box-shadow:0 0 0 1px rgba(202,170,103,.34) inset,0 0 14px rgba(216,59,77,.38)}
+#ah-spice[data-heat] .ahs-v i.on{animation:ah-pip 2.4s ease-in-out infinite}
+#ah-spice[data-heat] .ahs-v i.on:nth-child(2n){animation-delay:-.8s}
+#ah-spice[data-heat] .ahs-v i.half{animation:ah-pip 2.4s ease-in-out infinite -.4s}
+@keyframes ah-flick{0%,100%{transform:scale(1,1)}30%{transform:scale(.94,1.1) skewX(-3deg)}60%{transform:scale(1.04,.96) skewX(3deg)}}
+@keyframes ah-pip{0%,100%{box-shadow:0 0 6px rgba(216,59,77,.65)}50%{box-shadow:0 0 10px rgba(240,120,80,.9)}}
+#ah-spice.calm .ahs-f,#ah-spice.calm .ahs-v i{animation:none!important}
+
+/* ---- calm: still glow and flame marks, nothing moves ---- */
+.fd-calm .ah-hcv,.fd-calm .ah-he{display:none}
+@media(prefers-reduced-motion:reduce){#ah-spice[data-heat] .ahs-f,#ah-spice[data-heat] .ahs-v i{animation:none!important}}
+
+/* ---- a word on a light surface (the phone) sits on an ember chip ---- */
+.ah-hline.ah-hchip{padding:5px 13px 6px;border-radius:15px;background:rgba(14,6,9,.9);border:1px solid rgba(202,170,103,.55);box-shadow:0 4px 16px rgba(8,9,11,.35),0 0 14px rgba(216,59,77,.4);text-shadow:0 0 8px rgba(216,59,77,.7)}
+
+/* ---- the wishes: the warmth dots are small flames (CSS only; the paper cards stay cheap) ---- */
+.ah-heat{filter:drop-shadow(0 0 2.5px rgba(216,59,77,.5));gap:5px!important;align-items:flex-end}
+.ah-heat i{width:13px;height:17px;border-radius:0;background:linear-gradient(0deg,#8c1228 0,#d83b4d 52%,#e0c17f 100%);clip-path:path('M6.5 0C7 4.5 13 7 13 12A6.500 5 0 0 1 0 12C0 9.200 2.900 7.800 3.600 5.300 4.900 6.400 5.700 3.900 6.500 0z');box-shadow:none;transform-origin:50% 100%}
+.ah-heat i.off{background:rgba(138,34,50,.2);box-shadow:none}
+.ah-wish[aria-label*="Warmth 3"] .ah-heat i:not(.off),.ah-wish[aria-label*="Warmth 4"] .ah-heat i:not(.off){background:linear-gradient(0deg,#8c1228 0,#d83b4d 38%,#e0c17f 78%,#f7f4ef 100%);animation:ah-wflick 1.3s ease-in-out infinite}
+.ah-wish[aria-label*="Warmth 4"] .ah-heat{filter:drop-shadow(0 0 4px rgba(216,59,77,.75))}
+.ah-wish .ah-heat i:nth-child(2n){animation-delay:-.45s}.ah-wish .ah-heat i:nth-child(3n){animation-delay:-.9s}
+@keyframes ah-wflick{0%,100%{transform:scale(1,1)}35%{transform:scale(.92,1.12) skewX(-3deg)}70%{transform:scale(1.05,.95) skewX(3deg)}}
+.fd-calm .ah-heat i{animation:none!important}
+@media(prefers-reduced-motion:reduce){.ah-heat i{animation:none!important}}
+
+/* ---- the ladder's marks: a warm halo under XXX and XXXX ---- */
+.sk-rung.ah-hot3 .sk-marks .sk-xs::before,.sk-rung.ah-hot4 .sk-marks .sk-xs::before{content:"";position:absolute;left:-14px;right:-14px;top:-6px;bottom:-8px;z-index:-1;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(216,59,77,.3),rgba(140,18,40,.12) 60%,rgba(140,18,40,0))}
+.sk-rung.ah-hot4 .sk-marks .sk-xs::before{background:radial-gradient(closest-side,rgba(240,150,80,.36),rgba(216,59,77,.16) 60%,rgba(140,18,40,0))}
+.sk-rung .sk-marks .sk-xs{position:relative}
+
+/* ---- the meter pill on the light phone: an opaque ember-glass pill, no grey smudge ---- */
+#ah-spice.inphone[data-heat] .ahs-b{background:linear-gradient(180deg,#160a0e,#2a0d16);box-shadow:0 0 0 1px rgba(202,170,103,.55) inset,0 2px 7px rgba(8,9,11,.3)}
+#ah-spice.inphone[data-heat].lit .ahs-b{box-shadow:0 0 0 1px rgba(224,193,127,.6) inset,0 2px 8px rgba(8,9,11,.32),0 0 9px rgba(216,59,77,.35)}
