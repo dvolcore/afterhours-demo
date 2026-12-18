@@ -103,7 +103,7 @@
           var c = ac(); if (!c) { if (level) level.gain.setTargetAtTime(0, level.context.currentTime, .15); return; }
           if (!made) { var n = c.sampleRate * 4, b = c.createBuffer(2, n, c.sampleRate); for (var k = 0; k < 2; k++) { var d = b.getChannelData(k), y = 0; for (var i = 0; i < n; i++) { var w = Math.random() * 2 - 1; y += (w - y) * .35; d[i] = y * .5 + (Math.random() < .0016 ? w * .9 : 0); } for (i = 0; i < 2000; i++) d[i] = d[i] * (i / 2000) + d[n - 2000 + i] * (1 - i / 2000); }
             made = c.createBufferSource(); made.buffer = b; made.loop = true; made.loopEnd = (n - 2000) / c.sampleRate; var hp = c.createBiquadFilter(), lp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 380; lp.type = 'lowpass'; lp.frequency.value = 5200; level = c.createGain(); level.gain.value = 0; made.connect(hp).connect(lp).connect(level).connect(out(c)); made.start(); fx.bedStop = function () { level.gain.setTargetAtTime(0, c.currentTime, .4); made.stop(c.currentTime + 2); }; }
-          level.gain.setTargetAtTime(document.hidden ? 0 : .1, c.currentTime, .9);
+          /*rain-under-music*/var sl = 0; try { var st = window.ahScore && window.ahScore.state; sl = st && st.playing ? (st.level || 0) : 0; } catch (e) {} var rainTo = sl > .05 ? Math.max(.02, Math.min(.06, .05 * sl)) : .05; level.gain.setTargetAtTime(document.hidden ? 0 : rainTo, c.currentTime, .9);
         }, 250);
         offs.push(function () { clearInterval(fx.bed); if (fx.bedStop) fx.bedStop(); });
       },
