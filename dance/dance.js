@@ -128,8 +128,7 @@
       const now = performance.now();
       const play = () => { if (SONG.blocked && now - lastTry < 1200) return; lastTry = now; const p = a.play(); if (p && p.catch) p.then(() => { SONG.blocked = 0; }, () => { SONG.blocked = 1; note('song-blocked'); }); };
       if (S.mode === 'loop') {
-        if (a.paused) { if (a.currentTime < LOOP[0] - .01 || a.currentTime > LOOP[1]) seek(LOOP[0]); play(); }
-        else if (a.currentTime >= LOOP[1] - .01 || a.currentTime < LOOP[0] - .02) seek(LOOP[0]);
+        /*song-plays-on*/ if (S.fresh) { S.fresh = false; if (a.currentTime > .2) seek(0); } if (a.ended) seek(0); if (a.paused) play();
       } else if (S.mode === 'track') {
         const w = (S.film ? S.film.currentTime : 0) - OFFSET;
         if (w < 0) { if (!a.paused) a.pause(); if (a.currentTime > .05) seek(0); return; }
@@ -139,7 +138,7 @@
     }
     return {
       get ok() { return ok(); }, S,
-      loop(level, secs) { if (S.mode !== 'loop') { go('loop', level, secs); } else { S.level = level; S.rate = 1 / Math.max(.05, secs || 1); } },
+      loop(level, secs) { if (S.mode !== 'loop') { S.fresh = true; go('loop', level, secs); } else { S.level = level; S.rate = 1 / Math.max(.05, secs || 1); } },
       track(v) { S.film = v; S.cur = 0; if (a && !a.paused) { try { a.pause(); } catch (e) {} } go('track', .26, .3); },
       free(level, secs) { S.fresh = true; go('free', level, secs); },
       tail(cfg) { S.cfg = cfg; S.film = null; go('tail', Math.max(S.tgt, .45), 2); },
