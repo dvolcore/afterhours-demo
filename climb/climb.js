@@ -19,6 +19,10 @@
   var LAG = .07;     /* measured on the page's own output: the film clock (video.currentTime) runs about 0.07 s behind what the speakers get, so the music is set that much early to land on the picture */
   /* the blood shot: the close-up that starts at f642 = 26.75 s and runs to the last frame (3.96 s). It is shown whole and undimmed: nothing is laid over it while the film plays, and the drain does not begin until it has been on the screen for T_SEEN seconds */
   var T_BLOOD = 26.75, T_SEEN = 5.0;
+/* calm-mode still run: the music clock starts at T; stills (name, seconds): 20.0 + 2.0 = 22.0 (the slip), + 2.375 = 24.375 (the impact), + 3.0 = the loop. A later module (door.js) should read window.ahClimb.calm instead of keeping its own copy. */
+  var CALM = { T: 20.0, seq: [['fall-s1.jpg', 2.0], ['fall-s2.jpg', 2.375], ['fall-last.jpg', 3.0]] };
+  /* the blood shot hold, one place for every road (this one and door.js): waits until the blood shot has been on the screen long enough. seen = seconds of it already shown; skipped = she pressed Skip or the stills run was used (2.5 s in all). */
+  function bloodHold(seen, skipped) { var left = Math.max(0, (skipped ? 2.5 : T_SEEN) - (seen || 0)); return new Promise(function (r) { setTimeout(r, left * 1000); }); }
   var LOG = [];
   function note(s) { LOG.push([Math.round(performance.now()), s]); if (LOG.length > 400) LOG.shift(); }
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
@@ -103,7 +107,7 @@
     S.follow = function (clockFn) { S.mode = 'film'; S.clock = clockFn; S.cardLevel = 1; };
     S.card = function () {
       if (S.mode === 'card') return; var p = runPos(); S.mode = 'card'; S.clock = null; S.enterCard = performance.now();
-      if (S.run && p != null && p >= T_IMP - .02) { S.level(LEVEL.cardMul, 4); } else { S.stop(.35); S.cardLevel = LEVEL.cardMul; }
+      if (S.run && p != null && p >= T_IMP - .02) { S.level(LEVEL.cardMul, 4); } else { S.stop(1.2); S.cardLevel = LEVEL.cardMul; if (S.bufs && live()) S.start(T_IMP + 3.1); }   /* the old run fades out while the loop comes in: no hole */
     };
     S.off = function (fade) { S.mode = 'off'; S.clock = null; S.stop(fade == null ? 1.2 : fade); S.cardLevel = 1; };
     /* synthesized small sounds: only ever made when the sound is on */
@@ -146,7 +150,7 @@
       if (!S.bufs) { if (!S.loading && !S.failed) decodeAll(c); return; }
       if (S.mode === 'film') {
         var t = S.clock ? S.clock() : null;
-        if (t == null) { if (S.run) S.stop(.15); return; }
+        if (t == null) { var nw = performance.now(); if (!S.nullAt) S.nullAt = nw; if (nw - S.nullAt > 300 && S.run) S.stop(.15); return; } S.nullAt = 0;
         var p = runPos(); if (!S.run || p == null || Math.abs(p - t) > .3) S.start(t);
       } else if (S.mode === 'card') {
         if (!S.run) S.start(T_IMP + 3.1);        /* the bed alone: the impact has been and gone */
@@ -252,7 +256,19 @@
     }
 
     /* ---- climb down the ladder: the fall film, then the card */
-    function fallClock() { var v = vfall(); return function () { return v && !v.paused && !v.ended && v.readyState > 2 && !document.hidden ? v.currentTime : null; }; }
+    function fallClock() {
+      /* once the film has ended (or she skipped) the clock goes on from where the film stopped, so the music runs on into the card without a stop or a jump */
+      var v = vfall(), endT = null, endAt = 0;
+      return function () {
+        if (!v || document.hidden) return null;
+        var dur = isFinite(v.duration) ? v.duration : 30.708;
+        if (endT == null && (v.ended || (v.paused && env.still.classList.contains('on')))) { endT = v.ended ? dur : v.currentTime; endAt = performance.now(); }
+        if (endT != null) return endT + (performance.now() - endAt) / 1000;
+        var t = !v.paused && v.readyState > 2 ? v.currentTime : null;
+        if (env.topBar) env.topBar.style.opacity = t != null && t >= T_BLOOD ? '.25' : '';   /* the page's own buttons step back while the blood shot plays */
+        return t;
+      };
+    }
     async function climb() {
       var seen = 0, need = T_SEEN; dbg.phase = 'fall'; snd.wind(0, 0);
       if (mount) { mount.classList.remove('ahc-on'); }
@@ -268,10 +284,10 @@
     }
     /* reduced motion: three stills instead of the film, a hard cut each, the same music from the climb on */
     async function stillsRun() {
-      dbg.phase = 'stills'; var t0 = performance.now(), T = 20.0; snd.follow(function () { return T + (performance.now() - t0) / 1000; });
+      dbg.phase = 'stills'; var t0 = performance.now(), T = CALM.T; snd.follow(function () { return T + (performance.now() - t0) / 1000; });
       var done = false, stop; var ends = new Promise(function (r) { stop = r; env.ended(function () { done = true; stop(); }); });
       env.topBar.hidden = false; sk().hidden = false; $('#pause').hidden = true; $('#hit').hidden = true;
-      var seq = [['fall-s1.jpg', 2.0], ['fall-s2.jpg', 2.375], ['fall-last.jpg', 3.0]];   /* 20.0 + 2.0 = 22.0 (the slip), + 2.375 = 24.375 (the impact), + 3.0 = the loop */
+      var seq = CALM.seq;   /* 20.0 + 2.0 = 22.0 (the slip), + 2.375 = 24.375 (the impact), + 3.0 = the loop */
       for (var i = 0; i < seq.length && !done; i++) {
         env.still.src = base + 'media/' + seq[i][0]; try { await env.still.decode(); } catch (e) { } env.still.classList.add('on'); env.vids().forEach(function (x) { x.classList.remove('on'); });
         await Promise.race([sleep(seq[i][1] * 1000), ends]);
@@ -283,7 +299,8 @@
       snd.card(); mountUI(); mkHold(); snd.wind(.14, .5);
       if (mount) mount.classList.remove('ahc-on');
       /* the blood shot is seen before anything dims: the held last frame stays whole until the blood shot has been on the screen T_SEEN s (5.0 s), or 2.5 s if she skipped or the stills run */
-      dbg.phase = 'blood'; var left = Math.max(0, (need == null ? T_SEEN : need) - (seen || 0)); dbg.bloodHold = left; dbg.bloodAt = performance.now(); if (left > 0) await sleep(left * 1000);
+      dbg.phase = 'blood'; var left = Math.max(0, (need == null ? T_SEEN : need) - (seen || 0)); dbg.bloodHold = left; dbg.bloodAt = performance.now(); await bloodHold(seen, need < T_SEEN);
+      if (env.topBar) env.topBar.style.opacity = '';   /* the page's buttons come back with the drain */
       dbg.phase = 'drain';
       if (calm) film.classList.add('ahc-calm'); film.classList.remove('ahc-lift');
       var end = el('<div class="ahc-end"><h2>You died.</h2><i class="ahc-rule" aria-hidden="true"></i><p class="ahc-says">Nobody came, and the night went on without her.</p><button type="button" class="ahc-back">Back to the door</button></div>'); if (calm) end.classList.add('ahc-calm');
@@ -320,9 +337,9 @@
           await climb();
         }
       } finally {
-        snd.end(); if (hold) { hold.remove(); veil && veil.remove(); tint && tint.remove(); hold = veil = tint = null; } if (mount) { mount.remove(); mount = null; } film_(false); film.classList.remove('ahc-drained', 'ahc-black', 'ahc-calm');
+        snd.end(); if (env.topBar) env.topBar.style.opacity = ''; if (hold) { hold.remove(); veil && veil.remove(); tint && tint.remove(); hold = veil = tint = null; } if (mount) { mount.remove(); mount = null; } film_(false); film.classList.remove('ahc-drained', 'ahc-black', 'ahc-calm');
       }
     })();
   }
-  window.ahClimb = { road: road, H: H, T_SLIP: T_SLIP, T_IMP: T_IMP, MU: MU, log: LOG, version: 1, cut: 'v3', T_BLOOD: T_BLOOD, T_SEEN: T_SEEN };
+  window.ahClimb = { road: road, H: H, T_SLIP: T_SLIP, T_IMP: T_IMP, MU: MU, log: LOG, version: 1, cut: 'v3', T_BLOOD: T_BLOOD, T_SEEN: T_SEEN, calm: CALM, bloodHold: bloodHold };
 })();
