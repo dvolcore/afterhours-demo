@@ -236,5 +236,17 @@
 /* a phone on its side: everything closer together, the slogan on two lines */
 @media (max-height:500px) and (orientation:landscape){.fd-open{padding:10px 22px}.fd-open>.fd-slot{width:52px!important}.fd-open>.fd-name{font-size:25px;margin-top:3px}.fd-open>.fd-slogan{font-size:31px;margin-top:3px}.fd-l2 br{display:none}.fd-open>.fd-pitch{margin-top:5px;font-size:13px}.fd-open>.fd-swing{margin-top:8px}.fd-open .fd-form{gap:6px;padding:8px}.fd-open .fd-field{min-height:40px;padding:3px 10px}.fd-open .fd-btn{min-height:44px}.fd-open .fd-honest{font-size:11.5px;line-height:1.1}}
 
-/* on a short phone the seal hangs where their faces are while the storm shows them: it steps back for the look, then returns */
-@media (max-height:740px){.fd-vision .fd-wax b{opacity:.28}}
+/* the seal steps back while a face would be under it, then returns */
+.fd-seal-back .fd-wax b{opacity:.22}
+
+/* the reel names each of them the first time they are seen: small, gilt, high up, never on a face */
+.fd-who{position:absolute;inset:0;z-index:11;pointer-events:none;overflow:hidden}
+.fd-who i{position:absolute;display:block;font-style:normal;transform:translateX(-50%)}
+.fd-who i[data-s=l]{transform:none}.fd-who i[data-s=r]{transform:translateX(-100%)}
+.fd-who b{display:block;font:700 clamp(16px,min(5.4cqw,2.7cqh),23px)/1 var(--fd-display);text-transform:uppercase;letter-spacing:.36em;margin-right:-.36em;white-space:nowrap;
+ color:transparent;background:linear-gradient(180deg,#fffaf0 8%,#f5dfac 40%,#caaa67 66%,#f5dfac 94%);-webkit-background-clip:text;background-clip:text;
+ filter:drop-shadow(0 1px 3px rgba(0,0,0,.95)) drop-shadow(0 0 12px rgba(0,0,0,.75));opacity:0;transform:translateY(16px);transition:opacity .9s ease,transform 1.1s cubic-bezier(.16,.8,.2,1),letter-spacing 1.1s cubic-bezier(.16,.8,.2,1)}
+.fd-who i[data-s=r] b{margin-right:0;margin-left:-.36em}
+.fd-who i.fd-on b{opacity:1;transform:none;letter-spacing:.36em}
+.fd-who i.fd-gone b{opacity:0;transform:translateY(-14px);transition-duration:.55s,.7s,.7s}
+.fd-who i:not(.fd-on):not(.fd-gone) b{letter-spacing:.6em;transition:none}

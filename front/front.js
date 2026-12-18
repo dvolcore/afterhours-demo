@@ -46,12 +46,25 @@
 
     /* ---------- sound: synthesized, quiet, silent when off ---------- */
     function ac() { try { return sound.on && sound.on() && sound.ctx ? sound.ctx() : null; } catch (e) { return null; } }
-    /* every sound here goes through one master: the sound button silences what is already ringing, not only what comes next */
+    /* every sound here goes through one master (through a limiter and a hard ceiling, so a thunder strike on top of the song cannot clip): the sound button silences what is already ringing, not only what comes next */
     var master = null;
-    function out(c) { if (!master || master.context !== c) { master = c.createGain(); master.want = 1; master.connect(c.destination); } return master; }
+    /* The title's own output: master gain (the sound button) > trim > fast limiter > a hard ceiling. The ceiling is set so that the song
+       (its loudest second peaks near -3.5 dBFS at the title's gain) plus the loudest this node can ever send stays under -1 dBFS in the real output,
+       whatever size the phone is and whenever a strike lands on a loud bar. The limiter does the work; the ceiling is only the net under it. */
+    var FX_TRIM = 1, FX_CEIL = .2;
+    function out(c) {
+      if (!master || master.context !== c) {
+        master = c.createGain(); master.want = 1;
+        var trim = c.createGain(); trim.gain.value = FX_TRIM;
+        var lim = c.createDynamicsCompressor(); lim.threshold.value = -17; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .001; lim.release.value = .2;
+        var net = c.createWaveShaper(), cv = new Float32Array(2049); for (var k = 0; k < cv.length; k++) cv[k] = Math.max(-FX_CEIL, Math.min(FX_CEIL, (k - 1024) / 1024)); net.curve = cv; net.oversample = '4x';
+        master.connect(trim); trim.connect(lim); lim.connect(net); net.connect(c.destination);
+      }
+      return master;
+    }
     function hush() { if (!master) return; var on = !!(sound.on && sound.on()), n = master.context.currentTime, g = master.gain, to = on ? 1 : 0;
-      if (master.want === to) return; master.want = to; g.cancelScheduledValues(n); g.setValueAtTime(g.value, n); g.linearRampToValueAtTime(to, n + .08); }
-    var hushes = setInterval(hush, 40); offs.push(function () { clearInterval(hushes); });
+      if (master.want === to) return; master.want = to; g.cancelScheduledValues(n); g.setValueAtTime(g.value, n); g.linearRampToValueAtTime(to, n + .05); }
+    var hushes = setInterval(hush, 20); offs.push(function () { clearInterval(hushes); });
     function tone(f, t, g, type, to, at) {
       var c = ac(); if (!c) return;
       var o = c.createOscillator(), a = c.createGain(), n = c.currentTime + (at || 0);
@@ -77,9 +90,11 @@
         var c = ac(); if (!c) return; p = p || .5;
         var len = Math.floor(c.sampleRate * 3.4), b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0), br = 0, roll = 0;
         for (var i = 0; i < len; i++) { var t = i / c.sampleRate; br = (br + (Math.random() * 2 - 1) * .045) / 1.012; if (i % 900 === 0) roll = .55 + Math.random() * .9; d[i] = br * 5 * Math.min(1, t / .012) * Math.exp(-t * 1.25) * (t < .12 ? 1.5 : roll * .5 + .5); }
+        /* every strike is the same size, whatever the random walk did: peak to 1 before the gain, so the level is set by the gain and not by luck */
+        var pk = 0; for (var j = 0; j < len; j++) pk = Math.max(pk, Math.abs(d[j])); if (pk > 0) for (var j2 = 0; j2 < len; j2++) d[j2] /= pk;
         var s = c.createBufferSource(), q = c.createBiquadFilter(), a = c.createGain(), n = c.currentTime + .03 + (1 - p) * .5;
-        s.buffer = b; q.type = 'lowpass'; q.frequency.setValueAtTime(p > .8 ? 2600 : 420, n); q.frequency.exponentialRampToValueAtTime(110, n + .9); a.gain.value = .34 * p; s.connect(q).connect(a).connect(out(c)); s.start(n);
-        if (p > .8) { noise(.09, .07, 2400, 'highpass', .03); tone(54, 1.6, .16, 'sine', 30, .03); }
+        s.buffer = b; q.type = 'lowpass'; q.frequency.setValueAtTime(p > .8 ? 2600 : 420, n); q.frequency.exponentialRampToValueAtTime(110, n + .9); a.gain.value = .115 * p; s.connect(q).connect(a).connect(out(c)); s.start(n);
+        if (p > .8) { noise(.09, .025, 2400, 'highpass', .03); tone(54, 1.6, .06, 'sine', 30, .03); }
       },
       /* rain on stone, under everything, until the story begins */
       rain: function () {
@@ -88,7 +103,7 @@
           var c = ac(); if (!c) { if (level) level.gain.setTargetAtTime(0, level.context.currentTime, .15); return; }
           if (!made) { var n = c.sampleRate * 4, b = c.createBuffer(2, n, c.sampleRate); for (var k = 0; k < 2; k++) { var d = b.getChannelData(k), y = 0; for (var i = 0; i < n; i++) { var w = Math.random() * 2 - 1; y += (w - y) * .35; d[i] = y * .5 + (Math.random() < .0016 ? w * .9 : 0); } for (i = 0; i < 2000; i++) d[i] = d[i] * (i / 2000) + d[n - 2000 + i] * (1 - i / 2000); }
             made = c.createBufferSource(); made.buffer = b; made.loop = true; made.loopEnd = (n - 2000) / c.sampleRate; var hp = c.createBiquadFilter(), lp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 380; lp.type = 'lowpass'; lp.frequency.value = 5200; level = c.createGain(); level.gain.value = 0; made.connect(hp).connect(lp).connect(level).connect(out(c)); made.start(); fx.bedStop = function () { level.gain.setTargetAtTime(0, c.currentTime, .4); made.stop(c.currentTime + 2); }; }
-          level.gain.setTargetAtTime(document.hidden ? 0 : .045, c.currentTime, .9);
+          level.gain.setTargetAtTime(document.hidden ? 0 : .1, c.currentTime, .9);
         }, 250);
         offs.push(function () { clearInterval(fx.bed); if (fx.bedStop) fx.bedStop(); });
       },
@@ -173,6 +188,13 @@
     }
 
     /* ---------- 1. the After Hours seal ---------- */
+    function needTap() {
+      if (!(sound.on ? sound.on() : true)) return false;
+      var c = null; try { c = sound.ctx ? sound.ctx() : null; } catch (e) {}
+      var tapped = navigator.userActivation ? navigator.userActivation.hasBeenActive : sawTap;
+      return !(tapped && c && c.state === 'running');
+    }
+    var sawTap = false; ['pointerdown', 'touchend', 'keydown'].forEach(function (e) { on(document, e, function () { sawTap = true; }, true); });
     function film() {
       return new Promise(function (resolve) {
         var done = false, poster = $('.fd-poster'), end = $('.fd-end');
@@ -188,7 +210,7 @@
         function rest(yes) { if (done || !began) return; if (yes) { video.pause(); clearTimeout(stall); } else { video.play().catch(finish); watch(); } note.hidden = !yes; skipBtn.hidden = false; }
         function leave() { clearTimeout(stall); skipBtn.hidden = true; gate.hidden = true; note.hidden = true; finish(); }
         var shown = function () { if (!done) video.classList.add('fd-on'); };
-        function begun() { began = true; gate.hidden = true; skipBtn.hidden = false; watch(); if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(function () { requestAnimationFrame(shown); }); else shown(); }
+        function begun() { began = true; gate.hidden = true; skipBtn.hidden = false; watch(); timers.push(setTimeout(reelLoad, 1500)); if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(function () { requestAnimationFrame(shown); }); else shown(); }
         function start() { loud(); return video.play().then(begun); }
         video.src = media + 'seal.mp4';
         on(video, 'timeupdate', function () {
@@ -203,7 +225,11 @@
         on(document, 'keydown', function (e) { if (done || !began || e.key !== ' ' || (e.target.closest && e.target.closest('button'))) return; e.preventDefault(); e.stopPropagation(); rest(!video.paused); });
         on(document, 'visibilitychange', function () { if (document.hidden) rest(true); });
         /* phones keep sound back until the first touch: wait on the first picture for it */
-        start().catch(function () { if (!done) { gate.hidden = false; } });
+        /* the browser may let a film play with sound before anyone has touched the page, but then no sound can be made
+           (no audio context, so no song, no rain, no thunder). So when no tap has come and the sound is on, the gate comes
+           first: one tap, and everything after it can be heard. */
+        if (needTap()) { gate.hidden = false; reelLoad(); }
+        else start().catch(function () { if (!done) { gate.hidden = false; } });
       });
     }
     function sealOnFilm() {
@@ -215,37 +241,86 @@
     /* ---------- 2. the title, and the sample sign in ----------
        Black, the seal still hanging where the film left it. Lightning: the castle is there. The camera comes down out of the
        storm while the windows wake from the door upward, the seal drops to its place, and the slogan lands on the second strike. */
-    /* what the night is holding. Once the title has landed, each strike of the storm shows a few seconds of the two of them,
-       rain falling over it, and then takes it back. Kiss, her fingers at his tie, him in the doorway. Then the castle again. */
-    function glimpses() {
-      if (calm || !cast || !cast.live) return { strike: function () {}, stop: function () {} };
-      /* the kiss starts a second in, once their faces are clear of where the seal hangs; each is a short look, then the castle
-         has the screen to itself for a while. The film never fills it: the castle ghosts through. */
-      var v = document.createElement('video'), cuts = [[1.0, 3.0], [4.4, 3.2], [7.6, 2.8]], i = 0, busy = false, off = false, ids = [], quiet = 0, GAP = 8000, UP = .85;
-      v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.setAttribute('muted', ''); v.setAttribute('data-ambient', ''); v.loop = true; v.preload = 'auto'; v.src = media + 'tease.mp4'; v.load();
+    /* ---------- the reel: the night, playing through under the title ----------
+       One film of the whole night, shown whole (fitted, never cut into) under the same rain and lightning, looping. It is made
+       to the song: its first frame sits about REEL_D seconds into "The Gates Open" and its cuts fall on the song's hits. Where the
+       film is not ready, the castle simply stays. Gold, Silver, Luc and Belladonna are named the first time each is seen. */
+    var REEL_D = 8.2;         /* the song second under the reel's first frame (8.14 on the file's own clock, plus the delay before a speaker is heard) */
+    var REEL_LEAD = .03;      /* a film starts a moment after it is told to */
+    /* [from, to, x, y, radius]: where a face is in the frame (fractions of the frame, radius of its width), read off gridded frames of the reel at three points in each shot */
+    var REEL_FACES = [[0, 3, .58, .41, .13], [3, 4.417, .62, .32, .08], [3, 4.417, .05, .5, .1], [4.417, 12.833, .45, .5, .24], [4.417, 12.833, .8, .33, .12], [12.833, 17.083, .7, .28, .14], [15, 17.083, .2, .62, .1], [17.083, 21, .5, .4, .13], [21, 26.417, .5, .4, .14], [26.417, 31, .33, .27, .08], [31, 36, .5, .4, .13], [36, 40.5, .5, .28, .1], [49.083, 54.5, .78, .33, .12], [54.5, 58.417, .6, .27, .13], [58.417, 62.083, .65, .37, .1], [58.417, 62.083, .25, .3, .08], [62.083, 64.375, .65, .4, .11], [64.375, 67.542, .68, .36, .13]];
+    /* [name, from, to, x, y, side]: the hero shots of reel.json; where the name sits so it is never on a face */
+    var REEL_NAMES = [['Gold', 17.083, 21, .5, .075, 'c'], ['Silver', 21, 26.417, .5, .048, 'c'], ['Luc', 26.417, 31, .62, .07, 'c'], ['Belladonna', 31, 36, .5, .105, 'c']];
+    var rv = null;
+    function reelLoad() {
+      if (rv || calm || !window.ahCastle || box.clientWidth > box.clientHeight) return;
+      rv = document.createElement('video');
+      rv.muted = true; rv.defaultMuted = true; rv.playsInline = true; rv.loop = true; rv.preload = 'auto';
+      ['playsinline', 'webkit-playsinline', 'muted', 'data-ambient'].forEach(function (k) { rv.setAttribute(k, ''); });
+      rv.src = media + 'reel.mp4'; rv.load();
+    }
+    function reelDrop() { if (!rv) return; var v = rv; rv = null; try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} }
+    function reel(s) {
+      var none = { stop: function () { reelDrop(); }, hurry: function () {} };
+      if (calm || !cast || !cast.live || box.clientWidth > box.clientHeight) { reelDrop(); return none; }
+      reelLoad(); var v = rv; if (!v) return none;
+      var t0 = performance.now(), up = false, off = false, synced = false, faded = false, starter = 0, pulse = 0, stall = 0;
+      var who = el('<div class="fd-who" aria-hidden="true"></div>');
+      REEL_NAMES.forEach(function (n) { who.appendChild(el('<i data-s="' + n[5] + '"><b>' + esc(n[0]) + '</b></i>')); });
+      box.appendChild(who);
+      var tags = [].slice.call(who.children);
       cast.vision(v);
-      function later(ms, f) { var id = setTimeout(f, ms); ids.push(id); timers.push(id); }
-      var wait1 = null, up = false;
-      function drop(ms) { ids.forEach(clearTimeout); ids = []; if (wait1) { v.removeEventListener('seeked', wait1); v.removeEventListener('canplay', wait1); wait1 = null; }
-        if (up) cast.see(0, ms); up = false; box.classList.remove('fd-vision'); v.pause(); busy = false; }
-      /* the film stalls, or the phone is put away: take it back at once, never leave half a look on screen */
-      on(v, 'waiting', function () { if (up) { drop(400); quiet = performance.now() + GAP; } });
-      on(document, 'visibilitychange', function () { if (document.hidden && busy) { drop(0); quiet = performance.now() + GAP; } });
+      function geo() { var W = box.clientWidth, H = box.clientHeight, hh = (W / H) / .5625, fh = hh <= 1 ? H * hh : H, fw = hh <= 1 ? W : H * .5625;
+        return { W: W, H: H, fw: fw, fh: fh, fl: (W - fw) / 2 }; }
+      /* the film falls away to dark from just above the seal, so every word under it stays readable */
+      function fall() { var slot = $('.fd-slot', s); if (!slot) return; var b = box.getBoundingClientRect(), r = slot.getBoundingClientRect(); cast.fall(Math.max(.3, Math.min(.8, (r.top - b.top) / b.height)), 0); }
+      function place() { var g = geo(); tags.forEach(function (e, i) { var n = REEL_NAMES[i]; e.style.left = Math.round(g.fl + g.fw * n[3]) + 'px'; e.style.top = Math.round(Math.max(g.fh * n[4], 34)) + 'px'; }); fall(); }
+      place(); on(window, 'resize', place);
+      function musicAt() { var st = window.ahScore && ahScore.state; return st && st.song === 'gates' && st.playing && st.level > .05 ? st.at : null; }
+      /* the picture follows the song for the first pass: a nudge in speed, never a jump */
+      var lastT = 0;
+      function follow(t) {
+        /* only the first pass follows the song: once the film loops (time falls back), or the song is past the film's end, it runs free */
+        if (t < lastT - 1 || (v.duration > 0 && musicAt() != null && musicAt() - REEL_D > v.duration - .5)) synced = false;
+        lastT = t;
+        if (!synced || t > 66 || v.paused) { if (v.playbackRate !== 1) v.playbackRate = 1; return; }
+        var m = musicAt(); if (m == null) { if (v.playbackRate !== 1) v.playbackRate = 1; return; }
+        var err = t - (m - REEL_D);
+        if (Math.abs(err) > .7) { v.playbackRate = 1; try { v.currentTime = Math.max(0, m - REEL_D); } catch (e) {} }
+        else v.playbackRate = Math.abs(err) > .012 ? 1 - Math.max(-.05, Math.min(.05, err * .6)) : 1;
+      }
+      function watch() {
+        if (off) return; var t = v.currentTime, g = geo();
+        tags.forEach(function (e, i) { var n = REEL_NAMES[i], c = !up || faded || t < n[1] + .2 ? '' : t < n[2] - .55 ? 'fd-on' : 'fd-gone'; if (e.dataset.c !== c) { e.dataset.c = c; e.className = c; } });
+        /* the seal steps back while a face would be under it */
+        var wr = wax.getBoundingClientRect(), br = box.getBoundingClientRect(), cx = wr.left - br.left + wr.width / 2, cy = wr.top - br.top + wr.height / 2, hit = false;
+        if (up && !faded) REEL_FACES.forEach(function (f) { if (t >= f[0] && t < f[1] && Math.hypot(cx - (g.fl + g.fw * f[2]), (cy - g.fh * f[3]) * .65) < wr.width * .45 + g.fw * f[4] * 1.2) hit = true; });
+        box.classList.toggle('fd-seal-back', hit);
+        follow(t);
+      }
+      function begin(onSong) {
+        if (up || off) return; up = true; synced = onSong; clearInterval(starter);
+        var p = v.play(); if (p) p.catch(function () { up = false; });
+        cast.see(1, 900, 'out'); pulse = setInterval(watch, 40); timers.push(pulse);
+      }
+      /* wait for the picture and for the song's hit: never before the second strike has landed, never for ever */
+      starter = setInterval(function () {
+        if (up || off || document.hidden || v.readyState < 3) return;
+        var el = performance.now() - t0; if (el < 1800) return;
+        var m = musicAt(), onSong = m != null && m < REEL_D + 1;
+        if (onSong ? m >= REEL_D - REEL_LEAD : el >= (m == null ? 2900 : 3800)) begin(onSong);
+      }, 20); timers.push(starter);
+      on(v, 'error', function () { clearInterval(starter); });
+      /* a film that stalls is given back to the castle, and comes up again when it plays */
+      on(v, 'waiting', function () { if (!up || stall) return; stall = setTimeout(function () { stall = 0; faded = true; cast.see(0, 700); }, 1200); timers.push(stall); });
+      on(v, 'playing', function () { clearTimeout(stall); stall = 0; if (faded && up && !off) { faded = false; cast.see(1, 800, 'out'); } });
+      /* the phone is put away: the film waits, and takes up where it was */
+      on(document, 'visibilitychange', function () { if (off || !up) return; if (document.hidden) v.pause(); else { var p = v.play(); if (p) p.catch(function () {}); } });
       return {
-        strike: function () {
-          if (busy || off || v.readyState < 1 || document.hidden || box.clientWidth > box.clientHeight || performance.now() < quiet) return;
-          busy = true; var c = cuts[i % cuts.length];
-          wait1 = function () { if (off || up || v.seeking || v.readyState < 3) return;
-            v.removeEventListener('seeked', wait1); v.removeEventListener('canplay', wait1); wait1 = null; ids.forEach(clearTimeout); ids = [];
-            up = true; i++; v.play().catch(function () {}); cast.see(UP, 420, 'out'); box.classList.add('fd-vision');
-            later(c[1] * 1000 - 1250, function () { cast.see(0, 1000); box.classList.remove('fd-vision'); });
-            later(c[1] * 1000 - 150, function () { up = false; v.pause(); busy = false; quiet = performance.now() + GAP; }); };
-          v.addEventListener('seeked', wait1); v.addEventListener('canplay', wait1);
-          /* not ready in time: skip this strike, the next one will try again */
-          later(1500, function () { if (!up) drop(0); });
-          try { v.currentTime = c[0] + .02; } catch (e) { drop(0); }
-        },
-        stop: function () { off = true; drop(320); later(360, function () { cast.vision(null); v.removeAttribute('src'); v.load(); }); },
+        hurry: function () { t0 -= 1800; },
+        stop: function () { if (off) return; off = true; clearInterval(starter); clearInterval(pulse); clearTimeout(stall); box.classList.remove('fd-seal-back');
+          if (up) cast.see(0, 320); tags.forEach(function (e) { e.className = ''; e.dataset.c = ''; });
+          timers.push(setTimeout(function () { cast.vision(null); reelDrop(); who.remove(); }, 380)); },
       };
     }
     async function signIn() {
@@ -278,13 +353,13 @@
         at(800, function () { cast.expose(1, 1250, 'out'); cast.shade(1, 3000); cast.to(view(), 3500); waxTo($('.fd-slot', s), { ms: 1500 }); });
         at(1150, function () { cast.light(1.7, 2700, 'out'); });
         at(2180, function () { fx.stamp(); });
-        at(2900, function () { cast.strike(.74, .62, true); fx.bell(); if (tease) tease.strike(); });  /* the first look rides the bell */
+        at(2900, function () { cast.strike(.74, .62, true); fx.bell(); });
         at(4100, function () { cast.storm(true); settled = true; });
         /* anyone in a hurry taps once and everything is in its place */
-        on(s, 'pointerdown', function (e) { if (settled || e.target.closest('.fd-swing')) return; settled = true; cue.forEach(function (c) { clearTimeout(c[0]); }); s.classList.add('fd-now'); cast.expose(1, 350); cast.shade(1, 350); cast.light(1.7, 600); cast.to(view(), 700, 'out'); waxTo($('.fd-slot', s), { ms: 500 }); cast.storm(true); });
+        on(s, 'pointerdown', function (e) { if (settled || e.target.closest('.fd-swing')) return; settled = true; tease.hurry(); cue.forEach(function (c) { clearTimeout(c[0]); }); s.classList.add('fd-now'); cast.expose(1, 350); cast.shade(1, 350); cast.light(1.7, 600); cast.to(view(), 700, 'out'); waxTo($('.fd-slot', s), { ms: 500 }); cast.storm(true); });
         on(window, 'resize', function () { if (settled && scene === s) { cast.to(view(), 200); waxTo($('.fd-slot', s), { snap: true }); } });
       }
-      tease = glimpses(); onStorm = function () { if (settled && scene === s) tease.strike(); };
+      tease = reel(s);
       var go = $('[data-go]', s), from = null;
       on(s, 'pointerdown', function (e) { from = e.target; }, true);
       on(s, 'pointerup', function (e) { var b = go.getBoundingClientRect(), over = e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom;

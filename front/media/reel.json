@@ -1,0 +1,312 @@
+{
+ "file": "reel.mp4",
+ "size": "720x1280",
+ "fps": 24,
+ "codec": "H.264 high, yuv420p, +faststart, no audio track",
+ "length_s": 67.542,
+ "made": "one two-pass encode from the originals; whole 1080x1920 frames scaled down, no crop/zoom/sharpen",
+ "face_coords": "fractions of the frame, x from left, y from top (by eye from contact sheets)",
+ "cut_times_s": [
+  4.417,
+  12.833,
+  17.083,
+  21.0,
+  26.417,
+  31.0,
+  36.0,
+  40.5,
+  44.5,
+  49.083,
+  54.5,
+  58.417,
+  62.083,
+  64.375
+ ],
+ "loop_point_s": 67.542,
+ "shots": [
+  {
+   "label": "suite-glance-doorway",
+   "source": "/Users/ralphd/Downloads/The Ninth Bell - After the Last Turn/Media/Silk Suite.mp4",
+   "source_in_frame": 84,
+   "source_out_frame_exclusive": 190,
+   "source_in_s": 3.5,
+   "source_out_s": 7.917,
+   "reel_in_s": 0.0,
+   "reel_out_s": 4.417,
+   "length_s": 4.417,
+   "on_screen": [
+    "Gold",
+    "Silver"
+   ],
+   "main_face": {
+    "x": 0.45,
+    "y": 0.25
+   },
+   "what": "Gold looks back over her shoulder; the camera finds Silver in the doorway loosening his tie (face then x0.6 y0.30)"
+  },
+  {
+   "label": "suite-the-kiss",
+   "source": "/Users/ralphd/Downloads/The Ninth Bell - After the Last Turn/Media/Silk Suite.mp4",
+   "source_in_frame": 516,
+   "source_out_frame_exclusive": 718,
+   "source_in_s": 21.5,
+   "source_out_s": 29.917,
+   "reel_in_s": 4.417,
+   "reel_out_s": 12.833,
+   "length_s": 8.417,
+   "on_screen": [
+    "Gold",
+    "Silver"
+   ],
+   "main_face": {
+    "x": 0.5,
+    "y": 0.3
+   },
+   "what": "They come together and the kiss plays through to its end"
+  },
+  {
+   "label": "suite-tie-off",
+   "source": "/Users/ralphd/Downloads/The Ninth Bell - After the Last Turn/Media/Silk Suite.mp4",
+   "source_in_frame": 808,
+   "source_out_frame_exclusive": 910,
+   "source_in_s": 33.667,
+   "source_out_s": 37.917,
+   "reel_in_s": 12.833,
+   "reel_out_s": 17.083,
+   "length_s": 4.25,
+   "on_screen": [
+    "Gold",
+    "Silver"
+   ],
+   "main_face": {
+    "x": 0.55,
+    "y": 0.22
+   },
+   "what": "Her hands undo his tie and pull it all the way off; they lean in smiling"
+  },
+  {
+   "label": "hero-gold",
+   "source": "/Users/ralphd/Desktop/Afterhours-Upgrade/output/geometry-1849/Ninth-Bell-v13.mp4",
+   "source_in_frame": 10049,
+   "source_out_frame_exclusive": 10143,
+   "source_in_s": 418.708,
+   "source_out_s": 422.625,
+   "reel_in_s": 17.083,
+   "reel_out_s": 21.0,
+   "length_s": 3.917,
+   "on_screen": [
+    "Gold"
+   ],
+   "main_face": {
+    "x": 0.5,
+    "y": 0.3
+   },
+   "what": "Gold in the champagne gown, warm hall light, a small smile"
+  },
+  {
+   "label": "hero-silver",
+   "source": "/Users/ralphd/Desktop/Afterhours-Upgrade/output/geometry-1849/Ninth-Bell-v13.mp4",
+   "source_in_frame": 9453,
+   "source_out_frame_exclusive": 9583,
+   "source_in_s": 393.875,
+   "source_out_s": 399.292,
+   "reel_in_s": 21.0,
+   "reel_out_s": 26.417,
+   "length_s": 5.417,
+   "on_screen": [
+    "Silver"
+   ],
+   "main_face": {
+    "x": 0.5,
+    "y": 0.3
+   },
+   "what": "Silver in the black tux raises the silver filigree mask and settles it"
+  },
+  {
+   "label": "hero-luc",
+   "source": "/Users/ralphd/Desktop/Afterhours-Upgrade/output/geometry-1849/Ninth-Bell-v13.mp4",
+   "source_in_frame": 10145,
+   "source_out_frame_exclusive": 10255,
+   "source_in_s": 422.708,
+   "source_out_s": 427.292,
+   "reel_in_s": 26.417,
+   "reel_out_s": 31.0,
+   "length_s": 4.583,
+   "on_screen": [
+    "Luc",
+    "Gold (edge, back)"
+   ],
+   "main_face": {
+    "x": 0.3,
+    "y": 0.22
+   },
+   "what": "Luc at the rear door: braids, taupe tailcoat, open cream shirt, smiling"
+  },
+  {
+   "label": "hero-belladonna",
+   "source": "/Users/ralphd/Desktop/Afterhours-Upgrade/output/belladonna-kling-clean-17r/Belladonna-Phone.mp4",
+   "source_in_frame": 68,
+   "source_out_frame_exclusive": 188,
+   "source_in_s": 2.833,
+   "source_out_s": 7.833,
+   "reel_in_s": 31.0,
+   "reel_out_s": 36.0,
+   "length_s": 5.0,
+   "on_screen": [
+    "Belladonna"
+   ],
+   "main_face": {
+    "x": 0.5,
+    "y": 0.35
+   },
+   "what": "Belladonna, burgundy velvet and gold mask, addressing the Court (no sound in the reel)"
+  },
+  {
+   "label": "night-gold-leaves",
+   "source": "/Users/ralphd/Desktop/Afterhours-Upgrade/output/geometry-1849/Ninth-Bell-v13.mp4",
+   "source_in_frame": 5221,
+   "source_out_frame_exclusive": 5329,
+   "source_in_s": 217.542,
+   "source_out_s": 222.042,
+   "reel_in_s": 36.0,
+   "reel_out_s": 40.5,
+   "length_s": 4.5,
+   "on_screen": [
+    "Gold"
+   ],
+   "main_face": {
+    "x": 0.5,
+    "y": 0.3
+   },
+   "what": "Gold walks out of the firm at nightfall in the gown"
+  },
+  {
+   "label": "night-the-bridge",
+   "source": "/Users/ralphd/Desktop/Afterhours-Upgrade/output/geometry-1849/Ninth-Bell-v13.mp4",
+   "source_in_frame": 5906,
+   "source_out_frame_exclusive": 6002,
+   "source_in_s": 246.083,
+   "source_out_s": 250.083,
+   "reel_in_s": 40.5,
+   "reel_out_s": 44.5,
+   "length_s": 4.0,
+   "on_screen": [],
+   "main_face": null,
+   "what": "Aerial: the long bridge to the island at dusk"
+  },
+  {
+   "label": "night-the-castle",
+   "source": "/Users/ralphd/Desktop/Afterhours-Upgrade/output/geometry-1849/Ninth-Bell-v13.mp4",
+   "source_in_frame": 6937,
+   "source_out_frame_exclusive": 7047,
+   "source_in_s": 289.042,
+   "source_out_s": 293.625,
+   "reel_in_s": 44.5,
+   "reel_out_s": 49.083,
+   "length_s": 4.583,
+   "on_screen": [],
+   "main_face": null,
+   "what": "The limo rolls up the wet forecourt to the lit castle"
+  },
+  {
+   "label": "night-gold-masked",
+   "source": "/Users/ralphd/Desktop/Afterhours-Upgrade/output/geometry-1849/Ninth-Bell-v13.mp4",
+   "source_in_frame": 10740,
+   "source_out_frame_exclusive": 10870,
+   "source_in_s": 447.5,
+   "source_out_s": 452.917,
+   "reel_in_s": 49.083,
+   "reel_out_s": 54.5,
+   "length_s": 5.417,
+   "on_screen": [
+    "Gold",
+    "Luc (back)"
+   ],
+   "main_face": {
+    "x": 0.55,
+    "y": 0.3
+   },
+   "what": "Into the ballroom; Gold turns her head, the gold sunburst mask on"
+  },
+  {
+   "label": "night-the-waltz",
+   "source": "/Users/ralphd/Desktop/Afterhours-Upgrade/output/geometry-1849/Ninth-Bell-v13.mp4",
+   "source_in_frame": 11016,
+   "source_out_frame_exclusive": 11110,
+   "source_in_s": 459.0,
+   "source_out_s": 462.917,
+   "reel_in_s": 54.5,
+   "reel_out_s": 58.417,
+   "length_s": 3.917,
+   "on_screen": [
+    "Gold",
+    "Luc",
+    "dancers"
+   ],
+   "main_face": {
+    "x": 0.5,
+    "y": 0.45
+   },
+   "what": "Wide waltz on the checkered floor"
+  },
+  {
+   "label": "night-dance-close",
+   "source": "/Users/ralphd/Desktop/Afterhours-Upgrade/output/geometry-1849/Ninth-Bell-v13.mp4",
+   "source_in_frame": 11226,
+   "source_out_frame_exclusive": 11314,
+   "source_in_s": 467.75,
+   "source_out_s": 471.417,
+   "reel_in_s": 58.417,
+   "reel_out_s": 62.083,
+   "length_s": 3.667,
+   "on_screen": [
+    "Gold",
+    "Luc"
+   ],
+   "main_face": {
+    "x": 0.6,
+    "y": 0.3
+   },
+   "what": "Gold and Luc dance close, both masked"
+  },
+  {
+   "label": "night-silver-watches",
+   "source": "/Users/ralphd/Desktop/Afterhours-Upgrade/output/geometry-1849/Ninth-Bell-v13.mp4",
+   "source_in_frame": 11316,
+   "source_out_frame_exclusive": 11371,
+   "source_in_s": 471.5,
+   "source_out_s": 473.792,
+   "reel_in_s": 62.083,
+   "reel_out_s": 64.375,
+   "length_s": 2.292,
+   "on_screen": [
+    "Silver"
+   ],
+   "main_face": {
+    "x": 0.55,
+    "y": 0.33
+   },
+   "what": "Silver, masked, stands among the dancers watching"
+  },
+  {
+   "label": "end-gold-looks",
+   "source": "/Users/ralphd/Desktop/Afterhours-Upgrade/output/geometry-1849/Ninth-Bell-v13.mp4",
+   "source_in_frame": 11373,
+   "source_out_frame_exclusive": 11449,
+   "source_in_s": 473.875,
+   "source_out_s": 477.042,
+   "reel_in_s": 64.375,
+   "reel_out_s": 67.542,
+   "length_s": 3.167,
+   "on_screen": [
+    "Gold",
+    "Luc (back)"
+   ],
+   "main_face": {
+    "x": 0.6,
+    "y": 0.3
+   },
+   "what": "Gold looks past Luc's shoulder; loops to her glance over the shoulder in the suite"
+  }
+ ]
+}

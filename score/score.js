@@ -12,7 +12,7 @@ window.ahScore = (function () {
   };
   /* places you touch: song, level, seconds to arrive, where the song starts the first time */
   var places = {
-    title: ['gates', .62, 1.2, 5.3],        /* the orchestra enters on the first lightning */
+    title: ['gates', 1.25, 1.2, 5.3],        /* the orchestra enters on the first lightning (6.1); the front door's reel is cut to this song from about 8.2 */
     pair: ['gates', .42, 1.6],              /* who is coming with you, the invitation to your partner */
     office: ['invitation', .42, 1.4], phone: ['invitation', .2, 1.0], seal: ['invitation', .46, 1.0],
     wish: ['secret', .42, 1.8, 0], sealed: ['secret', .3, 1.2],
@@ -57,7 +57,7 @@ window.ahScore = (function () {
   }
   /* what should be sounding right now */
   function aim() {
-    if (o.muted() || document.hidden) return { song: null, fade: .25, why: 'off' };
+    if (o.muted() || document.hidden) return { song: null, fade: o.muted() ? .05 : .25, why: 'off' };   /* the sound button: silent inside 0.1 s */
     var f = o.film();
     if (f && films[f.n]) {
       var sheet = films[f.n], e = sheet[0], i, pin = null;
@@ -108,6 +108,6 @@ window.ahScore = (function () {
   return {
     songs: songs, places: places, films: films, log: log,
     get state() { return live ? { song: live.song, at: +live.a.currentTime.toFixed(2), level: +live.g.gain.value.toFixed(3), playing: decks.filter(function (d) { return !d.a.paused; }).length } : { song: null, level: 0, playing: decks.filter(function (d) { return !d.a.paused; }).length }; },
-    start: function (opts) { o = opts; base = opts.base || base; ['click', 'touchend', 'keydown'].forEach(function (e) { document.addEventListener(e, unlock, true); }); setInterval(tick, 60); document.addEventListener('visibilitychange', tick); },
+    start: function (opts) { o = opts; base = opts.base || base; ['click', 'touchend', 'keydown'].forEach(function (e) { document.addEventListener(e, unlock, true); }); setInterval(tick, 60); document.addEventListener('visibilitychange', tick); document.addEventListener('click', function () { setTimeout(tick, 0); }, true); },   /* a tap on the sound button is heard at once, not on the next beat of the clock */
   };
 })();
