@@ -57,7 +57,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* texts-v2 */
 .m.emo{background:none!important;padding-top:2px!important;padding-bottom:2px!important}.m.emo>span:not(.tap){background:none!important;padding:0 2px!important;font-size:46px;line-height:1.15;letter-spacing:.02em}.m.emo::before,.m.emo::after,.m.emo>span:not(.tap)::before,.m.emo>span:not(.tap)::after{display:none!important}
 .tap.mine{left:auto!important;right:-14px!important;background:#34c759!important;--tapbg:#34c759}.tap.ha b{font:800 8.5px/8.5px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:.02em;color:#6b6b70;transform:rotate(-10deg);display:block;text-align:center}.tap.mine.ha b{color:#fff}
-</style><link rel="stylesheet" href="first/meter.css"><link rel="stylesheet" href="room/look/look.css"><link rel="stylesheet" href="climb/climb.css"></head><body><main id="stage">
+</style><link rel="stylesheet" href="first/meter.css"><link rel="stylesheet" href="room/look/look.css"><link rel="stylesheet" href="climb/climb.css"><link rel="stylesheet" href="door/door.css"><!--choice--><link rel="preload" href="choice/media/cormorant-500medium-italic.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="choice/media/cormorant-600semibold.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="choice/choice.css"><link rel="stylesheet" href="choice/skin.css"></head><body><main id="stage">
 <div id="film"><img id="still" alt=""><video playsinline webkit-playsinline preload="auto"></video><video playsinline webkit-playsinline preload="auto"></video><button id="hit" aria-label="Pause the film" tabindex="-1" hidden></button><div id="held" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15l13-7.500z"/></svg></div></div><div id="dim"></div><div class="shade"></div>
 <div class="top" hidden><button id="snd" aria-label="Turn sound off"></button><span class="right"><button id="pause" aria-label="Pause"></button><button id="skip">Skip</button></span></div><div id="ui"></div></main>
 <script src="first/meter.js"></script>
@@ -76,7 +76,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
  reveal(host,band,ms=650){return new Promise(res=>{const H=host.clientHeight||844,t0=performance.now(),f=()=>{const t=Math.min(1,(performance.now()-t0)/ms),e=t*t*(3-2*t),s=band.h/2+e*H*1.1,g="linear-gradient(to bottom,transparent "+(band.y-s-70)+"px,#000 "+(band.y-s)+"px,#000 "+(band.y+s)+"px,transparent "+(band.y+s+70)+"px)";
   host.style.webkitMaskImage=host.style.maskImage=g;host.style.opacity=Math.min(1,t*2.2);if(t<1)requestAnimationFrame(f);else{host.style.webkitMaskImage=host.style.maskImage="";host.style.opacity=1;res()}};f()})},
  quick(host,o){if(host.dataset.quick)return;host.dataset.quick=1;host.animate([{opacity:getComputedStyle(host).opacity},{opacity:0}],{duration:220,fill:"forwards"}).finished.then(()=>o.destroy(),()=>o.destroy())}};
-addEventListener("load",()=>setTimeout(()=>AH3D.load(),200))</script><script src="obj/envelope/envelope.js"></script><script src="obj/silk/silk.js"></script><script src="score/score.js"></script><script src="join/join.js"></script>
+addEventListener("load",()=>setTimeout(()=>AH3D.load(),200))</script><script src="obj/envelope/envelope.js"></script><script src="obj/silk/silk.js"></script><script src="choice/choice.js"></script><script src="score/score.js"></script><script src="join/join.js"></script>
 <script>
 /*join*/window.AHFX=window.AHFX||{ambient(){},init(){}};
 const $=(s,r=document)=>r.querySelector(s),ui=$('#ui'),film=$('#film'),still=$('#still'),vids=[...film.querySelectorAll('video')],shade=$('.shade'),dim=$('#dim'),topBar=$('.top');
@@ -105,7 +105,15 @@ addEventListener('keydown',e=>{if(e.code==='Space'&&ended&&e.target.tagName!=='B
 const icon=()=>{$('#snd').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path fill="currentColor" stroke="none" d="M2 9h4l6-5v16l-6-5H2z"/><path d="${muted?'M16 9l6 6M22 9l-6 6':'M15.5 8.5q3 3.5 0 7M18.5 5.5q6 6.500 0 13'}"/></svg>`;$('#snd').setAttribute('aria-label',muted?'Turn sound on':'Turn sound off')};icon();
 $('#snd').onclick=e=>{if(e?.detail)e.currentTarget.blur();muted=!muted;vids.forEach(v=>v.muted=muted);icon()};
 const el=h=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild};
-const ask=(title,opts,o={})=>new Promise(r=>{/*join*/const a=el(`<div class="ask">${title?`<h2 class="in">${title}</h2>`:''}${o.sub?`<p class="in in2" style="margin:0;color:var(--soft)">${o.sub}</p>`:''}${opts.map((x,i)=>`<button class="card-btn in in${i+(o.sub?3:2)}">${x}</button>`).join('')}</div>`);a.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{a.remove();r(i)});ui.append(a);shade.style.opacity=1});
+const ask=(title,opts,o={})=>opts.length>1&&window.ahChoice?ahChoice.fromAsk(title,opts,o,{sound:{on:()=>!muted,ctx:()=>ac},calm,mount:$('#stage'),mark:ui})/*choice*/:new Promise(r=>{/*join*/const a=el(`<div class="ask">${title?`<h2 class="in">${title}</h2>`:''}${o.sub?`<p class="in in2" style="margin:0;color:var(--soft)">${o.sub}</p>`:''}${opts.map((x,i)=>`<button class="card-btn in in${i+(o.sub?3:2)}">${x}</button>`).join('')}</div>`);a.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{a.remove();r(i)});ui.append(a);shade.style.opacity=1});
+/*choice*/window.ahChoice&&ahChoice.register({
+ 'It won’t shred. And that’s real wax.':{line:'It won’t shred.\nAnd that’s *real wax.*',bg:'media/3-decides-last.jpg',cards:[
+  {label:'Text La Kayla',sub:'She’ll say don’t. I’ll go anyway.',pic:'media/lakayla.webp',grade:'night',catch:'52% 38%',aria:'Phone a friend: text La Kayla first. She’ll say don’t. I’ll go anyway.'},
+  {label:'Open it',sub:'Real wax. Worth the mess.',pic:'media/1-intro-last.jpg',catch:'56% 52%',crack:true,aria:'Open it and read it. Real wax. Worth the mess.'}]},
+ 'You’re inside. A man in a dark coat slips out a side door.':{bg:'media/g-castle-last.jpg',cards:[
+  {label:'Follow him',sub:'Whoever he is, he’s in a hurry.',pic:'room/look/media/corridor-after.jpg'},
+  {label:'Stay at the desk',sub:'Be good. Hand over the envelope.',pic:'room/look/media/desk.jpg'}]}
+});
 /* the wax is the button */
 async function breakSeal(){shade.style.opacity=1;const f=film.getBoundingClientRect(),s=$('#stage').getBoundingClientRect(),d=f.width*.50,b=el(`<button id="wax" aria-label="Break the seal" style="width:${d}px;height:${d}px;left:${f.left-s.left+f.width*.537-d/2}px;top:${f.top-s.top+f.height*.517-d/2}px"></button>`),h=el('<div class="ask"><h2 class="in">Break the seal.</h2></div>');ui.append(b,h);b.focus({preventScroll:true});await new Promise(r=>b.onclick=r);b.classList.add('hit');h.remove();navigator.vibrate?.(18);await play('2-seal','3-decides')}
 /* texting */
@@ -180,7 +188,7 @@ const AHROOM={media:'room/look/media/',cuts:'../room/look/media/',mask:'room/mas
  three3(){if(window.AHTHREE)return Promise.resolve(true);return this.tp??=new Promise(r=>{let x=document.querySelector('script[data-ahthree]');if(!x){x=document.createElement('script');x.src=this.three;x.dataset.ahthree='1';document.head.appendChild(x)}x.addEventListener('load',()=>r(!!window.AHTHREE));x.addEventListener('error',()=>{x.remove();r(false)});setTimeout(()=>r(!!window.AHTHREE),8000)}).then(ok=>{if(!ok)this.tp=null;return ok})},
  maskLoad(){if(calm)return Promise.resolve(false);return this.mp??=Promise.all([this.three3(),window.ahMask?1:this.script(this.mask+'mask.js')]).then(([t])=>{fetch(this.mask+'mask.bin').catch(()=>{});return !!t&&typeof window.ahMask==='function'}).catch(()=>false).then(ok=>{if(!ok)this.mp=null;return ok})},
  /* fetch the room while the film before it plays */
- warm(){this.load().then(ok=>{if(ok&&!calm)ahReception.warm(this.media)});this.maskLoad()},
+ warm(){this.load().then(ok=>{if(ok&&!calm)ahReception.warm(this.media)})},
  back:()=>still.classList.contains('on')?still:vids[cur],
  /* everything in the reception shares the films' own frame (#film): the room, the mask and the films never change size at a hand-off */
  box(){const a=film.getBoundingClientRect(),o=getComputedStyle(ui).position!=='static'?ui:$('#stage'),u=o.getBoundingClientRect();return `position:absolute;left:${(a.left-u.left).toFixed(1)}px;top:${(a.top-u.top).toFixed(1)}px;width:${a.width.toFixed(1)}px;height:${a.height.toFixed(1)}px`},
@@ -207,18 +215,30 @@ const AHCLIMB={p:null,
  load(){return this.p??=(window.ahClimb?Promise.resolve():new Promise((r,j)=>{const x=document.createElement('script');x.src='climb/climb.js';x.onload=r;x.onerror=()=>{x.remove();j(new Error('climb'))};document.head.appendChild(x)})).then(()=>!!window.ahClimb&&typeof window.ahClimb.road==='function').catch(()=>{this.p=null;return false})},
  async road(f,drop){if(!await this.load())return playRoom(f,drop);
   return window.ahClimb.road({playRoom,load,vids:()=>vids,cur:()=>cur,ui,film,still,topBar,calm,muted:()=>muted,ac:()=>ac,ended:function(x){if(arguments.length)ended=x;return ended},follow:f,cuts:'../climb/media/',base:'climb/',drop,$,el})}};
+/*door*/
+{const fd=window.frontDoor;if(typeof fd==='function'&&!fd.ahw){const w=function(o){const st=o&&o.onStart;if(st)o.onStart=function(a){window.ahWith=a&&a.withWhom||null;return st.apply(this,arguments)};return fd.apply(this,arguments)};w.ahw=1;window.frontDoor=w}}
+const AHDOOR={p:null,
+ load(){return this.p??=(window.ahDoor?Promise.resolve():new Promise((r,j)=>{const x=document.createElement('script');x.src='door/door.js';x.onload=r;x.onerror=()=>{x.remove();j(new Error('door'))};document.head.appendChild(x)})).then(()=>!!window.ahDoor&&typeof window.ahDoor.road==='function').catch(()=>{this.p=null;return false})},
+ /* the fall keeps its own score: climb.js is fetched here (it is only read for Sound) */
+ async env(){try{await AHCLIMB.load()}catch(e){}
+  return {playRoom,load,cue,vids:()=>vids,cur:()=>cur,ui,film,still,topBar,dim:()=>dim,shade,calm,muted:()=>muted,ac:()=>ac,ended:function(x){if(arguments.length)ended=x;return ended},$,el,ask,wait,box:()=>AHROOM.box(),who:()=>window.ahWith||null,
+   /* a page log of the hall: hall-end is when the address resolves (the dance, if it is joined, runs after that); the hall is told she is already masked */
+   wrapHall:()=>{const wd=v=>{if(v&&v.run&&!v.run.ahw){const q=v.run;v.run=function(){const d=window.ahDoor;if(d)d.note('dance');return q.apply(this,arguments)};v.run.ahw=1}return v};if(window.ahDance)wd(window.ahDance);else if(!Object.getOwnPropertyDescriptor(window,'ahDance')){let dv;Object.defineProperty(window,'ahDance',{configurable:true,enumerable:true,get(){return dv},set(v){dv=wd(v)}})}const wr=()=>{const h=window.ahHall;if(!h||h.run.ahw)return;const r=h.run;h.run=async function(host,o){const d=window.ahDoor;if(d&&d.hallWorn){d.hallWorn=false;o=Object.assign({},o,{worn:true,backdrop:null})}if(d)d.note('hall-start');try{return await r.call(this,host,o)}finally{if(d)d.note('hall-end')}};h.run.ahw=1};if(window.ahHall)wr();else AHHALL.load().then(wr)}}},
+ warm(){this.load().then(ok=>{if(ok&&window.ahDoor.warm&&!calm)window.ahDoor.warm()})},
+ async road(f,drop){if(!await this.load())return AHCLIMB.road(f,drop);const e=await this.env();return window.ahDoor.road(Object.assign(e,{follow:f,drop}))},
+ async lift(){if(!await this.load())return AHROOM.mask3();return window.ahDoor.lift(await this.env())}};
 /* the reception: one room you look across; what you found decides the road */
 async function finish(){/*room-body*/
   if(!await AHROOM.load())return finishFlat();
   const host=el('<div id="room" data-score="none" style="position:absolute;inset:0;z-index:6"></div>');let room=null,road;
   try{ui.replaceChildren(host);room=window.ahReception(host,{media:AHROOM.media,calm,sound:{on:()=>!muted,ctx:()=>ac},backdrop:AHROOM.back(),frame:film});
     if(!(await room.ready)){room.destroy();host.remove();return finishFlat()}
-    AHROOM.maskLoad();const P0=n=>AHROOM.cuts+n;setTimeout(()=>{if(room&&!calm){load(vids[1-cur],P0('stay-1'));load(vids[cur],P0('follow'))}},1500);road=await room.done}
+    AHDOOR.warm();const P0=n=>AHROOM.cuts+n;setTimeout(()=>{if(room&&!calm){load(vids[1-cur],P0('stay-1'));load(vids[cur],'../door/media/follow-1')}},1500);road=await room.done}
   catch(e){try{room&&room.destroy()}catch(_){}host.remove();return finishFlat()}
   const drop=()=>{if(!room)return;const r=room;room=null;const go=()=>{try{r.destroy()}catch(_){}host.remove()};if(calm)go();else{host.style.transition='opacity .45s';host.style.opacity=0;setTimeout(go,480)}},P=n=>AHROOM.cuts+n;
   try{
-    if(road==='stay'){await playRoom(P('stay-1'),drop,P('stay-2'));const off=await AHROOM.mask3();if(!off){await AHROOM.maskStill();await playRoom(P('stay-lift'))}await playRoom(P('stay-2'),off)}
-    else await AHCLIMB.road(P('follow'),drop)}
+    if(road==='stay'){await playRoom(P('stay-1'),drop,P('stay-2'));const off=await AHDOOR.lift();if(!off){await AHROOM.maskStill();await playRoom(P('stay-lift'))}await playRoom(P('stay-2'),off)}
+    else await AHDOOR.road(P('follow'),drop)}
   catch(e){}
   drop();/*hall*/await AHHALL.go(road);ui.replaceChildren();AHFX.ambient(.5);const end=ask('',['Play it again'],{sub:'The night goes on from here.',floor:'40%'});
   (async()=>{for(let k=0;k<40;k++){await wait(100);const b=[...ui.querySelectorAll('button')].find(x=>/Play it again/.test(x.textContent));if(b){b.focus({preventScroll:true});break}}})();
@@ -240,7 +260,7 @@ ahScore.start({ctx:()=>ac,muted:()=>muted,inside:()=>atReception,film:()=>{const
 /*hall-tail*/
 /* THE GREAT HALL: Belladonna's address, after the reception and before the ending card. If it cannot load, the night goes on. */
 const AHHALL={base:'hall/',p:null,v:null,ran:false,
- load(){return this.p??=new Promise(r=>{if(window.ahHall)return r(true);const x=document.createElement('script');x.src=this.base+'hall.js';x.onload=()=>r(!!window.ahHall);x.onerror=()=>{x.remove();r(false)};document.head.appendChild(x);setTimeout(()=>r(!!window.ahHall),12000)}).then(ok=>{if(!ok)this.p=null;return ok})},
+ load(){return this.p??=new Promise(r=>{if(window.ahHall)return r(true);const x=document.createElement('script');x.src=this.base+'hall.js';x.onload=()=>r(!!window.ahHall);x.onerror=()=>{x.remove();r(false)};document.head.appendChild(x);setTimeout(()=>r(!!window.ahHall),60000)}).then(ok=>{if(!ok)this.p=null;return ok})},
  /* fetch the film while the castle film plays, so the doors open on it at once */
  warm(){this.load().then(ok=>{if(ok&&!this.v)this.v=ahHall.preload({base:this.base})})},
  async go(road){this.ran=false;if(!await this.load())return null;
@@ -255,7 +275,7 @@ const AHHALL={base:'hall/',p:null,v:null,ran:false,
 /*dance-tail*/
 /* THE FIRST DANCE (Gold's phone), after the address's hook and before the closing card. If it cannot load, the night goes on. */
 const AHDANCE={base:'dance/',p:null,
- load(){return this.p??=new Promise(r=>{if(window.ahDance)return r(true);const x=document.createElement('script');x.src=this.base+'dance.js';x.onload=()=>r(!!window.ahDance);x.onerror=()=>{x.remove();r(false)};document.head.appendChild(x);setTimeout(()=>r(!!window.ahDance),12000)}).then(ok=>{if(!ok)this.p=null;return ok})},
+ load(){return this.p??=new Promise(r=>{if(window.ahDance)return r(true);const x=document.createElement('script');x.src=this.base+'dance.js';x.onload=()=>r(!!window.ahDance);x.onerror=()=>{x.remove();r(false)};document.head.appendChild(x);setTimeout(()=>r(!!window.ahDance),60000)}).then(ok=>{if(!ok)this.p=null;return ok})},
  opts(road){return{base:this.base,hallBase:AHHALL.base,calm,road,muted:()=>muted,sound:{on:()=>!muted,ctx:()=>ac},spice:window.ahSpice}},
  warm(road){this.load().then(ok=>{if(ok)ahDance.warm(Object.assign(this.opts(road),{phase:1}))})},
  async go(host,road,hall){if(!await this.load())return null;

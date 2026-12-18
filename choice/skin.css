@@ -1,0 +1,54 @@
+/* After Hours: the choice family, applied to the picture cards the modules draw themselves.
+   Installed by apply.py AFTER room/look/look.css.  It restyles .ahr-card* (the reception room's "Follow him" / "Stay at the
+   desk", and the ladder and dance choices that reuse the style) to the materials, type and press feel of ahChoice cards:
+   a foil-gilt frame with a bevel, a lacquer panel, the picture under a soft gloss, Cormorant labels, an answer inside one frame.
+   It changes colours, borders, shadows, type and press only: widths, heights, paddings and the module's own animations are
+   left as they are, so nothing moves at 320 px.
+
+   THE HOOK, for a module that wants the real thing later (no edit is needed in this pass):
+       if (window.ahChoice) ahChoice.ask({ line, cards:[{key,label,sub,pic,pos}], into:hostElement, sound, calm }).then(key => ...)
+   ahChoice.ask resolves at the moment the next thing should start; the overlay stays up for about 140 ms and then dissolves by
+   itself, so the module may start its film at once.  A module that keeps drawing .ahr-card* needs nothing: this file skins it. */
+.ahr .ahr-card .ahr-card-in{padding:3px 3px 0;border-radius:14px;isolation:isolate;
+ background:linear-gradient(142deg,#fff3d1 0,#e8cb8c 16%,#a98a45 38%,#f2d99c 58%,#caaa67 78%,#8a6d33 100%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(0,0,0,.4),0 0 0 1px rgba(0,0,0,.55),0 22px 38px rgba(0,0,0,.72),0 4px 10px rgba(0,0,0,.55)}
+.ahr .ahr-card .ahr-card-in::before{content:"";position:absolute;z-index:-1;inset:3px;border-radius:11px;background:linear-gradient(160deg,#25272d 0,#14161a 45%,#0b0c0f 100%)}
+.ahr .ahr-card .ahr-pic{position:relative;border-radius:11px 11px 0 0;box-shadow:inset 0 0 0 1px rgba(8,9,11,.7),inset 0 1px 0 rgba(255,255,255,.2),inset 0 -40px 40px -20px rgba(8,9,11,.7)}
+.ahr .ahr-card .ahr-pic::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,0) 22%,rgba(255,255,255,.12) 38%,rgba(255,255,255,0) 52%),radial-gradient(90% 40% at 28% 0,rgba(255,255,255,.15),rgba(255,255,255,0))}
+.ahr .ahr-card b{position:relative;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;color:#f5dfac;text-shadow:0 1px 8px rgba(0,0,0,.7);background:linear-gradient(0deg,rgba(8,9,11,.0),rgba(8,9,11,0))}
+.ahr .ahr-card b::before{content:"";position:absolute;top:0;left:50%;width:34%;height:1px;margin-left:-17%;background:linear-gradient(90deg,transparent,#e0c17f,transparent)}
+.ahr .ahr-card i{background:linear-gradient(104deg,transparent 41%,rgba(255,236,190,.34) 50%,transparent 59%) 130% 0/270% 100% no-repeat}
+/* the answer: inside one frame, a lift in brightness and the frame catching light */
+.ahr .ahr-card{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ahr .ahr-card:active:not(:disabled){transform:scale(.962) rotateZ(var(--rz,0deg));filter:brightness(1.12) saturate(1.05);transition:transform .08s,filter .08s}
+.ahr .ahr-card:focus-visible{outline:none}
+.ahr .ahr-card:focus-visible .ahr-card-in{box-shadow:0 0 0 3px #08090b,0 0 0 5px #f5dfac,0 0 22px 4px rgba(245,223,172,.55),0 22px 38px rgba(0,0,0,.72)}
+.ahr .ahr-card.ahr-picked .ahr-card-in{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 0 1px rgba(0,0,0,.55),0 0 34px 6px rgba(245,223,172,.6),0 22px 38px rgba(0,0,0,.72)}
+.ahr .ahr-say{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;color:#f7f4ef;text-shadow:0 2px 18px rgba(0,0,0,.8),0 0 2px rgba(0,0,0,.6)}
+/* the page's single "go on" buttons that sit in the same family (Don't shred it, Raise the mask, Play it again) */
+.ask .card-btn{min-height:56px;border-radius:14px;text-align:center;font:600 22px/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.01em;color:#f5dfac;text-shadow:0 1px 8px rgba(0,0,0,.7);
+ background:linear-gradient(160deg,#25272d 0,#14161a 45%,#0b0c0f 100%);
+ box-shadow:inset 0 1px 0 rgba(245,223,172,.5),inset 0 0 0 1px rgba(245,223,172,.16),0 0 0 1.5px #d9bb79,0 1.5px 0 1.5px #8a6d33,0 12px 26px rgba(0,0,0,.6);transition:transform .08s,filter .08s}
+.ask .card-btn:active{transform:scale(.965);filter:brightness(1.14)}
+@media (prefers-reduced-motion:reduce){.ahr .ahr-card:active:not(:disabled),.ask .card-btn{transition:none}}
+
+/* the reception: the chosen card grows toward you and gives way to the room (transform and opacity only; the module's own timing stays) */
+.ahr .ahr-card.ahr-picked{transform:translateY(-34%) scale(1.9) rotateZ(0deg);filter:brightness(1.2);transition:transform .66s cubic-bezier(.5,0,.1,1),filter .4s,opacity .34s .34s;opacity:0;z-index:3}
+.ahr-calm .ahr-card.ahr-picked{transform:none;transition:opacity .2s;opacity:0}
+@media (prefers-reduced-motion:reduce){.ahr .ahr-card.ahr-picked{transform:none;transition:opacity .2s}}
+/* the hall: "And yours?" is three cards in the family, not a list (the module's own classes, picked/dropped and timing stay) */
+.ahh .ahh-lines{gap:9px}
+.ahh .ahh-line,.ahh .ahh-line:last-child{border:0;border-radius:14px;min-height:56px;padding:10px 16px 10px 42px;
+ background:linear-gradient(160deg,#25272d 0,#14161a 45%,#0b0c0f 100%);
+ box-shadow:inset 0 1px 0 rgba(245,223,172,.5),inset 0 0 0 1px rgba(245,223,172,.16),0 0 0 1.5px #d9bb79,0 1.5px 0 1.5px #8a6d33,0 12px 26px rgba(0,0,0,.6);
+ -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.ahh .ahh-line::before{left:18px;width:8px;height:8px;margin-top:-4px;border-color:#e0c17f}
+.ahh .ahh-line::after{display:none}
+.ahh .ahh-line:active{transform:scale(.965);filter:brightness(1.14);transition:transform .08s,filter .08s}
+.ahh .ahh-line.pick{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 0 1.5px #f5dfac,0 0 30px 4px rgba(245,223,172,.5),0 12px 26px rgba(0,0,0,.6)}
+.ahh .ahh-line.drop{box-shadow:none}
+.ahh.tight .ahh-lines{gap:6px}.ahh.tight .ahh-line{min-height:46px;padding-top:6px;padding-bottom:6px}
+/* the front door and the stakes: the single go-on buttons wear the same lacquer and gilt (the label and size stay) */
+.fd-btn:not(:disabled){background:linear-gradient(160deg,#25272d 0,#14161a 45%,#0b0c0f 100%);color:#f5dfac;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:19px;letter-spacing:.01em;text-shadow:0 1px 8px rgba(0,0,0,.7);
+ box-shadow:inset 0 1px 0 rgba(245,223,172,.5),inset 0 0 0 1px rgba(245,223,172,.16),0 0 0 1.5px #d9bb79,0 1.5px 0 1.5px #8a6d33,0 12px 26px rgba(0,0,0,.6)}
+.fd-btn:active{filter:brightness(1.14)}

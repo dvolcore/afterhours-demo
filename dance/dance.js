@@ -218,7 +218,7 @@
         if (v.error) return finish('error');
         on(v, 'error', () => finish('error')); on(v, 'ended', () => finish('ended'));
         /* the first frame, or a film that never comes */
-        for (let k = 0; k < 120 && !over && !v.error && v.readyState < 2; k++) await sleep(100);      /* up to 12 s for the first frame (a seek to 0 does not fire loadeddata again, so the state is read, not waited for) */
+        for (let k = 0; k < 600 && !over && !v.error && v.readyState < 2; k++) await sleep(100);      /* up to 60 s for the first frame (a seek to 0 does not fire loadeddata again, so the state is read, not waited for) */
         if (over) return; if (v.error || v.readyState < 2) return finish(v.error ? 'error' : 'stalled');
         skipNow = () => finish('skip'); bar.hidden = false; hit.hidden = false; held.hidden = true; paused = false; hold(false); held.hidden = true; pauseB.innerHTML = bars.on;
         playing = v; if (v.currentTime > 0) v.currentTime = 0; v.muted = v._muteNow();

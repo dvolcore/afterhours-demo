@@ -341,5 +341,5 @@
       }
     })();
   }
-  window.ahClimb = { road: road, H: H, T_SLIP: T_SLIP, T_IMP: T_IMP, MU: MU, log: LOG, version: 1, cut: 'v3', T_BLOOD: T_BLOOD, T_SEEN: T_SEEN, calm: CALM, bloodHold: bloodHold };
+  window.ahClimb = { road: road, Sound: Sound, H: H, T_SLIP: T_SLIP, T_IMP: T_IMP, MU: MU, log: LOG, version: 1, cut: 'v3', T_BLOOD: T_BLOOD, T_SEEN: T_SEEN, calm: CALM, bloodHold: bloodHold };
 })();

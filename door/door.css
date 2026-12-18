@@ -1,0 +1,60 @@
+/* After Hours, THE REAR DOOR. House colours only: black, oxblood, silver, gilt, cream. The cards are the room's own .ahr-card markup (look.css). */
+.ahd{position:absolute;z-index:7;pointer-events:none;overflow:hidden;color:#f7f4ef;font:500 16px/1.4 "Manrope",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+.ahd.ahr{inset:auto;background:transparent;opacity:1;transition:none;container-type:size}
+.ahd *{box-sizing:border-box}
+.ahd-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.ahd-shade{position:absolute;left:0;right:0;bottom:0;height:64%;background:linear-gradient(rgba(8,9,11,0),rgba(8,9,11,.55) 42%,rgba(8,9,11,.84));opacity:0;transition:opacity 1.1s}
+.ahd-on .ahd-shade{opacity:1}
+
+/* the stack: a line, a sub-line, the cards */
+.ahd-stack{position:absolute;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:clamp(8px,2cqh,14px);pointer-events:none}
+.ahd-say{margin:0;padding:0 20px;text-align:center;font:500 clamp(26px,7.8cqw,32px)/1.1 "Cormorant Garamond",Georgia,serif;color:#f7f4ef;text-wrap:balance;text-shadow:0 1px 3px rgba(0,0,0,.9),0 2px 22px #000}
+.ahd-say span{display:inline-block;opacity:0;transform:translateY(9px);transition:opacity .55s,transform .7s cubic-bezier(.16,.84,.24,1)}
+.ahd-on .ahd-say span{opacity:1;transform:none}
+.ahd-sub{margin:0;padding:0 24px;text-align:center;font:italic 500 clamp(19px,5.8cqw,23px)/1.2 "Cormorant Garamond",Georgia,serif;color:#f1ece3;text-wrap:balance;text-shadow:0 1px 3px rgba(0,0,0,.9),0 2px 18px #000;opacity:0;transform:translateY(8px);transition:opacity .9s .25s,transform 1s .25s cubic-bezier(.16,.84,.24,1)}
+.ahd-on .ahd-sub{opacity:1;transform:none}
+.ahd .ahd-cards{position:relative;left:auto;right:auto;bottom:auto;width:100%;min-height:1px}
+.ahd .ahr-card{pointer-events:auto}
+.ahd .ahr-card:disabled{pointer-events:none}
+
+/* the bolt */
+.ahd-bolt{position:absolute;inset:0;background:#000;opacity:0;pointer-events:auto;transition:opacity .12s}
+.ahd-bolt.on{opacity:1}
+.ahd-bolt.ahd-out{opacity:0;transition:opacity .45s}
+.ahd-bolt-pic{position:absolute;left:0;top:11cqw;width:100cqw;height:150cqw}
+.ahd-bolt-pic img{display:block;width:100%;height:100%;object-fit:contain}
+.ahd-sweep{position:absolute;left:22%;right:0;top:42.4%;height:6.4%;overflow:hidden;pointer-events:none;mix-blend-mode:screen}
+.ahd-sweep i{position:absolute;top:0;bottom:0;left:0;width:42%;background:linear-gradient(90deg,transparent,rgba(224,193,127,.55) 30%,rgba(245,223,172,.95) 50%,rgba(224,193,127,.55) 70%,transparent);transform:translateX(-110%);opacity:0}
+.ahd-run .ahd-sweep i{animation:ahd-sweep .3s cubic-bezier(.4,0,.6,1) forwards}
+@keyframes ahd-sweep{0%{transform:translateX(-110%);opacity:1}100%{transform:translateX(260%);opacity:1}}
+.ahd-bolt-line{position:absolute;left:0;right:0;top:calc(11cqw + 153cqw);margin:0;padding:0 20px;text-align:center;font:500 clamp(26px,7.8cqw,32px)/1.1 "Cormorant Garamond",Georgia,serif;color:#f7f4ef;opacity:0;transform:translateY(10px);transition:opacity .4s,transform .45s cubic-bezier(.16,.84,.24,1)}
+.ahd-said .ahd-bolt-line,.ahd-calm-b .ahd-bolt-line{opacity:1;transform:none}
+.ahd-bolt-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 45%,rgba(0,0,0,.75))}
+
+/* the dust off the wood */
+.ahd-dust{position:absolute;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:50%;background:#f5dfac;box-shadow:0 0 6px rgba(245,223,172,.9);pointer-events:none}
+
+/* Luc's lines, as the film speaks them */
+.ahd-cap{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));margin:0;padding:0 22px;text-align:center;font:italic 500 clamp(22px,6.6cqw,27px)/1.18 "Cormorant Garamond",Georgia,serif;color:#fbf7ef;text-wrap:balance;text-shadow:0 1px 3px rgba(0,0,0,.95),0 2px 20px #000;opacity:0;transition:opacity .22s;pointer-events:none}
+.ahd-cap.on{opacity:1}
+
+/* the You died. card carries the partner line */
+.ahc-says.ahc-favor{margin-top:clamp(12px,2.6cqh,20px);max-width:27ch;font-size:clamp(17px,5cqw,21px);color:#aeb4bd;transition:opacity 1.8s 1.1s}
+
+/* the Stay road's mask: nine rendered views */
+.ahd-lift{overflow:hidden;z-index:1;pointer-events:none;container-type:size}
+.ahd-lift-m{position:absolute;left:24.5%;top:calc(49cqh - 21.4cqw);width:57%;transform-origin:50% 50%;will-change:transform;pointer-events:none}
+.ahd-lift-m img{display:block;width:100%;height:auto}
+.ahd-lift-v{position:absolute;left:0;top:0;opacity:0}
+.ahd-lift-v.on{opacity:1}
+.ahd-lift-dark{position:absolute;inset:0;opacity:0;pointer-events:none}
+.ahd-tonight{position:absolute;z-index:6;margin:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:calc(13% + env(safe-area-inset-bottom));pointer-events:none;opacity:0}
+.ahd-tonight span{font:italic 500 clamp(24px,7.2cqw,30px)/1.1 "Cormorant Garamond",Georgia,serif;color:#f7f4ef;text-shadow:0 1px 3px rgba(0,0,0,.95),0 2px 22px #000}
+
+/* calm: cards already turned, no flight, no sweep, no drain */
+.ahd-calm .ahr-card,.ahd-calm .ahr-card i,.ahd-calm .ahd-say span,.ahd-calm .ahd-sub,.ahd-calm .ahd-shade{animation:none!important;transition:none!important}
+.ahd-calm .ahd-say span,.ahd-calm .ahd-sub{opacity:1;transform:none}
+.ahd-calm .ahr-card{transform:rotateZ(var(--rz,0deg))}
+.ahd-calm .ahd-bolt,.ahd-calm .ahd-bolt-line{transition:none}
+.ahd-calm .ahd-sweep{display:none}
+@media(prefers-reduced-motion:reduce){.ahd .ahr-card,.ahd .ahr-card i{animation:none!important}.ahd-say span,.ahd-sub,.ahd-shade,.ahd-bolt,.ahd-bolt-line,.ahd-cap{transition:none!important}.ahd-sweep{display:none}}
