@@ -1,0 +1,7 @@
+/* After Hours: Skip on the text thread. House colours: black #08090b, silver #c8cdd5, gilt #e0c17f. */
+#phone .who{position:relative}
+#phone .tx-skip{position:absolute;right:8px;top:50%;transform:translateY(-50%);min-width:56px;height:44px;padding:0 14px;border-radius:22px;background:#08090b;color:#c8cdd5;box-shadow:0 0 0 1px rgba(224,193,127,.5) inset;font:600 14px/1 Manrope,system-ui,sans-serif;letter-spacing:.02em;z-index:2;-webkit-tap-highlight-color:transparent}
+#phone .tx-skip[hidden]{display:none}
+#phone .tx-skip:active{background:#141518}
+#phone .tx-skip:focus-visible{outline:2px solid #e0c17f;outline-offset:2px}
+#phone .who:has(.tx-skip:not([hidden]))>svg:last-of-type{visibility:hidden}
