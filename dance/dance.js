@@ -212,6 +212,8 @@
     let keys = false; on(window, 'keydown', e => { if (/^(Tab|Enter| |Spacebar)$/.test(e.key)) keys = true; }, true); on(window, 'pointerdown', () => { keys = false; }, true);
     const say = t => { sr.textContent = t; };
     const song = makeSong(opts, base, muted); unlock(opts);
+    /* follow road: the choices carry a bed from the score library (gold.mp3) through data-score; "Find Me" is not played until the waltz */
+    const bed = place => { try { root.dataset.score = place; } catch (e) {} note('bed', { place }); };
     hall.classList.add('on'); try { await hall.decode(); } catch (e) {}
     const cleanup = () => { dead = true; offs.forEach(f => f()); song.stop(); Object.values(W.v).forEach(v => { try { v.pause(); } catch (e) {} }); root.remove(); };
     const spice = n => { try { const sp = opts.spice !== undefined ? opts.spice : window.ahSpice; if (sp && typeof sp.raise === 'function') { sp.raise(n); note('spice', { by: n }); } } catch (e) {} };
@@ -290,7 +292,7 @@
       /* ---------------------------------------------------------- 0. a beat in the hall */
       veil.classList.add('off'); await sleep(calm ? 0 : 150);
       warm({ base, road, phase: 2 });
-      if (road !== 'stay') song.loop(.2, calm ? .5 : 2.4);
+      if (road !== 'stay') bed(calm ? 'floor-calm' : 'floor');   /* waltz-bed: the song itself waits for the waltz */
       await words(SETTLE, { ms: 1600 });
       if (dead) return null;
       /*desk-road*/
@@ -336,10 +338,11 @@
         if (a2 === 1) { talked = 2; await words(AGAIN); }
       }
       /* ---------------------------------------------------------- 2. the dance */
-      song.fade(calm ? .15 : .45); await sleep(calm ? 100 : 520);
-      let dv = null, why = 'error';
-      const dance = film('dance', base);
-      why = await playFilm('dance', { label: 'The waltz', quiet: true, stopAt: cfg.stopAt, onStart: v => { still.classList.remove('on'); hall.classList.remove('on'); song.track(v); },
+      const dance = film('dance', base); let dv = null, why = 'error';
+      /* the bed keeps playing until the waltz film has its first frame (a slow load is not silence), then goes fully out, then the waltz and "Find Me" make their first entrance together */
+      for (let k = 0; k < 600 && !dead && !dance.error && dance.readyState < 2; k++) await sleep(100);
+      bed(calm ? 'floor-out-calm' : 'floor-out'); await sleep(calm ? 200 : 750);
+      why = await playFilm('dance', { label: 'The waltz', quiet: true, stopAt: cfg.stopAt, onStart: v => { still.classList.remove('on'); hall.classList.remove('on'); bed('none'); song.track(v); },
         cues: t => { if (!heeled.step && t >= CUTS.step) { heeled.step = true; snd.heel(); } } });
       const ahead = why === 'ended' || why === 'stop';
       let got = await showStill(cfg.still); if (got) dance.classList.remove('on');

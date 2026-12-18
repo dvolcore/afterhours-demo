@@ -17,6 +17,8 @@ window.ahScore = (function () {
     office: ['invitation', .42, 1.4], phone: ['invitation', .2, 1.0], seal: ['invitation', .46, 1.0],
     wish: ['secret', .42, 1.8, 0], sealed: ['secret', .3, 1.2],
     reception: ['gold', .46, 1.4],
+    /* the first dance, follow road: the bed under the ask and its choices (dance.js sets data-score), then out before the waltz so "Find Me" enters on its own */
+    floor: ['gold', .22, 1.6], 'floor-calm': ['gold', .22, .5], 'floor-out': ['gold', 0, .45], 'floor-out-calm': ['gold', 0, .12],
   };
   /* films: [film second, song or null, level, seconds to arrive, song second at that film second (pins the song to the picture)] */
   var films = {
