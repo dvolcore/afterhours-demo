@@ -1,4 +1,4 @@
-/*ah-guard*/if(window.AHB&&AHB.id!=="202612181930-h25rabfav")throw AHB.stale("climb/climb.js");
+/*ah-guard*/if(window.AHB&&AHB.id!=="202612182000-h26polish")throw AHB.stale("climb/climb.js");
 /* After Hours, THE LADDER.  window.ahClimb.road(env)  ->  Promise, resolves when the Follow road is over (the film has played to its end).
    The film follows her out onto the terrace; the door shuts; she knocks at the rear door and nobody comes. Here the film holds on its own
    frame and two cards come up: "Knock again" (a knock, a beat, the film carries on: Luc opens the door) or "Climb down the ladder" (the fall
@@ -213,8 +213,8 @@
         dbg.phase = 'choice'; mountUI(); mount.classList.remove('ahc-gone'); env.film.classList.remove('ahc-drained', 'ahc-black');
         mount.querySelectorAll('.ahc-stack').forEach(function (n) { n.remove(); });
         var st = el('<div class="ahc-stack"><p class="ahc-line" aria-hidden="true"></p><div class="ahc-cards" role="group" aria-label="What she does"></div></div>'), line = st.querySelector('.ahc-line'), cards = st.querySelector('.ahc-cards');
-        line.textContent = 'No one comes.'; mount.append(st); requestAnimationFrame(function () { mount.classList.add('ahc-on'); });
-        say('No one comes.'); snd.wind(.06, 0);
+        line.textContent = 'Nobody comes.'; mount.append(st); requestAnimationFrame(function () { mount.classList.add('ahc-on'); });
+        say('Nobody comes.'); snd.wind(.06, 0);
         await sleep(calm ? 0 : again ? 600 : 800); line.classList.add('ahc-up');
         await sleep(calm ? 0 : 1500);
         if (!mount.isConnected) return;
@@ -304,13 +304,13 @@
       if (env.topBar) env.topBar.style.opacity = '';   /* the page's buttons come back with the drain */
       dbg.phase = 'drain';
       if (calm) film.classList.add('ahc-calm'); film.classList.remove('ahc-lift');
-      var end = el('<div class="ahc-end"><h2>You died.</h2><i class="ahc-rule" aria-hidden="true"></i><p class="ahc-says">Nobody came, and the night went on without her.</p><button type="button" class="ahc-back">Back to the door</button></div>'); if (calm) end.classList.add('ahc-calm');
-      say('You died. Nobody came, and the night went on without her.');
+      var end = el('<div class="ahc-end"><h2>You died.</h2><i class="ahc-rule" aria-hidden="true"></i><p class="ahc-says">Nobody came, and the night went on without you.</p><button type="button" class="ahc-back">Back to the door</button></div>'); if (calm) end.classList.add('ahc-calm');
+      say('You died. Nobody came, and the night went on without you.');
       if (calm) { film.classList.add('ahc-drained', 'ahc-black'); mount.append(end); end.classList.add('ahc-in', 'ahc-said', 'ahc-ask'); dbg.phase = 'card'; }
       else {
-        void film.offsetWidth; film.classList.add('ahc-drained'); await sleep(4000);                       /* about 4 s: cool silver, then dark */
+        void film.offsetWidth; film.classList.add('ahc-drained'); await sleep(1700);                       /* about 4 s: cool silver, then dark */
         film.classList.add('ahc-black'); mount.append(end); void end.offsetWidth; end.classList.add('ahc-in'); dbg.phase = 'card';
-        await sleep(1900); end.classList.add('ahc-said'); await sleep(2500); end.classList.add('ahc-ask');   /* the line, then about 2.5 s, then the one way on */
+        await sleep(1000); end.classList.add('ahc-said'); await sleep(1600); end.classList.add('ahc-ask');   /* the line, then about 2.5 s, then the one way on */
       }
       var b = end.querySelector('.ahc-back'); try { b.focus({ preventScroll: true }); } catch (e) { }
       await new Promise(function (r) { b.addEventListener('click', r, { once: true }); });

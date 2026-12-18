@@ -1,4 +1,4 @@
-/*ah-guard*/if(window.AHB&&AHB.id!=="202612181930-h25rabfav")throw AHB.stale("hall/hall.js");
+/*ah-guard*/if(window.AHB&&AHB.id!=="202612182000-h26polish")throw AHB.stale("hall/hall.js");
 /*ah-fresh*/
 /* THE GREAT HALL: Belladonna's address, the next big point of the night.
    window.ahHall.run(host, opts) -> Promise<{eyes: 0|1|2}>   (eyes: 0 the man who came in alone, 1 the stranger from the side door, 2 Belladonna)
@@ -34,6 +34,10 @@
     'The side door is still swinging. He is close enough now that you can feel the night air coming off him.',
     'She is already looking at you. And she does not look away first.'];
   const CLOSE = 'The players lift their bows. The floor begins to move.';
+  /* C-hall F3: "And yours?" as the night's picture cards. Same three lines; each card carries a short line of its own, taken from its answer. */
+  const SUBS = ['He does not mean to leave that way.', 'The side door is still swinging.', 'She does not look away first.'];
+  const PICS = [['media/address-first.jpg?v=5a920836', '50% 80%'], ['../room/look/media/corridor.jpg?v=f5141bb8', '50% 46%'], ['media/address-last.jpg?v=fe7132be', '50% 92%']];
+  const SPICE = [1.5, 1, .5];      /* C-hall F10: one owner for the raise, the hall. (The totals are what the two raises added up to before.) */
   const log = [], stat = { ticks: 0 };
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = t => t * t * (3 - 2 * t), out3 = t => 1 - (1 - t) ** 3;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -120,7 +124,12 @@
       <p class="ahh-sr" aria-live="polite"></p></div>`);
     const q = s => root.querySelector(s), box = q('.ahh-box'), veil = q('.ahh-veil'), first = q('.ahh-first'), last = q('.ahh-last'), hit = q('.ahh-hit'), held = q('.ahh-held'),
       inv = q('.ahh-inv'), card = q('.ahh-card'), sheen = q('.ahh-sheen'), star = q('.ahh-star'), wax = q('.ahh-wax'), bar = q('.ahh-bar'), pauseB = q('.ahh-pause'), skipB = q('.ahh-skip'), sr = q('.ahh-sr');
-    let dead = false, raf = 0; const offs = [];
+    let dead = false, raf = 0, owed = 0; const offs = [];
+    /* polish4: the hall's one raise is paid after the closing screen (or when the hall is left early), never over the answer */
+    const spend = by => { try { const sp = opts.spice !== undefined ? opts.spice : window.ahSpice; if (by > 0 && sp && typeof sp.raise === 'function') { sp.raise(by); note('spice', { by }); } } catch (e) {} };
+    const payOwed = () => { const by = owed; owed = 0; spend(by); };
+    /* polish5: the normal road pays after the dance chapter's opening caption (The Court turns toward the floor) has come and gone, so the level-up burst never sits on it; 7 s at most, then it is paid anyway */
+    const payAfterCaption = () => { const by = owed; owed = 0; if (!(by > 0)) return; const t0 = performance.now(); let seen = false; const tick = () => { const w = document.querySelector('.ahd-words'), on = !!(w && /Court turns toward the floor/.test(w.textContent || '')); if (on) seen = true; if ((seen && !on) || performance.now() - t0 > 7000) { spend(by); return; } setTimeout(tick, 100); }; setTimeout(tick, 0); };
     const on = (t, ev, f, o) => { t.addEventListener(ev, f, o); offs.push(() => t.removeEventListener(ev, f, o)); };
     host.appendChild(root);
     let keys = false; on(window, 'keydown', e => { if (/^(Tab|Enter| |Spacebar)$/.test(e.key)) keys = true; }, true); on(window, 'pointerdown', () => { keys = false; }, true);
@@ -213,14 +222,14 @@
       }
 
       /* ---------------------------------------------------------- 2. the address */
-      let paused = false, ended = false, started = false, refused = false, risen = false, glinted = false, faving = false, favDone = false, favEl = null;
+      let paused = false, ended = false, started = false, refused = false, risen = false, glinted = false, faving = false, favDone = false, favEl = null, favSkip = null;
       const showHeld = y => { held.hidden = !y; pauseB.innerHTML = y ? bars.off : bars.on; pauseB.setAttribute('aria-label', y ? 'Play' : 'Pause'); hit.setAttribute('aria-label', y ? 'Play the film' : 'Pause the film'); };
       const hold = (y) => { if (ended || faving) return; paused = y; showHeld(y); if (y) { v.pause(); cardAt(v.currentTime); } else { v.muted = muted(); v.play().catch(() => { v.muted = true; v.play().catch(() => { paused = true; showHeld(true); }); }); } note(y ? 'pause' : 'play', { t: +v.currentTime.toFixed(3) }); };
       const flip = () => hold(!paused);
       let finishFilm; const filmDone = new Promise(r => finishFilm = r);
       const stop = (why) => { if (ended) return; ended = true; faving = false; if (favEl) { favEl.remove(); favEl = null; } try { v.pause(); } catch (e) {} note('film-end', { why, t: +v.currentTime.toFixed(3) }); finishFilm(why); };
       on(pauseB, 'click', e => { if (e.detail) pauseB.blur(); flip(); }); on(hit, 'click', flip);
-      on(skipB, 'click', () => { note('skip', { t: +v.currentTime.toFixed(3) }); stop('skip'); });
+      on(skipB, 'click', () => { if (faving) { note('skip-favors'); if (favSkip) favSkip(); return; } note('skip', { t: +v.currentTime.toFixed(3) }); stop('skip'); });      /* C-hall F20: on the favors hold, Skip goes to Go on (the rule is still read, the film still resumes) */
       on(window, 'keydown', e => { if (e.code === 'Space' && !ended && started && !faving && e.target.tagName !== 'BUTTON') { e.preventDefault(); flip(); } });
       on(document, 'visibilitychange', () => { if (document.hidden && !ended && started && !faving) hold(true); });
       on(v, 'ended', () => stop('ended'));
@@ -279,6 +288,7 @@
         const tapB = fav.querySelector('.ahh-ftap'), goB = fav.querySelector('.ahh-go'), art = fav.querySelector('.ahh-art');
         let hurry = null; const wait = ms => new Promise(r => { const t = setTimeout(r, ms); hurry = () => { clearTimeout(t); r(); }; });
         tapB.onclick = () => hurry && hurry();
+        let jump = false; favSkip = () => { if (!goB.hidden) { goB.click(); return; } jump = true; hurry && hurry(); };
         let at = Infinity; const GUARD = 1200;      /* FAVORS-READABLE: a beat can be moved on by touch or key only once it has been up GUARD ms (Skip, if present, goes through hurry itself) */
         on(window, 'keydown', e => { if (faving && goB.hidden && /^(Enter| |ArrowRight)$/.test(e.key) && e.target.tagName !== 'BUTTON') { e.preventDefault(); if (performance.now() - at >= GUARD) hurry && hurry(); } });
         await sleep(calm ? 0 : 550);
@@ -287,12 +297,13 @@
         tapB.onclick = () => { if (performance.now() - at >= GUARD) hurry && hurry(); };
         for (let b = 1; b <= 3; b++) {
           if (ended || dead) return;
+          if (jump && b < 3) continue;
           fav.dataset.b = b; note('fav-beat', { b, t: +frozen.toFixed(3) }); say(FAV[b - 1].join(' '));
           at = performance.now(); note('fav-floor', { b, floor: +FLOOR[b - 1].toFixed(2) });
           if (b === 1) snd.seal();
           if (b === 2) setTimeout(() => { if (!ended) snd.pick(); }, 700);
           if (b === 3) { setTimeout(() => { if (!ended) snd.crack(); }, 100); setTimeout(() => { if (!ended) snd.ajar(); }, 900); }
-          await wait(beats[b - 1]);
+          if (!jump) await wait(beats[b - 1]);
         }
         if (ended || dead) return;
         tapB.hidden = true; goB.hidden = false; fav.classList.add('ready'); note('fav-ready', { after: +((performance.now() - at) / 1000).toFixed(2) }); if (keys) goB.focus({ preventScroll: true });
@@ -324,14 +335,25 @@
       last.classList.add('on'); v.classList.remove('on'); first.classList.remove('on'); const warm = el('<div class="ahh-warm"></div>'); box.appendChild(warm);
       root.removeAttribute('data-score');                         /* the final chord: the score may come back for the first dance */
       if (why === 'ended' && !calm) await sleep(350);
-      const hook = el(`<div class="ahh-hook"><button class="ahh-tap" tabindex="-1" aria-hidden="true"></button><h2 class="ahh-in">And yours?</h2><div class="ahh-lines">${LINES.map((l, i) => `<button class="ahh-line ahh-in ahh-in${i + 2}">${l}</button>`).join('')}</div></div>`);
-      root.appendChild(hook); say('And yours?');
-      const lines = [...hook.querySelectorAll('.ahh-line')], chosen = new Promise(r => lines.forEach((b, k) => b.onclick = () => r(k)));
-      if (keys) lines[0].focus({ preventScroll: true });
-      const i = await chosen;
-      note('eyes-choice', { i }); snd.pick(); navigator.vibrate?.(10);
-      hook.querySelector('.ahh-lines').classList.add('done'); lines.forEach((b, k) => { b.classList.add(k === i ? 'pick' : 'drop'); b.setAttribute('aria-disabled', 'true'); b.tabIndex = -1; });
-      if (i < 2) { try { const sp = opts.spice !== undefined ? opts.spice : window.ahSpice; if (sp && typeof sp.raise === 'function') { sp.raise(.5); note('spice', { by: .5 }); } } catch (e) {} }
+      say('And yours?');
+      const AC = window.ahChoice, mkHook = inner => { const hk = el(`<div class="ahh-hook"><button class="ahh-tap" tabindex="-1" aria-hidden="true"></button><h2 class="ahh-in">And yours?</h2>${inner}</div>`); root.appendChild(hk); return hk; };
+      let i = -1, hook;
+      if (AC && typeof AC.ask === 'function') {
+        /* C-hall F3: the choice system's own picture cards, over the held last picture; the picked card grows into it */
+        const k = await AC.ask({ line: 'And yours?', bg: base + 'media/address-last.jpg?v=fe7132be', cards: LINES.map((l, n) => ({ key: n, label: l, sub: SUBS[n], pic: base + PICS[n][0], pos: PICS[n][1] })), into: { mount: root, calm, sound: opts.sound } });
+        i = typeof k === 'number' ? k : -1; if (i < 0 || dead) return null;
+        for (let w = 0; AC.active && w < 40; w++) await sleep(50);
+        hook = mkHook(`<p class="ahh-picked ahh-in">${LINES[i]}</p>`);
+        /* polish5: the flame on the pick. heat.js lights the hall flame when a hall line gets class "pick"; the picture cards never made that class, so the flame was lost. The answer line now takes it (once, after layout), with its index in data-i. */
+        { const pk = hook.querySelector(".ahh-picked"); if (pk) { pk.dataset.i = i; setTimeout(() => { if (!dead && pk.isConnected) pk.classList.add("pick"); }, 160); } }
+      } else {
+        hook = mkHook(`<div class="ahh-lines">${LINES.map((l, n) => `<button class="ahh-line ahh-in ahh-in${n + 2}">${l}</button>`).join('')}</div>`);
+        const lines = [...hook.querySelectorAll('.ahh-line')]; if (keys) lines[0].focus({ preventScroll: true });
+        i = await new Promise(r => lines.forEach((b, n) => b.onclick = () => r(n)));
+        snd.pick(); navigator.vibrate?.(10); hook.querySelector('.ahh-lines').classList.add('done'); lines.forEach((b, n) => { b.classList.add(n === i ? 'picked' : 'drop'); b.setAttribute('aria-disabled', 'true'); b.tabIndex = -1; });
+      }
+      note('eyes-choice', { i });
+      owed = SPICE[i] || 0;      /* polish4: the raise is paid when the closing screen has been read (payOwed, below), so the level-up burst does not sit on the answer */
       const tap = hook.querySelector('.ahh-tap'); let hurry = null; tap.onclick = () => hurry && hurry();
       const rest = ms => new Promise(r => { const t = setTimeout(r, ms); hurry = () => { clearTimeout(t); r(); }; });
       await sleep(calm ? 0 : 420);
@@ -339,10 +361,11 @@
       await rest(calm ? 3200 : 4600);
       const close = el(`<p class="ahh-close ahh-in">${CLOSE}</p>`); hook.appendChild(close); say(CLOSE); warm.classList.add('go');
       await rest(calm ? 2600 : 3600);
+      payAfterCaption();
       note('done', { eyes: i });
       if (!calm) { root.style.transition = 'opacity .5s'; root.style.opacity = '0'; await sleep(520); }
       return { eyes: i };
-    } finally { cleanup(); }
+    } finally { payOwed(); cleanup(); }
   }
 
   window.ahHall = { run, preload, log, stat, cues: CUE, lines: LINES, answers: ANSWERS, close: CLOSE, base: BASE };

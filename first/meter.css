@@ -29,3 +29,34 @@
 #ah-spice.calm,#ah-spice.calm *{animation:none!important;transition:none!important}#ah-spice.calm.flare .ahs-b::after{display:none}
 #ah-spice.compact .ahs-f{display:none}#ah-spice.compact .ahs-b{padding:0 9px}
 #ah-spice.inphone .ahs-tip{top:48px}
+/* ahb-page:begin  Batch B (main page). House look: black #08090b, surface #141518, oxblood #8c1228, gilt #e0c17f/#f5dfac/#caaa67, cream #f7f4ef. */
+/* F11: the end of the texts. The flat green bar and the empty grey keyboard well become the house gilt bar on a black well. */
+.under:has(.says .go){height:auto;min-height:0;padding:14px 14px 22px;background:linear-gradient(180deg,#141518,#08090b);box-shadow:inset 0 1px 0 rgba(202,170,103,.5)}
+.under:has(.says .go) .says{height:auto;overflow:visible;display:block;padding:0}
+.says button.go{width:100%;min-height:56px;padding:10px 18px;border-radius:14px;text-align:center;font:600 22px/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.01em;color:#f5dfac;text-shadow:0 1px 8px rgba(0,0,0,.7);
+ background:linear-gradient(160deg,#25272d 0,#14161a 45%,#0b0c0f 100%);
+ box-shadow:inset 0 1px 0 rgba(245,223,172,.5),inset 0 0 0 1px rgba(245,223,172,.16),0 0 0 1.5px #d9bb79,0 1.5px 0 1.5px #8a6d33,0 12px 26px rgba(0,0,0,.6);transition:transform .08s,filter .08s}
+.says button.go:active{background:linear-gradient(160deg,#25272d 0,#14161a 45%,#0b0c0f 100%);transform:scale(.965);filter:brightness(1.14)}
+/* F13: La Kayla's three replies grow the well to fit instead of being sliced; never below the keyboard's height, never past 62% of the screen. */
+.under:has(.says .pick){height:auto;min-height:min(212px,30cqh);max-height:62cqh}
+.under:has(.says .pick) .says{height:auto;max-height:calc(62cqh - 22px);align-content:center}
+@media(max-height:560px),(max-width:340px){.says{gap:6px}.says button{min-height:44px;padding:6px 14px;font-size:15px;line-height:1.25}.under:has(.says .pick){padding-top:6px;padding-bottom:10px}}
+/* F19: the meter inside the phone is an opaque dark capsule with a gilt rim, level with the contact photo (the JS sets its row). */
+#ah-spice.inphone .ahs-b{background:#08090b;box-shadow:0 0 0 1px rgba(202,170,103,.78) inset,0 2px 8px rgba(0,0,0,.35)}
+/* F4 (polish4: keyed on the .ahend marker that finish() and finishFlat() put on the real end card, so the desk road's 'Raise the mask' ask keeps its old look). The page's own "line + Play it again" ask gets the house finish: the AH seal, the line in Cormorant italic, centred, a gilt rule, the same words. */
+.ask.ahend{justify-items:center;text-align:center;gap:14px;bottom:calc(26px + env(safe-area-inset-bottom))}
+.ask.ahend::before{content:"";width:clamp(52px,12cqh,96px);aspect-ratio:1;background:url(../front/media/wax.webp?v=d3ad06ca) center/contain no-repeat;filter:drop-shadow(0 8px 16px rgba(0,0,0,.65));animation:in .6s cubic-bezier(.2,.7,.2,1) both}
+.ask.ahend>p.in2:first-child{margin:0;font:italic 500 30px/1.15 "Cormorant Garamond",Georgia,serif;color:#f7f4ef!important;text-shadow:0 2px 18px rgba(0,0,0,.8),0 0 2px rgba(0,0,0,.6);text-wrap:balance;max-width:20ch}
+.ask.ahend>p.in2:first-child::after{content:"";display:block;width:64px;height:1px;margin:14px auto 0;background:linear-gradient(90deg,transparent,#e0c17f,transparent)}
+.ask.ahend .card-btn{width:min(100%,300px)}
+/* F16: the leave card (Back at any time in the night asks before it leaves). */
+#ah-leave{position:absolute;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgba(8,9,11,.84);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:fade .25s both}
+#ah-leave .ahl-in{width:min(100%,340px);display:grid;justify-items:center;gap:10px;padding:22px 20px 14px;border-radius:14px;text-align:center;background:linear-gradient(160deg,#25272d 0,#14161a 45%,#0b0c0f 100%);box-shadow:inset 0 1px 0 rgba(245,223,172,.5),inset 0 0 0 1px rgba(245,223,172,.16),0 0 0 1.5px #d9bb79,0 1.5px 0 1.5px #8a6d33,0 22px 44px rgba(0,0,0,.7)}
+#ah-leave .ahl-seal{width:clamp(48px,12cqh,72px);height:auto;aspect-ratio:1;filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))}
+#ah-leave h2{margin:0;font:600 28px/1.1 "Cormorant Garamond",Georgia,serif;color:#f7f4ef}
+#ah-leave p{margin:0 0 6px;font:500 14px/1.4 Manrope,system-ui,sans-serif;color:#c8cdd5;text-wrap:balance}
+#ah-leave .ahl-stay{width:100%;min-height:56px;border-radius:14px;font:600 22px/1 "Cormorant Garamond",Georgia,serif;color:#f5dfac;text-shadow:0 1px 8px rgba(0,0,0,.7);background:linear-gradient(160deg,#25272d 0,#14161a 45%,#0b0c0f 100%);box-shadow:inset 0 1px 0 rgba(245,223,172,.5),inset 0 0 0 1px rgba(245,223,172,.16),0 0 0 1.5px #d9bb79,0 1.5px 0 1.5px #8a6d33,0 12px 26px rgba(0,0,0,.6)}
+#ah-leave .ahl-stay:active{transform:scale(.965);filter:brightness(1.14)}
+#ah-leave .ahl-go{min-height:44px;min-width:120px;padding:0 18px;font:600 14px/1 Manrope,system-ui,sans-serif;letter-spacing:.04em;color:#c8cdd5}
+#ah-leave button:focus-visible{outline:2px solid #f5dfac;outline-offset:3px}
+/* ahb-page:end */

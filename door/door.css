@@ -27,7 +27,7 @@
 .ahd-sweep i{position:absolute;top:0;bottom:0;left:0;width:42%;background:linear-gradient(90deg,transparent,rgba(224,193,127,.55) 30%,rgba(245,223,172,.95) 50%,rgba(224,193,127,.55) 70%,transparent);transform:translateX(-110%);opacity:0}
 .ahd-run .ahd-sweep i{animation:ahd-sweep .3s cubic-bezier(.4,0,.6,1) forwards}
 @keyframes ahd-sweep{0%{transform:translateX(-110%);opacity:1}100%{transform:translateX(260%);opacity:1}}
-.ahd-bolt-line{position:absolute;left:0;right:0;top:calc(11cqw + 153cqw);margin:0;padding:0 20px;text-align:center;font:500 clamp(26px,7.8cqw,32px)/1.1 "Cormorant Garamond",Georgia,serif;color:#f7f4ef;opacity:0;transform:translateY(10px);transition:opacity .4s,transform .45s cubic-bezier(.16,.84,.24,1)}
+.ahd-bolt-line{position:absolute;left:0;right:0;top:calc(11cqw + 153cqw);margin:0;padding:0 22px;text-align:center;font:italic 500 clamp(22px,6.6cqw,27px)/1.18 "Cormorant Garamond",Georgia,serif;color:#fbf7ef;text-wrap:balance;text-shadow:0 1px 3px rgba(0,0,0,.95),0 2px 20px #000;opacity:0;transform:translateY(10px);transition:opacity .4s,transform .45s cubic-bezier(.16,.84,.24,1)}
 .ahd-said .ahd-bolt-line,.ahd-calm-b .ahd-bolt-line{opacity:1;transform:none}
 .ahd-bolt-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 45%,rgba(0,0,0,.75))}
 

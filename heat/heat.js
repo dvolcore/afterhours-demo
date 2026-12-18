@@ -678,6 +678,7 @@ var AO = new MutationObserver(function (recs) {
   for (var i = 0; i < recs.length; i++) { var t = recs[i].target, a = recs[i].attributeName;
     if (a === 'class' && t.classList) {
       if (false) {}
+      else if (t.classList.contains('ahh-picked') && t.classList.contains('pick') && t.dataset.i != null) hallLine(t, +t.dataset.i);      /* polish5: the picture-card answer line, same flame as the old pick */
       else if (t.classList.contains('ahh-line') && t.classList.contains('pick')) { var ls = t.parentNode.querySelectorAll('.ahh-line'); hallLine(t, [].indexOf.call(ls, t)); }
       else if (t.classList.contains('ah-sealed')) { /* wish card: handled through ahSpice.sealed, with its level */ }
     } else if (a === 'data-b' && t.classList.contains('ahh-fav')) hallFav(t);

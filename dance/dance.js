@@ -1,4 +1,4 @@
-/*ah-guard*/if(window.AHB&&AHB.id!=="202612181930-h25rabfav")throw AHB.stale("dance/dance.js");
+/*ah-guard*/if(window.AHB&&AHB.id!=="202612182000-h26polish")throw AHB.stale("dance/dance.js");
 /*ah-fresh*/
 /* THE FIRST DANCE, Gold's phone. The next point after the address: window.ahDance.run(host, opts) -> Promise<{danced, talked, still}>
    opts: {base: folder holding dance.css and media/ (default: this script's folder), hallBase: the hall's folder ('hall/'), calm,

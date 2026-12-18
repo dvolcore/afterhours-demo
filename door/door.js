@@ -1,4 +1,4 @@
-/*ah-guard*/if(window.AHB&&AHB.id!=="202612181930-h25rabfav")throw AHB.stale("door/door.js");
+/*ah-guard*/if(window.AHB&&AHB.id!=="202612182000-h26polish")throw AHB.stale("door/door.js");
 /* After Hours, THE REAR DOOR (Gold's phone). window.ahDoor = { road(env), lift(env), warm(o), note(beat), log }.
    road(env) plays the Follow road from the shut corridor door to the doors of the Great Hall, and resolves when the last film has ended:
      follow-1 -> the bolt -> follow-2 -> the "Knock" card -> the filmed knocks -> "Nobody comes." (two cards) ->
@@ -23,7 +23,7 @@
   /* Luc's six lines in follow-3, as the film speaks them: [from, to, text] in film seconds (whisper small.en, door/work/follow-3.json; the end of
      each line is the later of whisper's end and the end of the voice in the level trace) */
   var LINES = [[8.55, 9.55, 'Thank you.'], [10.85, 12.25, 'Coming in the back way?'], [16.15, 18.25, 'I noticed you the second you pulled up.'],
-    [20.05, 22.40, 'We better make sure you look like you belong.'], [27.05, 29.40, 'So do you always carry a second mask?'], [30.05, 31.85, 'First time I\u2019ve been glad I did.']];
+    [20.05, 22.40, 'We\u2019d better make sure you look like you belong.'], [27.05, 29.40, 'So do you always carry a second mask?'], [30.05, 31.85, 'First time I\u2019ve been glad I did.']];
   var ON_CARD = { k: 'hall', label: 'Into the Great Hall' };
   var LINE1 = 'Your partner has been told, gently. The house has paid them one favor for their trouble.';
   var LINE1J = 'Jordan has been told, gently. The house has paid Jordan one favor for the trouble.';
@@ -59,7 +59,7 @@
     var calm = !!env.calm, $ = env.$, el = env.el, ui = env.ui, film = env.film, still = env.still;
     var snd = Snd(env), host = null, csnd = null, mourn = null, cm = null, tint = null, veil = null, watchIv = 0, watchOff = null, aborted = false;
     var S = { favor: false, deaths: 0, picks: [], who: env.who ? env.who() : null }; window.ahDoor.S = S;
-    var partner = S.who === 'jordan' ? 'Jordan' : 'Your partner';
+    var partner = S.who === 'jordan' ? 'Jordan' : (function () { try { var n = (env.partnerName && env.partnerName()) || window.ahThem || ''; return typeof n === 'string' && /\S/.test(n) ? n.trim().slice(0, 24) : ''; } catch (e) { return ''; } })() || 'Your partner';   /* the typed name when the page gives one (env.partnerName() or window.ahThem), else the plain words */
     var vids = function () { return env.vids(); };
     function vOf(n) { return vids().filter(function (v) { return v.dataset.n === n; })[0]; }
     function img(src) { return new Promise(function (r) { var i = new Image(); i.onload = i.onerror = function () { r(i); }; i.src = src; }); }
@@ -211,19 +211,19 @@
     async function died() {
       note('died'); S.deaths++; var first = !S.favor;
       if (first) { S.favor = true; try { if (window.ahNight) { window.ahNight.partnerFavor = (window.ahNight.partnerFavor || 0) + 1; } } catch (e) { } note('favor-paid'); }
-      var line = first ? (partner === 'Jordan' ? LINE1J : LINE1) : (partner === 'Jordan' ? LINE2J : LINE2);
+      var named = partner !== 'Your partner', line = first ? (named ? LINE1J.replace(/Jordan/g, partner) : LINE1) : (named ? LINE2J.replace(/Jordan/g, partner) : LINE2);
       if (csnd) csnd.card();
       if (!cm || !cm.isConnected) { cm = el('<div class="ahc ahd-c" data-score="none"><p class="ahc-live" role="status" aria-live="polite"></p></div>'); if (calm) cm.classList.add('ahc-calm'); ui.append(cm); }
       if (!tint) { tint = el('<div class="ahc-tint" aria-hidden="true"></div>'); veil = el('<div class="ahc-veil" aria-hidden="true"></div>'); film.append(tint, veil); }
       if (calm) film.classList.add('ahc-calm');
-      var end = el('<div class="ahc-end"><h2>You died.</h2><i class="ahc-rule" aria-hidden="true"></i><p class="ahc-says">Nobody came, and the night went on without her.</p><p class="ahc-says ahc-favor"></p><button type="button" class="ahc-back">Back to the rear door</button></div>');
+      var end = el('<div class="ahc-end"><h2>You died.</h2><i class="ahc-rule" aria-hidden="true"></i><p class="ahc-says">Nobody came, and the night went on without you.</p><p class="ahc-says ahc-favor"></p><button type="button" class="ahc-back">Back to the rear door</button></div>');
       end.querySelector('.ahc-favor').textContent = line; if (calm) end.classList.add('ahc-calm');
-      cm.querySelector('.ahc-live').textContent = 'You died. Nobody came, and the night went on without her. ' + line;
+      cm.querySelector('.ahc-live').textContent = 'You died. Nobody came, and the night went on without you. ' + line;
       if (calm) { film.classList.add('ahc-drained', 'ahc-black'); cm.append(end); end.classList.add('ahc-in', 'ahc-said', 'ahc-ask'); }
       else {
-        void film.offsetWidth; film.classList.add('ahc-drained'); await sleep(4000);
+        void film.offsetWidth; film.classList.add('ahc-drained'); await sleep(1700);
         film.classList.add('ahc-black'); cm.append(end); void end.offsetWidth; end.classList.add('ahc-in'); snd.land(1.2);
-        await sleep(1900); end.classList.add('ahc-said'); await sleep(2500); end.classList.add('ahc-ask');
+        await sleep(1000); end.classList.add('ahc-said'); await sleep(2400); end.classList.add('ahc-ask');
       }
       if (calm) snd.land(1.2);
       var b = end.querySelector('.ahc-back'); try { b.focus({ preventScroll: true }); } catch (e) { }

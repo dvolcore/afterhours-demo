@@ -13,10 +13,10 @@
       lines: ['I wrote one name on this. Yours. Come and find me.', 'Tonight you don’t know me. Come and introduce yourself.', 'Save me the first dance. And the last one.'] },
     burgundy: { name: 'Burgundy', tease: 'They’ll read it twice.', tint: 'none',
       lines: ['I’ll be the one in the mask, watching your hands.', 'Come as a stranger. I plan to get to know you with my mouth.', 'Whoever loses tonight owes a favor. I’ve already picked mine.'] },
-    plum: { name: 'Black plum', tease: 'Don’t open it at work.', tint: 'hue-rotate(-42deg) saturate(.75) brightness(.58) contrast(1.1)',
+    oxblood: { name: 'Oxblood', tease: 'Don’t open it at work.', tint: 'saturate(.85) brightness(.55) contrast(1.1)',
       lines: ['There’s a silk ribbon upstairs, long enough for both your wrists. I checked.', 'Tonight you ask before you touch me. I want to hear you ask.', 'You’ll be on your knees before the ninth bell. Say yes at the door.'] }
   };
-  var WAX_KEYS = ['blush', 'burgundy', 'plum'];
+  var WAX_KEYS = ['blush', 'burgundy', 'oxblood'];
   /* where the seal sits in the film frame (1080x1920 source) and in the envelope photo */
   var FILM_SEAL = { x: 520 / 1080, y: 640 / 1920, d: 940 / 1080 };
 
@@ -165,7 +165,7 @@
 
     /* swap the screen: the old one fades, the new one arrives, the seal goes to its slot */
     function show(html, host) {
-      var next = el('<div class="' + (host ? 'fd-sub' : 'fd-scene') + '">' + html + '</div>');
+      var next = el('<div class="' + (host ? 'fd-sub' : 'fd-scene') + '"' + (!host && /data-fit="(\w+)"/.test(html) ? ' data-fit="' + /data-fit="(\w+)"/.exec(html)[1] + '"' : '') + '>' + html + '</div>');
       var prev = host ? null : scene;
       (host || box).insertBefore(next, host ? null : wax);
       if (!host) {
@@ -385,18 +385,32 @@
       await pause(calm ? 0 : 420);
     }
 
+    /* A-front2: the envelope photo is cropped (cover) to the height the words leave it; keep the seal slot on the photo's seal */
+    function fitEnv(g) {
+      var env = $('.fd-env', g), im = env && $('img', env), sl = env && $('.fd-slot', env);
+      if (!env || !im || !sl || !env.clientWidth || !env.clientHeight) return;
+      var ih = env.clientWidth * 4 / 3, hb = env.clientHeight, off = Math.max(0, Math.min(Math.max(0, ih - hb), ih * .641 - hb * .42));
+      im.style.objectPosition = '50% ' + (ih > hb ? off / (ih - hb) * 100 : 50).toFixed(2) + '%';
+      sl.style.top = ((ih * .641 - off) / hb * 100).toFixed(2) + '%';
+    }
+    function watchEnv(g) {
+      var env = $('.fd-env', g); fitEnv(g);
+      if (!env || !window.ResizeObserver) return;
+      var ro = new ResizeObserver(function () { if (!g.isConnected) { ro.disconnect(); return; } fitEnv(g); });
+      ro.observe(env); offs.push(function () { ro.disconnect(); });
+    }
+
     /* ---------- 3. who is coming with you ---------- */
     async function choose() {
       box.classList.add('fd-deep'); box.classList.remove('fd-titled');
       var s = show(
         '<div class="fd-grow"></div>' +
         '<div class="fd-slot" style="width:min(30cqw,16cqh,128px)"></div>' +
-        '<div class="fd-eyebrow fd-in" style="margin-top:16px">Tonight you’re Gold</div>' +
+        '<div class="fd-eyebrow fd-in" style="margin-top:16px">Tonight, you’re Gold.</div>' +
         '<h2 class="fd-h fd-in fd-d1">Who’s coming with you?</h2>' +
-        '<p class="fd-p fd-in fd-d2">One seal admits two.</p>' +
         /*ah-stakes*/(window.ahStakesLine ? window.ahStakesLine() : '') +
         '<div class="fd-grow"></div>' +
-        '<div class="fd-choices">' +
+        '<div class="fd-choices" data-fit="who">' +
           '<button class="fd-choice fd-in fd-d3" data-w="partner"><span class="fd-mini fd-two"><b class="fd-l"></b><b class="fd-r"></b></span><span><b>Play with your partner</b><span>Two phones. Send them an invitation.</span></span></button>' +
           '<button class="fd-choice fd-in fd-d4" data-w="jordan"><span class="fd-mini fd-one"><b class="fd-l"></b><b class="fd-r"></b></span><span><b>Play with Jordan</b><span>Jordan takes the other seat, right on this phone.</span></span></button>' +
         '</div>' +
@@ -449,7 +463,7 @@
           '<h2 class="fd-h">One seal admits two.</h2>' +
           '<div class="fd-lines">' +
             '<div class="fd-line"><em>First name</em>' + ME + '</div>' +
-            '<button class="fd-line fd-blank" data-name aria-label="Second line. Tap to write them in"><em>Second name</em>Their name</button>' +
+            '<button class="fd-line fd-blank" data-name data-fit="name" aria-label="Second line. Tap to write them in"><em>Second name</em>Their name</button>' +
           '</div>' +
         '</div>' +
         '<p class="fd-p fd-in fd-d1" style="margin-top:16px">You’re on the first line. Who’s on the second?</p>' +
@@ -471,7 +485,7 @@
         '<h2 class="fd-h fd-in" style="margin-top:10px">How hot do you want this to land?</h2>' +
         '<p class="fd-p fd-in fd-d1">Pick a wax. Swipe to see all three.</p>' +
         '<div class="fd-rail fd-in fd-d2">' + WAX_KEYS.map(function (k) {
-          return '<button class="fd-card fd-paper" aria-label="' + WAX[k].name + '. ' + WAX[k].tease + '"><span class="fd-drop fd-w-' + k + '"></span><b>' + WAX[k].name + '</b><i>' + WAX[k].tease + '</i></button>';
+          return '<button class="fd-card fd-paper" aria-label="' + WAX[k].name + '. ' + WAX[k].tease + '"><span class="fd-drop" style="filter:' + (WAX[k].tint === 'none' ? '' : WAX[k].tint + ' ') + 'drop-shadow(0 6px 10px rgba(0,0,0,.4))"></span><b>' + WAX[k].name + '</b><i>' + WAX[k].tease + '</i></button>';
         }).join('') + '</div>' +
         '<div class="fd-pips fd-in fd-d2"><i></i><i></i><i></i></div>' +
         '<div class="fd-grow"></div>' +
@@ -501,8 +515,8 @@
       s = show(
         '<div class="fd-grow"></div>' +
         '<h2 class="fd-h fd-in">This is what they’ll get.</h2>' +
-        '<div class="fd-label fd-in fd-d1">The message</div>' +
-        '<div class="fd-msg fd-in fd-d1">This came with your name on it.<span class="fd-link">afterhours · The Ninth Bell</span></div>' +
+        '<div class="fd-label fd-in fd-d1" data-fit="seal">The message</div>' +
+        '<div class="fd-msg fd-in fd-d1">This came with your name on it.<span class="fd-link">After Hours · The Ninth Bell</span></div>' +
         '<div class="fd-label fd-in fd-d2">Inside, once they break the wax</div>' +
         '<div class="fd-paper fd-sealcard fd-in fd-d2" style="margin-top:calc(min(28cqw,14cqh,116px)/2 + 8px);padding-top:calc(min(28cqw,14cqh,116px)/2 + 10px);min-height:min(30cqh,220px)"><div class="fd-slot" style="width:min(28cqw,14cqh,116px)"></div><p class="fd-says fd-big" data-line></p></div>' +
         '<p class="fd-small fd-in fd-d3">The card never says who it’s from. They’ll know.</p>' +
@@ -547,17 +561,18 @@
       g.remove();
       g = show('<div class="fd-screen fd-g"><div class="fd-env"><img alt="A cream envelope on a dark desk by candlelight" src="' + media + 'envelope.jpg"><div class="fd-slot"></div></div>' +
         '<h2 class="fd-h fd-in" style="margin-top:2px">This one has your name on it.</h2>' +
-        '<p class="fd-p fd-in fd-d1" style="font-size:14px">One seal admits two. Somebody wrote you in next to them.</p>' +
+        '<p class="fd-p fd-in fd-d1" style="font-size:14px">Somebody wrote you in next to them.</p>' +
         /*ah-stakes*/(window.ahStakesTheirs ? window.ahStakesTheirs() : '') +
         '<div class="fd-grow"></div>' +
         '<button class="fd-btn fd-in fd-d2" data-go style="margin-top:10px">I’m 18 or older. Break the seal</button></div>', host);
       await frame();
+      watchEnv(g);
       await waxTo($('.fd-slot', g), { snap: true });
       await tap($('[data-go]', g));
 
       /* G2 the line writes itself */
       fx.crack(); waxState('fd-fall');
-      if (w === 'plum') $('.fd-env', g).classList.add('fd-low');
+      if (w === 'oxblood') $('.fd-env', g).classList.add('fd-low');
       var btn = $('[data-go]', g); btn.remove();
       $('.fd-h', g).textContent = 'The wax gives.';
       $('.fd-p', g).outerHTML = '<div class="fd-paper fd-in" style="margin-top:8px"><p class="fd-says" data-line></p></div>';

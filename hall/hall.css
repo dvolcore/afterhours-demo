@@ -67,6 +67,11 @@
 .ahh .ahh-line:hover::after,.ahh .ahh-line:focus-visible::after{right:18%}
 .ahh .ahh-line:focus-visible{outline:none;color:#f5dfac}.ahh .ahh-line:focus-visible::before{background:rgba(224,193,127,.5)}
 .ahh .ahh-line:active,.ahh .ahh-line.pick{color:#f5dfac}.ahh .ahh-line.pick::before{background:#e0c17f;transform:rotate(45deg) scale(1.15)}
+.ahh .ahq-card:focus-visible{outline:none}      /* C-hall F3: the picture cards draw their own gilt focus ring */
+.ahh .ahh-line.picked{color:#f5dfac}
+.ahh .ahh-picked{position:relative;margin:0;padding:9px 0 9px 28px;font:500 clamp(19px,6.2cqw,23px)/1.15 "Cormorant Garamond",Georgia,serif;color:#f5dfac;border-top:1px solid rgba(202,170,103,.28);border-bottom:1px solid rgba(202,170,103,.28)}
+.ahh .ahh-picked::before{content:"";position:absolute;left:5px;top:50%;width:7px;height:7px;margin-top:-3.5px;transform:rotate(45deg);background:#e0c17f;border:1px solid #caaa67}
+.ahh.tight .ahh-picked{padding-top:4px;padding-bottom:4px;font-size:18px}
 .ahh .ahh-line.drop{opacity:0;max-height:0;min-height:0;padding-top:0;padding-bottom:0;border-color:transparent;pointer-events:none}
 .ahh .ahh-lines.done .ahh-line{pointer-events:none;border-color:transparent}
 .ahh-in{animation:ahh-in .55s cubic-bezier(.2,.7,.2,1) both}.ahh-in2{animation-delay:.12s}.ahh-in3{animation-delay:.24s}.ahh-in4{animation-delay:.36s}
@@ -143,8 +148,9 @@
 .ahh-fdots{display:flex;gap:9px;margin:16px 0 0;flex:0 0 auto}
 .ahh-fdots i{width:7px;height:7px;transform:rotate(45deg);border:1px solid #caaa67;opacity:.55;transition:background .3s,opacity .3s}
 [data-b="1"] .ahh-fdots i:nth-child(-n+1),[data-b="2"] .ahh-fdots i:nth-child(-n+2),[data-b="3"] .ahh-fdots i{background:#e0c17f;opacity:1}
-.ahh-go{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);min-width:176px;min-height:48px;padding:0 30px;border-radius:24px;pointer-events:auto;font:600 14px/1 Manrope,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f7f4ef;background:linear-gradient(180deg,#8c1228,#5d0c1c);border:1px solid rgba(245,223,172,.55);box-shadow:0 8px 22px rgba(0,0,0,.55),0 0 22px rgba(216,59,77,.25),inset 0 1px 0 rgba(245,223,172,.3);animation:ahh-in .5s cubic-bezier(.2,.7,.2,1) both}
-.ahh-go:active{transform:translateX(-50%) translateY(2px)}
+/* C-hall F7: ".ahh button{background:none;border:0;padding:0;font:inherit}" (specificity 0,1,1) beat ".ahh-go" (0,1,0), so the oxblood gradient, the gilt rim, the padding and the caps never painted. Two classes now. */
+.ahh .ahh-go{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);min-width:176px;min-height:48px;padding:0 30px;border-radius:24px;pointer-events:auto;font:600 14px/1 Manrope,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f7f4ef;background:linear-gradient(180deg,#8c1228,#5d0c1c);border:1px solid rgba(245,223,172,.55);box-shadow:0 8px 22px rgba(0,0,0,.55),0 0 22px rgba(216,59,77,.25),inset 0 1px 0 rgba(245,223,172,.3);animation:ahh-in .5s cubic-bezier(.2,.7,.2,1) both}
+.ahh .ahh-go:active{transform:translateX(-50%) translateY(2px)}
 .ahh.calm .ahh-fav *,.ahh.calm .ahh-fav{transition:none!important;animation:none!important}
 /* FAVORS-READABLE: very short screens (320x454): the picture is a little smaller so the longest line, the dots and Go on all fit with no scroll */
 @media (max-height:520px){

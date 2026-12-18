@@ -35,28 +35,33 @@
 
 /* the drain: the last still goes cool and silver, then black */
 .ahc-veil,.ahc-tint{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:3}
-.ahc-veil{background:#08090b;transition:opacity 4s cubic-bezier(.4,0,.6,1)}
-.ahc-tint{background:#c8cdd5;mix-blend-mode:color;transition:opacity 3.2s ease-in}
+.ahc-veil{background:#08090b;transition:opacity 2.6s cubic-bezier(.4,0,.6,1)}
+.ahc-tint{background:#c8cdd5;mix-blend-mode:color;transition:opacity 2.2s ease-in}
 .ahc-drained .ahc-veil{opacity:.8}.ahc-drained .ahc-tint{opacity:.92}
-.ahc-black .ahc-veil{opacity:1;transition:opacity 1.3s ease-in-out}
+.ahc-black .ahc-veil{opacity:.64;transition:opacity .9s ease-in-out}
 
 /* the card */
 .ahc-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0 24px calc(18px + env(safe-area-inset-bottom));text-align:center;pointer-events:none}
-.ahc-end h2{margin:0;white-space:nowrap;font:500 clamp(38px,12.4cqw,64px)/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.14em;text-indent:.14em;color:#f7f4ef;text-shadow:0 2px 30px rgba(0,0,0,.9);opacity:0;transform:scale(1.04);transition:opacity 1.9s ease-out,transform 3.4s ease-out,letter-spacing 3.4s ease-out}
+.ahc-end h2{margin:0;white-space:nowrap;font:500 clamp(38px,12.4cqw,64px)/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.14em;text-indent:.14em;color:#f7f4ef;text-shadow:0 2px 30px rgba(0,0,0,.9),0 0 46px rgba(140,18,40,.5);opacity:0;transform:scale(1.04);transition:opacity 1.9s ease-out,transform 3.4s ease-out,letter-spacing 3.4s ease-out}
 .ahc-end.ahc-in h2{opacity:1;transform:none;letter-spacing:.18em;text-indent:.18em}
 .ahc-rule{display:block;width:min(46%,168px);height:1px;margin:clamp(14px,3.4cqh,26px) 0;background:linear-gradient(90deg,transparent,#e0c17f 20%,#f5dfac 50%,#e0c17f 80%,transparent);transform:scaleX(0);transition:transform 1.6s .7s cubic-bezier(.3,.6,.2,1)}
 .ahc-end.ahc-in .ahc-rule{transform:none}
 .ahc-says{margin:0;max-width:22ch;font:italic 500 clamp(21px,6.2cqw,26px)/1.22 "Cormorant Garamond",Georgia,serif;color:#c8cdd5;text-wrap:balance;opacity:0;transition:opacity 1.8s}
 .ahc-end.ahc-said .ahc-says{opacity:1}
-.ahc button.ahc-back{pointer-events:none;margin-top:clamp(26px,5cqh,44px);min-height:54px;min-width:min(78%,260px);padding:10px 26px;border-radius:4px;background:linear-gradient(170deg,#1b1c20,#0d0e10);border:1px solid #e0c17f;color:#f7f4ef;font-weight:600;letter-spacing:.03em;box-shadow:0 6px 18px rgba(0,0,0,.45);opacity:0;transition:opacity 1.2s,transform .12s}
+/* a scrim that holds the held frame dark behind the words */
+.ahc-end::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.9s ease-out;background:radial-gradient(ellipse 92% 62% at 50% 50%,rgba(8,9,11,.72),rgba(8,9,11,.42) 62%,rgba(8,9,11,0)),linear-gradient(rgba(8,9,11,0) 55%,rgba(140,18,40,.2))}
+.ahc-end.ahc-in::before{opacity:1}
+.ahc-end{isolation:isolate}
+/* the one way back: the house card finish (gilt foil frame, Cormorant) */
+.ahc button.ahc-back{pointer-events:none;margin-top:clamp(22px,4.4cqh,40px);min-height:58px;min-width:min(78%,260px);padding:12px 28px;border-radius:14px;background:linear-gradient(166deg,#1d1e22,#0b0c0e 58%,#121316);border:0;color:#f5dfac;font:600 22px/1.1 "Cormorant Garamond",Georgia,serif;letter-spacing:.02em;text-wrap:balance;box-shadow:inset 0 1px 0 rgba(245,223,172,.55),inset 0 0 0 1px rgba(245,223,172,.18),0 0 0 1.5px #d9bb79,0 1.5px 0 1.5px #a5843f,0 3px 0 1.5px #6b5226,0 4.5px 0 1.5px #3d2f16,0 14px 26px rgba(0,0,0,.6);opacity:0;transition:opacity 1.2s,transform .12s}
 .ahc-end.ahc-ask .ahc-back{opacity:1;pointer-events:auto}
 .ahc button.ahc-back:active{transform:scale(.98)}
 
 /* calm: stills, the card, no motion */
-.ahc-calm .ahc-card,.ahc-calm .ahc-card i,.ahc-calm .ahc-line,.ahc-calm .ahc-shade,.ahc-calm .ahc-end h2,.ahc-calm .ahc-rule,.ahc-calm .ahc-says,.ahc-calm .ahc-back,.ahc-calm .ahc-veil,.ahc-calm .ahc-tint,.ahc-calm .ahc-hold{animation:none!important;transition:none!important}
+.ahc-calm .ahc-card,.ahc-calm .ahc-card i,.ahc-calm .ahc-line,.ahc-calm .ahc-shade,.ahc-calm .ahc-end h2,.ahc-calm .ahc-end::before,.ahc-calm .ahc-rule,.ahc-calm .ahc-says,.ahc-calm .ahc-back,.ahc-calm .ahc-veil,.ahc-calm .ahc-tint,.ahc-calm .ahc-hold{animation:none!important;transition:none!important}
 .ahc-calm .ahc-line,.ahc-calm .ahc-card{transform:none}
 .ahc-calm .ahc-card{transform:rotateZ(var(--rz,0deg))}
 .ahc-calm .ahc-end h2{letter-spacing:.18em;transform:none}
 .ahc-calm .ahc-rule{transform:none}
-@media(prefers-reduced-motion:reduce){.ahc-card,.ahc-card i{animation:none!important}.ahc-line,.ahc-shade,.ahc-end h2,.ahc-rule,.ahc-says,.ahc-back,.ahc-veil,.ahc-tint,.ahc-hold,#film.ahc-x video,#film.ahc-x img{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.ahc-card,.ahc-card i{animation:none!important}.ahc-line,.ahc-shade,.ahc-end h2,.ahc-end::before,.ahc-rule,.ahc-says,.ahc-back,.ahc-veil,.ahc-tint,.ahc-hold,#film.ahc-x video,#film.ahc-x img{transition:none!important}}
 .ahc-lift .ahc-veil,.ahc-lift .ahc-tint{transition:opacity .8s}

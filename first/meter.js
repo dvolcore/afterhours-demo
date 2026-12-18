@@ -30,7 +30,7 @@
   const s=stage.getBoundingClientRect(),w=who.getBoundingClientRect(),img=who.querySelector('img'),back=who.querySelector('svg');
   if(!img||!back||!w.height)return;const b=back.getBoundingClientRect(),i=img.getBoundingClientRect();
   root.classList.add('inphone');const x=b.right-s.left+8,avail=i.left-b.right-10;root.classList.toggle('compact',avail<132);
-  root.style.setProperty('--ahs-x',Math.round(x)+'px');root.style.setProperty('--ahs-y',Math.round(w.top-s.top+(w.height-44)/2)+'px');
+  root.style.setProperty('--ahs-x',Math.round(x)+'px');root.style.setProperty('--ahs-y',Math.round(i.top-s.top+(i.height-44)/2)+'px');
  };
  const paint=(from)=>{
   if(!root)return;pips.forEach((p,i)=>{const v=Math.max(0,Math.min(1,S.level-i));p.classList.toggle('on',v>=1);p.classList.toggle('half',v>=.5&&v<1);if(i+1>from&&v>0&&S.level>from&&!isCalm()){p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}});
@@ -61,7 +61,7 @@
  S.LINE='And don’t act brand new. You ain’t had none in a while 👀';
  S.WAYS=[
   {say:'Girl BYE 😂 I’m going for the free champagne',up:.5,reply:'Mm-hm. Champagne ain’t never kept nobody warm 🙄'},
-  {say:'...okay. It has been a while 😩',up:1,reply:'I KNOW it has. That’s why you’re going 🔥'},
+  {say:'…okay. It has been a while 😩',up:1,reply:'I KNOW it has. That’s why you’re going 🔥'},
   {say:'You never know what tonight holds 😏',up:1.5,reply:'THERE she is 🔥🔥 Wear the dress.'}
  ];
  S.talk=async function(h){
@@ -70,3 +70,42 @@
  };
  window.ahSpice=S;
 })();
+/* ahb-page:begin  Batch B, F16: refresh and Back in the night.
+   Chosen: WARN, not resume. The night's place lives in eight modules (front, stakes, castle, hall, door, dance, score, the films) that are
+   being rebuilt in parallel; a saved place that replays only part of that (a meter at 3.5 with no favors, a film from the middle, a half-set
+   dance) is worse than a clean start. A warning costs nothing and cannot corrupt a state. Back is caught inside the page with a house card
+   (works on every browser, including the phone); a refresh or close gets the browser's own leave check (desktop and Android; iOS Safari does
+   not show one for a refresh, which is the one gap a resume would have covered). Armed on the first touch, so the logo gate stays free. */
+(function(){
+ if(window.__ahLeave)return;window.__ahLeave=1;
+ let armed=false,card=null,paused=false,back=null;
+ const stage=()=>document.getElementById('stage')||document.body;
+ const guard=e=>{e.preventDefault();e.returnValue='';return ''};
+ const arm=()=>{if(armed)return;armed=true;try{history.pushState({ahNight:1},'')}catch(e){}addEventListener('beforeunload',guard)};
+ const pauseBtn=()=>{const p=document.getElementById('pause');return p&&!p.hidden&&p.offsetParent?p:null};
+ const hide=()=>{if(!card)return;card.remove();card=null;document.removeEventListener('keydown',keys,true);if(paused){const p=pauseBtn();if(p&&p.getAttribute('aria-label')==='Play')p.click();paused=false}try{back&&back.isConnected&&back.focus({preventScroll:true})}catch(e){}back=null};
+ const keys=e=>{if(!card)return;if(e.key==='Escape'){e.preventDefault();stay()}else if(e.key==='Tab'){const b=[...card.querySelectorAll('button')],i=b.indexOf(document.activeElement);e.preventDefault();b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus()}};
+ const stay=()=>{hide();try{history.pushState({ahNight:1},'')}catch(e){}};
+ const leave=()=>{removeEventListener('beforeunload',guard);armed=false;card&&card.remove();card=null;history.back();setTimeout(arm,700)};
+ const show=()=>{
+  if(card)return;back=document.activeElement;const p=pauseBtn();paused=!!p&&p.getAttribute('aria-label')==='Pause';if(paused)p.click();
+  card=document.createElement('div');card.id='ah-leave';card.setAttribute('role','alertdialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-labelledby','ahl-t');card.setAttribute('aria-describedby','ahl-d');
+  card.innerHTML='<div class="ahl-in"><img class="ahl-seal" src="front/media/wax.webp" alt=""><h2 id="ahl-t">Leave the night?</h2><p id="ahl-d">If you go now, tonight begins again.</p><button type="button" class="ahl-stay">Stay</button><button type="button" class="ahl-go">Leave</button></div>';
+  stage().append(card);card.querySelector('.ahl-stay').onclick=stay;card.querySelector('.ahl-go').onclick=leave;document.addEventListener('keydown',keys,true);card.querySelector('.ahl-stay').focus({preventScroll:true});
+ };
+ addEventListener('popstate',e=>{if(!armed)return;if(e.state&&e.state.ahNight){hide();return}show()});
+ addEventListener('pointerdown',arm,{capture:true,once:true});addEventListener('keydown',arm,{capture:true,once:true});
+})();
+/* polish4 F19: when the open road's "Open it" raises the meter BEFORE the phone exists, the meter was placed in the corner once and never moved into the phone.
+   Re-place it (S.show() on a shown meter only calls place()) whenever the phone appears or goes, and through the phone's lift so it follows the header. */
+(function(){
+ const S=window.ahSpice;if(!S||window.__ahPh)return;window.__ahPh=1;let seen=null,until=0,raf=0;
+ const tick=()=>{raf=0;try{S.shown&&S.show()}catch(e){}if(performance.now()<until)raf=requestAnimationFrame(tick)};
+ const kick=ms=>{until=Math.max(until,performance.now()+ms);if(!raf)raf=requestAnimationFrame(tick)};
+ const mo=new MutationObserver(()=>{const p=document.getElementById('phone');if(p===seen)return;seen=p;kick(p?1100:200)});
+ mo.observe(document.getElementById('stage')||document.body,{childList:true,subtree:true});
+ const p0=document.getElementById('phone');if(p0){seen=p0;kick(1100)}
+ const wrap=(k)=>{const f=S[k];if(typeof f==='function'&&!f.__ph){S[k]=function(){const r=f.apply(this,arguments);if(document.getElementById('phone'))kick(1100);return r};S[k].__ph=1}};
+ wrap('raise');
+})();
+/* ahb-page:end */

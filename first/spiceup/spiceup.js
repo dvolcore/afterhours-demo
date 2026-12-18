@@ -616,8 +616,10 @@ function watchRises() {
   D.addEventListener('click', function (e) {
     var b = e.target && e.target.closest && e.target.closest('button'); if (!b) return;
     var t = (b.textContent || '').replace(/\s+/g, ' ').trim();
-    if (t === 'Dance' && once('dance', b)) raiseLater(.5, 'the dance accepted');
-    else if ((t === 'Open it and read it' || /\bahr-card-follow\b/.test(b.className || '') || t === 'Follow him') && once('boldcard', b)) raiseLater(.5, 'the bolder card: ' + t);
+    /* C-hall F8/F9: a picture card's text is its label PLUS its sub line ("DanceLet him lead. For now."), so the rule reads the card's own title (.ahq-cap b) */
+    var cb = b.classList && b.classList.contains('ahq-card') ? b.querySelector('.ahq-cap b') : null, lab = cb ? (cb.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    if ((t === 'Dance' || lab === 'Dance') && once('dance', b)) raiseLater(.5, 'the dance accepted');
+    else if ((t === 'Open it and read it' || lab === 'Open it' || /\bahr-card-follow\b/.test(b.className || '') || t === 'Follow him') && once('boldcard', b)) raiseLater(.5, 'the bolder card: ' + (lab || t));
     else if (b.getAttribute('data-heat') && +b.getAttribute('data-heat') >= 1 && once('bold', b)) raiseLater(.5, 'the bolder card');
   }, true);
 }

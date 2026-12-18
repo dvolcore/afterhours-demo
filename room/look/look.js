@@ -1,4 +1,4 @@
-/*ah-guard*/if(window.AHB&&AHB.id!=="202612181930-h25rabfav")throw AHB.stale("room/look/look.js");
+/*ah-guard*/if(window.AHB&&AHB.id!=="202612182000-h26polish")throw AHB.stale("room/look/look.js");
 /*ah-fresh*/
 /* After Hours, THE RECEPTION: a room you look across by dragging.
    var r = window.ahReception(host, { media, calm, sound:{on(),ctx()}, backdrop });
@@ -98,7 +98,7 @@
     root.innerHTML = '<canvas class="ahr-gl" aria-hidden="true"></canvas><div class="ahr-plainview" hidden><img alt=""><img alt=""></div><div class="ahr-drag"></div>' +
       '<div class="ahr-looks"><button data-v="stairs">Staircase</button><button data-v="desk">Desk</button><button data-v="corridor">Corridor</button></div>' +
       '<button class="ahr-hot ahr-hot-desk" aria-label="The porter’s desk" disabled></button><button class="ahr-hot ahr-hot-door" aria-label="The arched door" disabled></button>' +
-      '<h2 class="ahr-say">You’re inside.</h2><div class="ahr-cards"></div><p class="ahr-live" aria-live="polite"></p>';
+      '<h2 class="ahr-say">You’re inside.<span class="ahr-say-sub">A man in a dark coat slips out a side door.</span></h2><div class="ahr-cards"></div><p class="ahr-live" aria-live="polite"></p>';
     host.appendChild(root);
     var cv = root.querySelector('.ahr-gl'), dragEl = root.querySelector('.ahr-drag'), say = root.querySelector('.ahr-say'), cardsEl = root.querySelector('.ahr-cards'), hotDesk = root.querySelector('.ahr-hot-desk'), hotDoor = root.querySelector('.ahr-hot-door'), looks = root.querySelector('.ahr-looks'), live = root.querySelector('.ahr-live'), plainEl = root.querySelector('.ahr-plainview');
     function on(t, e, f, p) { t.addEventListener(e, f, p); offs.push(function () { t.removeEventListener(e, f, p); }); }
@@ -238,7 +238,7 @@
       } else { S.warmT = 0; S.lean *= Math.exp(-dt * 3); }
       S.warm += (S.warmT - S.warm) * (1 - Math.exp(-dt * (S.warmT > S.warm ? 3.2 : .7)));
       S.veil += (S.veilT - S.veil) * (1 - Math.exp(-dt * 6)); S.zoom += (S.zoomT - S.zoom) * (1 - Math.exp(-dt * (answered ? 2.2 : 1.1)));
-      if (!S.sayOff && S.t > 5.2) { S.sayOff = 1; say.classList.add('ahr-off'); }
+      if (!S.sayOff && S.t > 7) { S.sayOff = 1; say.classList.add('ahr-off'); }
       S.glowDoor += ((S.gone && !answered ? 1 : 0) - S.glowDoor) * (1 - Math.exp(-dt * 1.2));
       soundTick(X); if (S.plain) plainTick();
     }
@@ -292,12 +292,12 @@
     }
 
     /* ================= the answer rises out of the room ================= */
-    var CARD = { follow: { label: 'Follow him', pic: 'corridor-after.jpg', pos: '96% 37%', size: '200%' }, stay: { label: 'Stay at the desk', pic: 'desk.jpg', pos: '100% 29%', size: '143%' } };
+    var CARD = { follow: { label: 'Follow him', sub: 'Whoever he is, he’s in a hurry.', pic: 'corridor-after.jpg', pos: '96% 37%', size: '200%' }, stay: { label: 'Stay at the desk', sub: 'Be good. Hand over the envelope.', pic: 'desk.jpg', pos: '100% 29%', size: '143%' } };
     function showCards(keys) {
       if (answered || dead) return; var added = 0;
       keys.forEach(function (k) {
-        if (S.cards.indexOf(k) >= 0) return; var c = CARD[k], b = document.createElement('button'); b.className = 'ahr-card ahr-card-' + k; b.setAttribute('data-k', k);
-        b.innerHTML = '<span class="ahr-card-in"><span class="ahr-pic" style="background-image:url(' + media + c.pic + ');background-position:' + c.pos + ';background-size:' + c.size + '"></span><b>' + c.label + '</b><i></i></span>';
+        if (S.cards.indexOf(k) >= 0) return; var c = CARD[k], b = document.createElement('button'); b.className = 'ahr-card ahr-card-' + k; b.setAttribute('data-k', k); b.setAttribute('aria-label', c.label + '. ' + c.sub);
+        b.innerHTML = '<span class="ahr-card-in"><span class="ahr-pic" style="background-image:url(' + media + c.pic + ');background-position:' + c.pos + ';background-size:' + c.size + '"></span><b>' + c.label + '</b><em class="ahr-sub">' + c.sub + '</em><i></i></span>';
         b.style.animationDelay = (added * .13) + 's'; on(b, 'click', function () { choose(k); });
         if (k === 'follow') cardsEl.insertBefore(b, cardsEl.firstChild); else cardsEl.appendChild(b); S.cards.push(k); if (audio() && !calm) fx.rise(k === 'follow' ? .5 : -.5, added * .13); added++;
       });

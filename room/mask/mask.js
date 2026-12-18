@@ -1,4 +1,4 @@
-/*ah-guard*/if(window.AHB&&AHB.id!=="202612181930-h25rabfav")throw AHB.stale("room/mask/mask.js");
+/*ah-guard*/if(window.AHB&&AHB.id!=="202612182000-h26polish")throw AHB.stale("room/mask/mask.js");
 /* THE MASK: the porter's gold sunburst, in your hands.
    window.ahMask(host, opts) -> {ready: Promise<boolean>, done: Promise<'raised'>, destroy()}
    opts: {base (folder of mask.bin/json, default: this script's folder), three (url of three.ah.js if AHTHREE is not loaded),
