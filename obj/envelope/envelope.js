@@ -13,7 +13,7 @@ const SLIP = 'E. Langford. 10:30 PM. Front entrance, Langford, Shaw and Price.';
 const here = (() => { try { return new URL('.', document.currentScript.src).href; } catch (e) { return ''; } })();
 
 /* ---------------------------------------------------------------- what it is made of: one card wide = 1 */
-const EW = 1.1, EH = 1.58, FL = .54, R = .196, WY = EH / 2 - FL - .030, YB = .418, KB = .55, XA = .075, YA = -.36, TH = .0095, WH = 1.45, PR = .078, CT = .013, CH = 1.4017, SW = .92, SH = SW * 324 / 840;
+const EW = 1.60, EH = 1.10, FL = .60, R = .172, WY = EH / 2 - FL - .030, YB = .165, KB = .60, XA = .06, YA = -.20, TH = .0095, WH = 1.45, PR = .16, CT = .013, CH = 1.4017, SW = .92, SH = SW * 324 / 840;
 const Z = { card: .015, side: .030, body: .041, flap: .053 };
 
 /* ---------------------------------------------------------------- files, fetched once, kept */
@@ -129,7 +129,7 @@ if ( uKind > .5 && uKind < 1.5 ) { // the pocket: shut in by the flap, weighed o
 } else if ( uKind > 1.5 && uKind < 2.5 ) { // what lies inside sits in shade, deeper toward the pocket
   vec3 q = vO + vec3( 0., uPull, 0. ); float lipY = ${YB.toFixed(3)} - abs( q.x ) * ${KB.toFixed(3)}; occ *= mix( 1., mix( .46, 1., smoothstep( lipY - .02, lipY + .15, q.y ) ), uClosed );
 } else if ( uKind > 3.5 ) {
-  float ax = abs( vO.x ), lip = ${YB.toFixed(4)} - ( sqrt( ax * ax + .0016 ) - .04 ) * ${KB.toFixed(3)}, dl = ( vO.y - lip ) * ${(1 / Math.hypot(1, KB)).toFixed(4)}; occ *= 1. - .48 * exp( -max( dl, 0. ) / .010 ) - .14 * exp( -max( dl, 0. ) / .05 );
+  float ax = abs( vO.x ), lip = ${YB.toFixed(4)} - ( sqrt( ax * ax + .0056 ) - .075 ) * ${KB.toFixed(3)}, dl = ( vO.y - lip ) * ${(1 / Math.hypot(1, KB)).toFixed(4)}; occ *= 1. - .48 * exp( -max( dl, 0. ) / .010 ) - .14 * exp( -max( dl, 0. ) / .05 );
   float dv = ( ${(EH / 2 - FL).toFixed(4)} - vO.y + ax * ${(FL / (EW / 2)).toFixed(4)} ) * .73; occ *= 1. - .4 * uClosed * exp( -max( dv, 0. ) / .022 );
 } else if ( uKind > 2.5 ) { float dw = length( vO.xy - vec2( 0., ${WY.toFixed(4)} ) ) - ${(R * .97).toFixed(4)}; occ *= 1. - .42 * uWhole * uClosed * exp( -max( dw, 0. ) / .014 ) * step( 0., vFront ); }
 reflectedLight.indirectDiffuse *= occ; reflectedLight.indirectSpecular *= occ; reflectedLight.directDiffuse *= mix( occ, 1., .55 );
@@ -169,11 +169,11 @@ window.ahEnvelope = function (host, opts = {}) {
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .5, 12); const D = 4.4; cam.position.z = D;
 
     /* -------------------------------- light: one low warm lamp from the upper right, as in the film; the room does the rest */
-    const key = new T.DirectionalLight(new T.Color(1, .86, .68), 2.0); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 2.6; key.shadow.bias = -.0003; key.shadow.normalBias = .0012;
-    Object.assign(key.shadow.camera, { left: -1.35, right: 1.35, top: 1.5, bottom: -1.5, near: .5, far: 7 }); scene.add(key, key.target);
+    const key = new T.DirectionalLight(new T.Color(1, .93, .84), 2.0); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 2.6; key.shadow.bias = -.0003; key.shadow.normalBias = .0012;
+    Object.assign(key.shadow.camera, { left: -1.8, right: 1.8, top: 2.0, bottom: -2.0, near: .5, far: 7 }); scene.add(key, key.target);
     const room = new T.Scene(), card4 = (x, y, z, w, h, c) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ side: T.DoubleSide })); m.material.color.setRGB(...c); m.position.set(x, y, z); m.lookAt(0, 0, 0); room.add(m); trash.push(m.geometry, m.material); };
     card4(0, 0, -9, 60, 60, [.10, .075, .055]); card4(0, 0, 9, 60, 60, [.20, .155, .115]); card4(0, 9, 0, 60, 60, [.30, .24, .175]); card4(0, -9, 0, 60, 60, [.15, .095, .06]); card4(-9, 0, 0, 60, 60, [.115, .10, .095]); card4(9, 0, 0, 60, 60, [.26, .19, .125]);
-    card4(4.6, 4.8, 4.6, 4.4, 3.2, [6.2, 4.9, 3.3]); card4(-5.4, 2.6, 4.2, .7, 5, [2.3, 2.5, 2.8]); card4(1.4, 6.6, 3.2, 4.6, .34, [12, 8.6, 4.4]); card4(5.8, -1.6, 4.4, .35, 4, [7, 4.6, 2.3]); card4(-3.2, -5.6, 3.6, 3.6, .3, [3.4, 2.1, 1.1]);
+    card4(4.6, 4.8, 4.6, 4.4, 3.2, [5.8, 4.9, 3.9]); card4(-5.4, 2.6, 4.2, .7, 5, [2.3, 2.5, 2.8]); card4(1.4, 6.6, 3.2, 4.6, .34, [12, 8.6, 4.4]); card4(5.8, -1.6, 4.4, .35, 4, [7, 4.6, 2.3]); card4(-3.2, -5.6, 3.6, 3.6, .3, [3.4, 2.1, 1.1]);
     const pm = new T.PMREMGenerator(gl), env = pm.fromScene(room, .02, .1, 40); scene.environment = env.texture; scene.environmentIntensity = .95; trash.push(env, pm);
 
     /* -------------------------------- textures */
@@ -188,14 +188,14 @@ window.ahEnvelope = function (host, opts = {}) {
         s.fragmentShader = FRAG_HEAD + 'varying float vFront; uniform float uTx2, uInk, uPull, uWhole; uniform vec2 uLean;\n' + s.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (o.map ? FRAG_NORMAL : FRAG_NORMAL.replaceAll('vMapUv', 'vec2(0.)'))).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + FRAG_LIGHT); };
       m.customProgramCacheKey = () => 'ahp' + (o.map ? 1 : 0); m.u = u; return m;
     };
-    const CREAM = new T.Color().setRGB(.765, .725, .625), DEEP = new T.Color().setRGB(.72, .675, .575); // the film's cream: warm, a little yellow, never grey
-    const mBody = paper({ color: CREAM, kind: 1, trans: .12 }), mBack = paper({ color: DEEP, kind: 2, trans: .1 }), mSide = paper({ color: CREAM, kind: 4, trans: .12 }), mFlap = paper({ color: CREAM, kind: 3, trans: .42 });
+    const CREAM = new T.Color().setRGB(.736, .713, .594), DEEP = new T.Color().setRGB(.69, .662, .549); // the film's cream: warm, a little yellow, never grey
+    const mBody = paper({ color: CREAM, kind: 1, trans: .12, grain: .10 }), mBack = paper({ color: DEEP, kind: 2, trans: .1, grain: .10 }), mSide = paper({ color: CREAM, kind: 4, trans: .12, grain: .10 }), mFlap = paper({ color: CREAM, kind: 3, trans: .42, grain: .10 });
 
     /* -------------------------------- sheets of paper with two faces and an edge */
     const mesh = (g, m, cast = true, rec = true) => { const x = new T.Mesh(g, m); x.castShadow = cast; x.receiveShadow = rec; trash.push(g); return x; };
     const buf = (p, n, uv, e, i) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); if (n) g.setAttribute('normal', new T.BufferAttribute(n, 3)); if (uv) g.setAttribute('uv', new T.BufferAttribute(uv, 2)); if (e) g.setAttribute('aEdge', new T.BufferAttribute(e, 1)); if (i) g.setIndex(new T.BufferAttribute(i, 1)); return g; };
     // content pressing from inside, and the way hands have bent it
-    const swell = (x, y) => .0085 * sst(.53, .44, Math.abs(x)) * sst(.745, .62, Math.abs(y)) + .0030 * Math.sin(3.1 * x + 2.3 * y + .4) + .0022 * Math.sin(5.3 * y - 3.7 * x + 1.9) - .0007 * Math.exp(-(((x * .8 + y * .6 + .31) / .014) ** 2)) * sst(-.75, -.4, y) * sst(.1, -.1, x) + .0005 * Math.exp(-(((x * .5 - y * .86 - .30) / .012) ** 2)) * sst(.05, .3, x);
+    const swell = (x, y) => .0085 * sst(EW / 2 - .02, EW / 2 - .11, Math.abs(x)) * sst(EH / 2 - .045, EH / 2 - .17, Math.abs(y)) + .0030 * Math.sin(3.1 * x + 2.3 * y + .4) + .0022 * Math.sin(5.3 * y - 3.7 * x + 1.9) - .0007 * Math.exp(-(((x * .8 + y * .6 + .31) / .014) ** 2)) * sst(-EH / 2 + .05, -.2, y) * sst(.1, -.1, x) + .0005 * Math.exp(-(((x * .5 - y * .86 - .30) / .012) ** 2)) * sst(.05, .3, x);
     const wob = (a, b) => .0011 * Math.sin(a * 61 + b * 17) + .0008 * Math.sin(a * 149 + 2) + .0005 * Math.sin(a * 331);
     /** rest(u,v) -> [x,y]; a grid with a front, a back and four edges. */
     function sheet(nu, nv, rest, z, th, disp, us) {
@@ -216,7 +216,7 @@ window.ahEnvelope = function (host, opts = {}) {
     const backS = mesh(sheet(34, 48, (u, v) => corner((u - .5) * EW, (v - .5) * EH), 0, TH, flatd), mBack); envG.add(backS);
     // side flaps: triangles folded in from each side, their points meeting under the bottom flap
     for (const s of [-1, 1]) envG.add(mesh(sheet(16, 40, (u, v) => { const yt = EH / 2 - .004, y = mix(-EH / 2 + .02, yt, v); const inn = innerAt(y) + wob(y, s); const out = EW / 2 - (y > yt - rc ? rc - Math.sqrt(Math.max(0, rc * rc - (y - yt + rc) ** 2)) : 0) - .001; const a = mix(inn, out, u); return s > 0 ? [a, y] : [-mix(out, inn, u), y]; }, Z.side, TH, (x, y) => swell(x, y) * .9), mSide));
-    const topOf = x => { const a = Math.abs(x), sft = Math.sqrt(a * a + .0016) - .04; return YB - sft * KB + wob(x, 5); }; // the bottom flap: two straight folds meeting in a softened point
+    const topOf = x => { const a = Math.abs(x), sft = Math.sqrt(a * a + .0056) - .075; return YB - sft * KB + wob(x, 5); }; // the bottom flap: two straight folds meeting in a softened point
     const pocket = mesh(sheet(72, 44, (u, v) => { const x = (u - .5) * (EW - .012); const yt = topOf(x), yb = -EH / 2; const p = corner(x, mix(yb, yt, v)); return v < .02 ? p : [x, Math.max(p[1], mix(yb, yt, v))]; }, Z.body, TH, swell, u => .5 - .5 * Math.cos(Math.PI * mix(.06, .94, u)) / Math.cos(Math.PI * .06)), mBody); envG.add(pocket);
 
     /* -------------------------------- the flap: stiff paper on a hinge */
@@ -252,7 +252,7 @@ window.ahEnvelope = function (host, opts = {}) {
     }
 
     /* -------------------------------- the wax: crown half on the flap, bell half on the pocket */
-    const aoT = tex('wax_a'), nT = tex('wax_n'); const mWax = new T.MeshPhysicalMaterial({ color: new T.Color().setRGB(.098, .0130, .0165), roughness: .36, metalness: 0, normalMap: nT, normalMapType: 1, aoMap: aoT, aoMapIntensity: 1, clearcoat: .55, clearcoatRoughness: .3, envMapIntensity: 1.15, specularIntensity: .9 }); trash.push(mWax);
+    const aoT = tex('wax_a'), nT = tex('wax_n'); const mWax = new T.MeshPhysicalMaterial({ color: new T.Color().setRGB(.078, .0100, .0140), roughness: .36, metalness: 0, normalMap: nT, normalMapType: 1, aoMap: aoT, aoMapIntensity: 1, clearcoat: .55, clearcoatRoughness: .3, envMapIntensity: 1.15, specularIntensity: .9 }); trash.push(mWax);
     const waxLight = { uKey, uBand };
     const hook = (m, extra) => { m.onBeforeCompile = s => { Object.assign(s.uniforms, waxLight); s.vertexShader = 'varying vec3 vW;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvW = ( modelMatrix * vec4( transformed, 1. ) ).xyz;');
       s.fragmentShader = 'varying vec3 vW; uniform vec3 uKey, uBand;\n' + /float ahBand[\s\S]*?\n/.exec(FRAG_HEAD)[0] + s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
@@ -263,12 +263,13 @@ float pit = texture2D( aoMap, vAoMapUv ).r; reflectedLight.directDiffuse *= mix(
 float wr = max( 0., ( dot( normal, uKey ) + .55 ) / 1.55 ), rim = pow( 1. - max( 0., dot( normal, normalize( vViewPosition ) ) ), 2. );
 reflectedLight.directDiffuse += vec3( .050, .0040, .0050 ) * wr * wr * ( .4 + rim * 1.3 ) * bnd * ${extra};`); }; };
     hook(mWax, '1.0'); mWax.shadowSide = T.DoubleSide; const mBroken = new T.MeshStandardMaterial({ color: new T.Color().setRGB(.17, .014, .020), roughness: .62, side: T.DoubleSide }); hook(mBroken, '1.35'); trash.push(mBroken); const mUnder = new T.MeshStandardMaterial({ color: new T.Color().setRGB(.055, .006, .008), roughness: .85 }); trash.push(mUnder);
-    const waxHalf = k => { const g = new T.Group(), sc = R / 20000, V = geo[k + 'V'], n = V.length / 3, P = new Float32Array(n * 3), uv = new Float32Array(n * 2), Nn = new Float32Array(n * 3).fill(0);
-      for (let i = 0; i < n; i++) { P[i * 3] = V[i * 3] * sc; P[i * 3 + 1] = V[i * 3 + 1] * sc; P[i * 3 + 2] = V[i * 3 + 2] * sc * WH; uv[i * 2] = (V[i * 3] / 20000 / 1.12 + 1) / 2; uv[i * 2 + 1] = (V[i * 3 + 1] / 20000 / 1.12 + 1) / 2; Nn[i * 3 + 2] = 1; }
+    const bell = (v, i) => k0 === 'lo' ? (i % 3 === 0 ? v * 1.12 : i % 3 === 1 ? (v < -14500 ? -14500 + (v + 14500) * .25 : v) : v) : v; let k0 = '';
+    const waxHalf = k => { k0 = k; const g = new T.Group(), sc = R / 20000, V = geo[k + 'V'], n = V.length / 3, P = new Float32Array(n * 3), uv = new Float32Array(n * 2), Nn = new Float32Array(n * 3).fill(0);
+      for (let i = 0; i < n; i++) { P[i * 3] = bell(V[i * 3], 0) * sc; P[i * 3 + 1] = bell(V[i * 3 + 1], 1) * sc; P[i * 3 + 2] = V[i * 3 + 2] * sc * WH; uv[i * 2] = (V[i * 3] / 20000 / 1.12 + 1) / 2; uv[i * 2 + 1] = (V[i * 3 + 1] / 20000 / 1.12 + 1) / 2; Nn[i * 3 + 2] = 1; }
       const ix = new Uint16Array(geo[k + 'I']); g.add(mesh(buf(P, Nn, uv, null, ix), mWax));
       const P2 = P.slice(), N2 = new Float32Array(n * 3), ib = new Uint16Array(ix.length); for (let i = 0; i < n; i++) { P2[i * 3 + 2] = 0; N2[i * 3 + 2] = -1; } for (let i = 0; i < ix.length; i += 3) { ib[i] = ix[i]; ib[i + 1] = ix[i + 2]; ib[i + 2] = ix[i + 1]; } g.add(mesh(buf(P2, N2, null, null, ib), mUnder, false));
-      const w = geo[k + 'WV'], wp = new Float32Array(w.length); for (let i = 0; i < w.length; i++) wp[i] = w[i] * sc * (i % 3 === 2 ? WH : 1); const wg = buf(wp, null, null, null, new Uint16Array(geo[k + 'WI'])); wg.computeVertexNormals(); g.add(mesh(wg, mBroken)); return g; };
-    const tipG = new T.Group(), waxUp = opts.whole ? waxHalf('up') : null, waxLo = waxHalf('lo'); envG.add(tipG, waxLo); if (waxUp) tipG.add(waxUp); waxLo.position.set(0, WY, Z.body + TH / 2 + swell(0, WY) * 1 - .001);
+      const w = geo[k + 'WV'], wp = new Float32Array(w.length); for (let i = 0; i < w.length; i++) wp[i] = bell(w[i], i) * sc * (i % 3 === 2 ? WH : 1); const wg = buf(wp, null, null, null, new Uint16Array(geo[k + 'WI'])); wg.computeVertexNormals(); g.add(mesh(wg, mBroken)); return g; };
+    const tipG = new T.Group(), waxUp = waxHalf('up'), waxLo = waxHalf('lo'); envG.add(tipG, waxLo); if (waxUp) tipG.add(waxUp); waxLo.position.set(0, WY, Z.body + TH / 2 + swell(0, WY) * 1 - .001);
 
     /* bits: the last bridge of wax, then crumbs; torn fibres where it let go of the paper */
     const chunk = () => { const P = [], n = 7, a = []; for (let i = 0; i < n; i++) { const t = i / n * 6.283; a.push([Math.cos(t) * rnd(.6, 1.1), Math.sin(t) * rnd(.6, 1.1), rnd(-.2, .2)]); } const tp = [rnd(-.2, .2), rnd(-.2, .2), rnd(.45, .7)], bt = [0, 0, -.5]; for (let i = 0; i < n; i++) { const q = a[(i + 1) % n]; P.push(...a[i], ...q, ...tp, ...q, ...a[i], ...bt); } const g = buf(new Float32Array(P)); g.computeVertexNormals(); return g; };
@@ -282,7 +283,7 @@ reflectedLight.directDiffuse += vec3( .050, .0040, .0050 ) * wr * wr * ( .4 + ri
     const hair = (paths, w) => { const P = [], I = []; for (const p of paths) for (let i = 0; i < p.length; i++) { const a = p[Math.max(0, i - 1)], c = p[Math.min(p.length - 1, i + 1)], l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, nx = -(c[1] - a[1]) / l * w, ny = (c[0] - a[0]) / l * w, b = P.length / 3; P.push(p[i][0] + nx, p[i][1] + ny, p[i][2], p[i][0] - nx, p[i][1] - ny, p[i][2]); if (i) I.push(b - 2, b - 1, b, b, b - 1, b + 1); } const g = buf(new Float32Array(P), null, null, null, new Uint16Array(I)); g.computeVertexNormals(); return g; };
     const scar = []; for (const [h0, a, z] of [[.46, -.74, .0012], [.56, -.50, .0022], [.50, .02, .0017], [.64, .16, .001]]) { const p = []; let y = h0; for (let x = a; x < a + rnd(.55, .85) && x < .80; x += rnd(.022, .06)) { y += rnd(-.055, .055) + (h0 - y) * .25; p.push([x * R, WY + y * R, Z.body + TH / 2 + swell(x * R, WY + y * R) + z]); } scar.push(p); }
     const scarM = mesh(hair(scar, .0011), mFib, true, true); envG.add(scarM);
-    const fib = []; for (let i = 0; i < 60; i++) { const e = i % 3, t = Math.random(); let x, y, z, ax; if (e === 0) { x = rnd(-.36, .36); y = topOf(x); z = Z.body; ax = 1.57; } else { const s = rnd(-1, 1) > 0 ? 1 : -1; y = rnd(.42, .74); x = s * innerAt(y); z = Z.side; ax = s > 0 ? 2.6 : .5; } const p = [], L = rnd(.005, .014), b = rnd(-1.6, 1.6); let a = ax + rnd(-.8, .8); for (let j = 0; j < 4; j++) { p.push([x, y, z + swell(x, y) + j * .0006]); x += Math.cos(a) * L / 3; y += Math.sin(a) * L / 3; a += b / 3; } fib.push(p); }
+    const fib = []; for (let i = 0; i < 60; i++) { const e = i % 3, t = Math.random(); let x, y, z, ax; if (e === 0) { x = rnd(-.62, .62); y = topOf(x); z = Z.body; ax = 1.57; } else { const s = rnd(-1, 1) > 0 ? 1 : -1; y = rnd(.12, .50); x = s * innerAt(y); z = Z.side; ax = s > 0 ? 2.6 : .5; } const p = [], L = rnd(.005, .014), b = rnd(-1.6, 1.6); let a = ax + rnd(-.8, .8); for (let j = 0; j < 4; j++) { p.push([x, y, z + swell(x, y) + j * .0006]); x += Math.cos(a) * L / 3; y += Math.sin(a) * L / 3; a += b / 3; } fib.push(p); }
     envG.add(mesh(hair(fib, .00042), mFib, false, true));
 
     /* -------------------------------- the invitation: thick, torn at the edge, printed under pressure */
@@ -312,7 +313,7 @@ reflectedLight.directDiffuse += vec3( .050, .0040, .0050 ) * wr * wr * ( .4 + ri
       slipG.add(mesh(g, paper({ map: tex('slip', 1), print: tex('slip_p'), pw: 1260, ph: 486, rough: .84, trans: .1, grain: .5, tile: 1.9, ink: .7, color: new T.Color(1, .975, .93) }))); }
 
     /* dust in the lamp */
-    const MN = 46, mp = new Float32Array(MN * 3), ms = new Float32Array(MN); for (let i = 0; i < MN; i++) { mp[i * 3] = rnd(-1.3, 1.3); mp[i * 3 + 1] = rnd(-1.6, 1.6); mp[i * 3 + 2] = rnd(-.8, 1.3); ms[i] = Math.random(); }
+    const MN = 46, mp = new Float32Array(MN * 3), ms = new Float32Array(MN); for (let i = 0; i < MN; i++) { mp[i * 3] = rnd(-1.6, 1.6); mp[i * 3 + 1] = rnd(-1.6, 1.6); mp[i * 3 + 2] = rnd(-.8, 1.3); ms[i] = Math.random(); }
     const mg = new T.BufferGeometry(); mg.setAttribute('position', new T.BufferAttribute(mp, 3)); mg.setAttribute('seed', new T.BufferAttribute(ms, 1)); const mm = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { t: uT, px: { value: 2 }, uBand }, vertexShader: `attribute float seed; uniform float t, px; uniform vec3 uBand; varying float a; void main(){ vec3 p = position; p.x += sin( t * .13 + seed * 40. ) * .18; p.y = mod( p.y + t * ( .012 + seed * .02 ) + 1.6, 3.2 ) - 1.6; float c = dot( p.xy, vec2( .82, .57 ) ) - uBand.x; a = ( .08 + .6 * exp( -c * c * 2.2 ) ) * ( .5 + .5 * sin( t * ( .6 + seed ) + seed * 30. ) ) * .42; vec4 q = modelViewMatrix * vec4( p, 1. ); gl_Position = projectionMatrix * q; gl_PointSize = px * ( 1. + seed * 2.1 ) * ( 4.4 / -q.z ) * ( 1. + max( 0., p.z ) * 1.3 ); }`, fragmentShader: `varying float a; void main(){ float d = length( gl_PointCoord - .5 ); gl_FragColor = vec4( vec3( 1., .80, .52 ) * a * smoothstep( .5, .05, d ), 0. ); }` });
     const dust = new T.Points(mg, mm); dust.frustumCulled = false; scene.add(dust); trash.push(mg, mm);
 
@@ -325,12 +326,12 @@ reflectedLight.directDiffuse += vec3( .050, .0040, .0050 ) * wr * wr * ( .4 + ri
     const fit = (w, h, m = .965) => Math.min(area.w * m / w, area.h * m / h);
     // where the hand wants it: position, lean, size
     const pose = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 1 }, vel = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 0 }, aim = { ...pose };
-    const set = { closed: () => ({ x: 0, y: area.cy + .015, z: 0, rx: -.10, ry: -.07, rz: -.115, s: fit(1.33, 1.76) }), open: () => { const s = fit(1.20, 2.08, 1); return { x: 0, y: area.cy - .235 * s, z: 0, rx: -.07, ry: -.05, rz: -.06, s }; }, drawn: () => { const s = fit(1.14, 1.9, 1); return { x: 0, y: area.cy - .62 * s, z: 0, rx: -.05, ry: -.03, rz: -.03, s }; }, card: () => ({ x: 0, y: area.cy, z: 0, rx: -.06, ry: .085, rz: -.018, s: fit(1, CH, .93) }), slip: () => { const s = Math.min(area.w * .90 / SW, 1.25); return { x: 0, y: area.cy + .10, z: 0, rx: -.05, ry: .07, rz: -.035, s }; } }; // held things never face you dead flat
+    const set = { closed: () => ({ x: 0, y: area.cy, z: 0, rx: -.10, ry: -.07, rz: -.05, s: fit(1.76, 1.32) }), open: () => { const s = fit(1.74, 1.76, 1); return { x: 0, y: area.cy - .30 * s, z: 0, rx: -.07, ry: -.05, rz: -.045, s }; }, drawn: () => { const s = fit(1.72, 2.72, 1); return { x: 0, y: area.cy - .75 * s, z: 0, rx: -.05, ry: -.03, rz: -.03, s }; }, card: () => ({ x: 0, y: area.cy, z: 0, rx: -.06, ry: .085, rz: -.018, s: fit(1, CH, .90) }), slip: () => { const s = Math.min(area.w * .90 / SW, 1.25); return { x: 0, y: area.cy + .10, z: 0, rx: -.05, ry: .07, rz: -.035, s }; } }; // held things never face you dead flat
     let stiff = 70, damp = 15; const go = p => Object.assign(aim, p);
 
     /* ---------------------------------------------------------------- what can happen to it */
     const sealed = !!opts.sealed, OPEN = 'The envelope is open, the wax broken. The invitation is inside.'; let grade = 1, stage = 'envelope'; let mode = 'arrive', hurry = 1, clock = 0, last = 0, lean = { x: 0, y: 0, tx: 0, ty: 0 }, still = 0;
-    let th = .085, thV = 0, thTo = null, q = 0, qV = 0, bow = 0, bowTo = 0, bowV = 0, snapped = false, kick = 0;
+    let cardHide = 0, th = .085, thV = 0, thTo = null, q = 0, qV = 0, bow = 0, bowTo = 0, bowV = 0, snapped = false, kick = 0;
     let pull = PR, pullTo = null, pullV = 0, freeT = -1, ang = 0, angV = 0, angTo = null, seenBack = false, slipT = -1, shown = 'front', behind = null, arriveT = 0, lastCrumb = 0;
     const THO = 3.32, tweens = []; const run = (ms, f, e = ease) => new Promise(r => tweens.push({ t: 0, d: ms / 1000, f, e, r }));
     const say = t => { live.textContent = t; grab.setAttribute('aria-label', t); };
@@ -351,9 +352,9 @@ reflectedLight.directDiffuse += vec3( .050, .0040, .0050 ) * wr * wr * ( .4 + ri
     const turn = d => { if (mode !== 'card') return; snd.turn(); angTo = (Math.round((angTo ?? ang) / Math.PI) + d) * Math.PI; face(); };
     const showSlip = () => { if (mode !== 'card') return; mode = 'slip'; stage = 'slip'; buttons(); angTo = Math.round(ang / Math.PI) * Math.PI; snd.slip(); slipG.visible = true; slipT = 0; go(set.slip()); stiff = 52; damp = 13; say(SLIP); run(620, v => { slipT = v; }, t => t).then(() => { snd.turn(.4); }); run(900, () => {}).then(lastWords); };
     // where it sits in her hands in the film's last frame (2-seal-last: 62% across, 76% down, a little over a third of the picture wide, nearly edge on)
-    const hands = (w0) => { let fx = .62, fy = .758, fs = .33 * Math.min(W, H * 9 / 16) / (w0 * U); const b = opts.backdrop?.getBoundingClientRect?.(), hr = host.getBoundingClientRect();
-      if (b?.width) { let bw = b.width, bh = b.height; if (bw / bh > 9 / 16) bw = bh * 9 / 16; else bh = bw * 16 / 9; const bx = b.left + (b.width - bw) / 2 - hr.left, by = b.top + (b.height - bh) / 2 - hr.top; fx = (bx + bw * .62) / W; fy = (by + bh * .758) / H; fs = bw * .33 / (w0 * U); }
-      return { x: (fx - .5) * W / U, y: (.5 - fy) * H / U, z: 0, rx: -1.40, ry: .10, rz: .19, s: fs }; };
+    const hands = (w0) => { let fx = .62, fy = .768, fs = .33 * Math.min(W, H * 9 / 16) / (w0 * U); const b = opts.backdrop?.getBoundingClientRect?.(), hr = host.getBoundingClientRect();
+      if (b?.width) { let bw = b.width, bh = b.height; if (bw / bh > 9 / 16) bw = bh * 9 / 16; else bh = bw * 16 / 9; const bx = b.left + (b.width - bw) / 2 - hr.left, by = b.top + (b.height - bh) / 2 - hr.top; fx = (bx + bw * .62) / W; fy = (by + bh * .768) / H; fs = bw * .33 / (w0 * U); }
+      return { x: (fx - .5) * W / U, y: (.5 - fy) * H / U, z: 0, rx: -1.48, ry: Math.PI + .05, rz: .16, s: fs }; };
     const lastWords = async () => {
       const t = 'A car, tonight. In her boss’s name.', o = ['Don’t shred it'];
       const had = ours(), hand = () => { if (had && ours() && !dead) (root.querySelector('.deal button, .ask button, .last button') || [...document.querySelectorAll('.ask button, .deal button')].filter(b => b.offsetParent).pop())?.focus({ preventScroll: true }); }; // the page may draw its choice outside the object
@@ -406,7 +407,7 @@ reflectedLight.directDiffuse += vec3( .050, .0040, .0050 ) * wr * wr * ( .4 + ri
       }
       if (mode === 'out' || mode === 'drawing' || mode === 'open') { const v = Math.abs(pull - (step.p ?? pull)) / Math.max(dt, .001); step.p = pull; snd.slide(v); }
       if (mode === 'drawing' || mode === 'out') { const lim = (H / 2 - area.top - 20) / U - (.705 + pull) * pose.s; aim.y = Math.min(set.open().y, lim - .02); if (pose.y > lim) { pose.y = lim; vel.y = Math.min(vel.y, 0); } }
-      if (freeT >= 0) freeT += dt; kick *= Math.exp(-dt * 11); fState = { th, q, bow }; shapeFlap();
+      if (freeT >= 0) freeT += dt; kick *= Math.exp(-dt * 11); fState = { th, q, bow }; shapeFlap(); waxUp.visible = !!opts.whole || th < 1.2 || Math.cos(pose.ry) < .2; // the crown half rides on the far side of the lifted flap: it shows while the envelope is turned away, as in the film, and not once it faces you
       lean.x += (lean.tx - lean.x) * Math.min(1, dt * 6); lean.y += (lean.ty - lean.y) * Math.min(1, dt * 6);
       const read = mode === 'card' || mode === 'slip' ? .42 : 1, a = clock;
       const dx = (Math.sin(a * .83) * .020 + Math.sin(a * .37 + 1) * .022) * read, dy = (Math.sin(a * .61 + 2) * .024 + Math.sin(a * 1.07) * .009) * read;
@@ -416,7 +417,7 @@ reflectedLight.directDiffuse += vec3( .050, .0040, .0050 ) * wr * wr * ( .4 + ri
       const f = Math.max(0, freeT), fz = Math.min(f, 1), fe = fz * fz; envG.position.set(-.05 * fz, -fe * 4.6, -.55 * Math.min(1, fz * 3)); envG.rotation.set(-fz * .9, 0, -fz * .55); envG.visible = f < .95; uClosed.value = clamp(1 - (th - .1) * 1.4, 0, 1); // once it is out of sight it stops falling
       // the card: inside, coming out, in the hand, then gone to show what was behind it
       open1.value = clamp(1 - (pull - .9) * 3, 0, 1); uPull.value = pull; const k = freeT >= 0 ? out3(clamp(f / .55, 0, 1)) : 0, pulled = Math.sin(Math.PI * clamp(pull / 1.3, 0, 1));
-      const sl = slipT > 0 ? slipT : 0, away = sl * sl; cardG.position.set(away * .35, mix(pull, 0, k) - away * 3.4 + Math.sin(Math.min(1, sl * 2.2) * Math.PI) * .05, mix(Z.card, .03, k) - Math.abs(Math.sin(ang)) * .34 * k + Math.sin(sl * Math.PI) * .16); cardG.rotation.set(-pulled * .015 * (1 - k) + away * .9, ang, -away * .42); cardG.visible = sl < .995;
+      const sl = slipT > 0 ? slipT : 0, away = sl * sl; cardG.position.set(away * .35, mix(pull, 0, k) - away * 3.4 + Math.sin(Math.min(1, sl * 2.2) * Math.PI) * .05, mix(Z.card, .03, k) - Math.abs(Math.sin(ang)) * .34 * k + Math.sin(sl * Math.PI) * .16); cardG.rotation.set(-pulled * .015 * (1 - k) + away * .9, ang, -away * .42); cardG.visible = sl < .995 && !(cardHide > clock) && (th > .9 || freeT >= 0);
       // nothing of it goes up under the top bar: find its highest corner on screen and let the whole thing ride lower by that much
       // only what can be seen counts (a part inside a hidden group is not seen), and only points in front of the lens: one behind it projects upside down and far away
       if (mode !== 'arrive' && mode !== 'still' && mode !== 'leaving') { rig.updateMatrixWorld(true); cam.updateMatrixWorld(); let hi = 1e9; const see = (g, x, y, z) => { for (let o = g; o && o !== scene; o = o.parent) if (!o.visible) return; hv.set(x, y, z); g.localToWorld(hv); hw.copy(hv).applyMatrix4(cam.matrixWorldInverse); if (!(hw.z < -cam.near)) return; hv.project(cam); const yy = (1 - hv.y) / 2 * H; if (Number.isFinite(yy)) hi = Math.min(hi, yy); };
@@ -433,7 +434,7 @@ reflectedLight.directDiffuse += vec3( .050, .0040, .0050 ) * wr * wr * ( .4 + ri
     /* resolution gives way before the frames do */
     let slow = 0, cnt = 0, warm = 0, drops = 0; const pace = ms => { if (++warm < 24) return; if (ms > 21) slow++; if (++cnt < 48) return; const bad = slow > 16; slow = cnt = 0; // one hitch is not a slow phone: a third of the frames late is
       if (bad && pr > 1) { drops++; pr = Math.max(1, pr * .8); if (key.shadow.mapSize.x > 1024) { key.shadow.mapSize.set(1024, 1024); key.shadow.map?.dispose(); key.shadow.map = null; } size(); } };
-    const frame = t => { raf = 0; if (dead) return; const ms = last ? t - last : 16; last = t; if (ms < 200) pace(ms); step(Math.min(.04, ms / 1000) * hurry); gl.toneMappingExposure = mix(.6, 1, grade); if (hurry > 1 && !tweens.length && mode !== 'arrive') hurry = 1; gl.render(scene, cam); if (!document.hidden) raf = requestAnimationFrame(frame); };
+    const frame = t => { raf = 0; if (dead) return; const ms = last ? t - last : 16; last = t; if (ms < 200) pace(ms); step(Math.min(.04, ms / 1000) * hurry); gl.toneMappingExposure = mix(.30, 1, grade); if (hurry > 1 && !tweens.length && mode !== 'arrive') hurry = 1; gl.render(scene, cam); if (!document.hidden) raf = requestAnimationFrame(frame); };
     on(document, 'visibilitychange', () => { last = 0; if (!document.hidden && !raf && !dead && !opts.manual) raf = requestAnimationFrame(frame); else if (document.hidden) snd.slide(0); });
 
     /* ---------------------------------------------------------------- it arrives: the film falls out of focus, and what she held is in your hand */
@@ -446,10 +447,10 @@ reflectedLight.directDiffuse += vec3( .050, .0040, .0050 ) * wr * wr * ( .4 + ri
       // the film goes soft and dark first; then what she held rises out of her hands, in her light, and only then is lit like the thing in your hand
       void root.offsetWidth; bgs.forEach((c, i) => { c.style.transition = 'opacity .34s linear'; setTimeout(() => c.classList.add('on'), 16 + i * 90); }); dk.style.transition = 'opacity .55s linear'; setTimeout(() => dk.classList.add('on'), 16);
       canvas.style.transition = 'opacity .5s cubic-bezier(.3,0,.4,1) .32s'; void root.offsetWidth; requestAnimationFrame(() => { if (!dead) canvas.classList.add('on'); }); snd.arrive();
-      const from = hands(EW), to = sealed ? set.closed() : set.open(); Object.assign(pose, from); Object.assign(aim, to); grade = 0; run(1400, v => { grade = v; }, t => t * t * (3 - 2 * t));
+      const from = hands(EW), to = sealed ? set.closed() : set.open(); Object.assign(pose, from); if (!sealed) cardHide = clock + .52; Object.assign(aim, to); grade = 0; run(1400, v => { grade = v; }, t => t * t * (3 - 2 * t));
       const io = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, late = t => { const c = 1.1, u = clamp(t, 0, 1) - 1; return 1 + (c + 1) * u * u * u + c * u * u; };
-      // it leaves her hands slowly, comes up to you, and only then turns its face to you and settles
-      run(1250, v => { const e = io(Math.min(1, v * 1.08)), tw = late((v - .2) / .8); pose.x = mix(from.x, to.x, e); pose.y = mix(from.y, to.y, e) + Math.sin(e * Math.PI) * .06; pose.s = mix(from.s, to.s, e); pose.z = Math.sin(e * Math.PI) * .2; pose.rx = mix(from.rx, to.rx, tw); pose.ry = mix(from.ry, to.ry, tw); pose.rz = mix(from.rz, to.rz, tw); }, t => t)
+      // it leaves her hands slowly: first it turns over while still edge on (a thin sheet, always the wide way round), then it tips up to face you and settles
+      run(1250, v => { const e = io(Math.min(1, v * 1.08)), tw = late((v - .26) / .74), ty = ease(clamp(v / .30, 0, 1)); pose.x = mix(from.x, to.x, e); pose.y = mix(from.y, to.y, e) + Math.sin(e * Math.PI) * .06; pose.s = mix(from.s, to.s, e); pose.z = Math.sin(e * Math.PI) * .2; pose.rx = mix(from.rx, to.rx, tw); pose.ry = mix(from.ry, to.ry, ty); pose.rz = mix(from.rz, to.rz, tw); }, t => t)
         .then(() => { Object.assign(pose, to); for (const k in vel) vel[k] = 0; if (sealed) mode = 'closed'; else { mode = 'open'; say(OPEN); } });
       setTimeout(() => { if (dead) return; if (sealed && (mode === 'arrive' || mode === 'closed')) { openBtn.onclick = () => { if (mode === 'arrive') { hurry = 4; tweens.forEach(w => w.t = w.d); step(.001); Promise.resolve().then(openFlap); } else openFlap(); }; buttons(openBtn); } else if (!sealed && (mode === 'arrive' || mode === 'open')) buttons(takeBtn); }, 620);
       say(sealed ? 'A cream envelope. Its wax seal is cracked, and one half still holds.' : OPEN);
@@ -459,7 +460,10 @@ reflectedLight.directDiffuse += vec3( .050, .0040, .0050 ) * wr * wr * ( .4 + ri
     if (performance.now() - t00 > limit) { destroy(); return; } // drawn too late: the caller has already been told no
     started = true; clearTimeout(giveUp);
     stageOf = () => stage;
-    api._ = { scene, rig, cam, key, pose, aim, set, step, gl, mats: { mWax, mBody, mFlap, mFront }, get mode() { return mode; }, get stage() { return stage; }, get pr() { return pr; }, get pull() { return pull; }, get drops() { return drops; }, state: s => { if ('th' in s) { snapped = true; bridge.visible = bridge2.visible = false; thTo = th = s.th; thV = 0; } if ('pull' in s) pull = s.pull; if ('ang' in s) ang = angTo = s.ang; if ('bow' in s) bow = s.bow; if ('mode' in s) mode = s.mode; if (s.free) { freeT = 1; mode = 'card'; } if (s.still) { mode = 'still'; } }, render: () => gl.render(scene, cam) };
+    api._ = { bounds: () => { // where everything that can be seen sits on the screen, in css px (a check for the size tests, not used by the page)
+      rig.updateMatrixWorld(true); cam.updateMatrixWorld(); const b = [1e9, 1e9, -1e9, -1e9], v = new T.Vector3(), add = (g, x, y, z) => { for (let o = g; o && o !== scene; o = o.parent) if (!o.visible) return; v.set(x, y, z); g.localToWorld(v); v.project(cam); const X = (v.x + 1) / 2 * W, Y = (1 - v.y) / 2 * H; b[0] = Math.min(b[0], X); b[1] = Math.min(b[1], Y); b[2] = Math.max(b[2], X); b[3] = Math.max(b[3], Y); };
+      for (const x of [-EW / 2, EW / 2]) for (const y of [-EH / 2, EH / 2]) add(envG, x, y, 0); const pa = fl.g.attributes.position.array; for (let i = 0; i < fl.n; i += 5) add(envG, pa[i * 3], pa[i * 3 + 1], pa[i * 3 + 2]);
+      for (const x of [-.5, .5]) for (const y of [-CH / 2, CH / 2]) add(cardG, x, y, 0); if (slipG.visible) for (const x of [-SW / 2, SW / 2]) for (const y of [-SH / 2, SH / 2]) add(slipG, x, y, 0); return b.map(Math.round); }, hands, scene, rig, cam, key, pose, aim, set, step, gl, mats: { mWax, mBody, mFlap, mFront }, get mode() { return mode; }, get stage() { return stage; }, get pr() { return pr; }, get pull() { return pull; }, get drops() { return drops; }, state: s => { if ('th' in s) { snapped = true; bridge.visible = bridge2.visible = false; thTo = th = s.th; thV = 0; } if ('pull' in s) pull = s.pull; if ('ang' in s) ang = angTo = s.ang; if ('bow' in s) bow = s.bow; if (s.hideCard) cardHide = 1e9; if ('mode' in s) mode = s.mode; if (s.free) { freeT = 1; mode = 'card'; } if (s.still) { mode = 'still'; } }, render: () => gl.render(scene, cam) };
     if (opts.manual) { canvas.classList.add('on'); dk.classList.add('on'); bgs.forEach(c => c.classList.add('on')); mode = 'still'; } else { arrive(); raf = requestAnimationFrame(frame); }
     if (!opts.manual) grab.focus({ preventScroll: true }); on(root, 'keydown', () => root.classList.add('keys'), { capture: true }); on(root, 'pointerdown', () => root.classList.remove('keys'), { capture: true }); readyR(true);
   }
