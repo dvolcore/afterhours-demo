@@ -146,6 +146,17 @@
 .ahh-go{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);min-width:176px;min-height:48px;padding:0 30px;border-radius:24px;pointer-events:auto;font:600 14px/1 Manrope,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f7f4ef;background:linear-gradient(180deg,#8c1228,#5d0c1c);border:1px solid rgba(245,223,172,.55);box-shadow:0 8px 22px rgba(0,0,0,.55),0 0 22px rgba(216,59,77,.25),inset 0 1px 0 rgba(245,223,172,.3);animation:ahh-in .5s cubic-bezier(.2,.7,.2,1) both}
 .ahh-go:active{transform:translateX(-50%) translateY(2px)}
 .ahh.calm .ahh-fav *,.ahh.calm .ahh-fav{transition:none!important;animation:none!important}
+/* FAVORS-READABLE: very short screens (320x454): the picture is a little smaller so the longest line, the dots and Go on all fit with no scroll */
+@media (max-height:520px){
+.ahh-fin{padding-top:calc(58px + env(safe-area-inset-top))}
+.ahh .ahh-art,.ahh.tight .ahh-art{height:168px}
+.ahh .ahh-doorwrap,.ahh.tight .ahh-doorwrap{width:56px;margin-left:-28px}
+.ahh-frows{gap:6px}
+.ahh-frow{min-height:40px;padding:3px 12px}
+.ahh-x{width:22px;height:22px}
+.ahh-ft{margin-top:10px}
+.ahh-fdots{margin-top:8px}
+}
 .ahh.calm .ahh-fa .ahh-x.lit path,.ahh.calm .ahh-fb .ahh-x.lit path{stroke-dasharray:none!important}
 .ahh.calm .ahh-coin{transform:rotateY(540deg)!important}
 
@@ -155,3 +166,4 @@
 .ahh.tight .ahh-line{min-height:44px;padding-top:4px;padding-bottom:4px;font-size:18px}
 .ahh.tight .ahh-ans{font-size:18px;margin-top:6px}
 .ahh.tight .ahh-close{margin-top:8px;font-size:11.5px}
+/* FAVORS-READABLE */

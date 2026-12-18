@@ -1,4 +1,4 @@
-/*ah-guard*/if(window.AHB&&AHB.id!=="202612181830-h24fresh")throw AHB.stale("room/look/look.js");
+/*ah-guard*/if(window.AHB&&AHB.id!=="202612181930-h25rabfav")throw AHB.stale("room/look/look.js");
 /*ah-fresh*/
 /* After Hours, THE RECEPTION: a room you look across by dragging.
    var r = window.ahReception(host, { media, calm, sound:{on(),ctx()}, backdrop });

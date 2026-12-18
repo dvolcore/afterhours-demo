@@ -175,7 +175,7 @@
     if (n === '2-seal') { filmEl.classList.add('mo-xf'); setTimeout(function () { filmEl.classList.remove('mo-xf') }, 1500) } /* wax -> seal film: the held frame and the film trade places over 420 ms, not in one frame */
     var fromDoor = frontEl && !frontEl.isConnected; if (fromDoor) frontEl = null;
     var car = (n === 'g-car' && !CALM), r, dh = null;
-    if (fromDoor) { try { dh = door() } catch (e) { dh = null } }
+    if (fromDoor) { try { dh = (window.ahFall && ahFall.took()) ? { fade: function () {} } : door() } catch (e) { dh = null } }
     if (car) {
       var wash = mk('mo-wash'), wh = reg(wash, 4600); an(wh, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: 'forwards' });
       try { rainStart() } catch (e) {} snd('rain'); if (theCard) { kill(theCard); theCard = null }

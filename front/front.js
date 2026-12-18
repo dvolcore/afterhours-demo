@@ -636,6 +636,7 @@
       waxState('fd-glow'); fx.join();
       await new Promise(function (r) { on($('[data-go]', s), 'click', r, { once: true }); });
       $('[data-go]', s).disabled = true;
+      /*ah-fall*/ if (window.ahFall) { try { await window.ahFall.begin({ box: box, root: root, wax: wax, calm: calm }); } catch (e) { console.error('fall', e); } }
     }
 
     function cleanup() {

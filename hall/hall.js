@@ -1,4 +1,4 @@
-/*ah-guard*/if(window.AHB&&AHB.id!=="202612181830-h24fresh")throw AHB.stale("hall/hall.js");
+/*ah-guard*/if(window.AHB&&AHB.id!=="202612181930-h25rabfav")throw AHB.stale("hall/hall.js");
 /*ah-fresh*/
 /* THE GREAT HALL: Belladonna's address, the next big point of the night.
    window.ahHall.run(host, opts) -> Promise<{eyes: 0|1|2}>   (eyes: 0 the man who came in alone, 1 the stranger from the side door, 2 Belladonna)
@@ -13,7 +13,8 @@
       Both are read from the film's own clock, so a pause holds them too. Nothing else is laid over the speech.
    2b. At 40.95 s, on the cutaway to the listening couple, the film is held (dimmed) and the favors are explained in three beats built on one screen
        (a gilt seal turns over; two rows of struck marks, hers lit to window.ahNight.stakes or XXX, the other under wax; the marks above the lower
-       row glow and a door in the dark opens a hand's width). A tap brings the next beat; "Go on" resumes the film from the exact frame.
+       row glow and a door in the dark opens a hand's width). FAVORS-READABLE: each beat moves on by itself at its reading floor (3 s + 0.3 s a word: 9, 9, 7.5 s); a tap, Enter, Space or Right
+       moves it on sooner once it has been up 1.2 s. "Go on" shows after the last floor (or a quick tap) and alone resumes the film from the exact frame.
    3. on the held last picture: "And yours?" and three places her eyes can go. One line of story each, then the players lift their bows.
    The element that holds it carries data-score="none" from the doors until the film's final chord: the game's score stays silent under her.
    ahHall.log lists what happened and when (film seconds), for tests. */
@@ -278,19 +279,23 @@
         const tapB = fav.querySelector('.ahh-ftap'), goB = fav.querySelector('.ahh-go'), art = fav.querySelector('.ahh-art');
         let hurry = null; const wait = ms => new Promise(r => { const t = setTimeout(r, ms); hurry = () => { clearTimeout(t); r(); }; });
         tapB.onclick = () => hurry && hurry();
-        on(window, 'keydown', e => { if (faving && goB.hidden && /^(Enter| |ArrowRight)$/.test(e.key) && e.target.tagName !== 'BUTTON') { e.preventDefault(); hurry && hurry(); } });
+        let at = Infinity; const GUARD = 1200;      /* FAVORS-READABLE: a beat can be moved on by touch or key only once it has been up GUARD ms (Skip, if present, goes through hurry itself) */
+        on(window, 'keydown', e => { if (faving && goB.hidden && /^(Enter| |ArrowRight)$/.test(e.key) && e.target.tagName !== 'BUTTON') { e.preventDefault(); if (performance.now() - at >= GUARD) hurry && hurry(); } });
         await sleep(calm ? 0 : 550);
-        const beats = [4400, 5000, calm ? 1500 : 2000];
+        /* FAVORS-READABLE: the time each beat stays = its reading floor, 3 s + 0.3 s per word (both halves of the line); the timer is the only way a reader who never taps gets on */
+        const FLOOR = FAV.map(l => 3 + .3 * l.join(' ').trim().split(/\s+/).length), beats = FLOOR.map(f => Math.round(f * 1000));
+        tapB.onclick = () => { if (performance.now() - at >= GUARD) hurry && hurry(); };
         for (let b = 1; b <= 3; b++) {
           if (ended || dead) return;
           fav.dataset.b = b; note('fav-beat', { b, t: +frozen.toFixed(3) }); say(FAV[b - 1].join(' '));
+          at = performance.now(); note('fav-floor', { b, floor: +FLOOR[b - 1].toFixed(2) });
           if (b === 1) snd.seal();
           if (b === 2) setTimeout(() => { if (!ended) snd.pick(); }, 700);
           if (b === 3) { setTimeout(() => { if (!ended) snd.crack(); }, 100); setTimeout(() => { if (!ended) snd.ajar(); }, 900); }
           await wait(beats[b - 1]);
         }
         if (ended || dead) return;
-        tapB.hidden = true; goB.hidden = false; fav.classList.add('ready'); note('fav-ready'); if (keys) goB.focus({ preventScroll: true });
+        tapB.hidden = true; goB.hidden = false; fav.classList.add('ready'); note('fav-ready', { after: +((performance.now() - at) / 1000).toFixed(2) }); if (keys) goB.focus({ preventScroll: true });
         await Promise.race([new Promise(r => { goB.onclick = r; }), filmDone]);
         if (ended || dead) return;
         note('favors-go', { t: +v.currentTime.toFixed(3), held: +frozen.toFixed(3) }); snd.pick();

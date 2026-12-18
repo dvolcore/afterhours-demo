@@ -1,0 +1,6 @@
+/* After Hours: the fall. Installed as rabbit/rabbit.css by apply.py. Below the sound button and the meter, above the films and the front door's layer. */
+#ah-fall{position:absolute;inset:0;z-index:8;overflow:hidden;background:#08090b;pointer-events:auto;touch-action:none;contain:layout paint size;-webkit-user-select:none;user-select:none}
+#ah-fall canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#ah-fall .af-land{position:absolute;object-fit:contain;display:none;opacity:1}
+#ah-fall .af-veil{position:absolute;inset:0;background:#08090b;opacity:0}
+#ah-fall.af-calm .af-land{display:block;opacity:0}
