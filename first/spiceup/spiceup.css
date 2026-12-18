@@ -1,0 +1,50 @@
+/* After Hours: the spice level-up. Shake, flame, then it grows into a wax crest and flies home into the meter.
+   Materials: oxblood wax, gilt, black lacquer, fire. Only transform and opacity move; one canvas for fire (made by spiceup.js).
+   Palette = the house palette (meter.css): black #08090b, oxblood #8c1228, ruby #d83b4d, gilt #caaa67/#e0c17f/#f5dfac. */
+
+/* ---- the meter: the level-up owns its rise (the meter's own flare and rise animations are muted, its pip pop stays) ---- */
+#ah-spice.su-owned .ahs-b{animation:none!important}
+#ah-spice.su-owned .ahs-b::after{animation:none!important;opacity:0!important}
+#ah-spice.su-owned{transition:opacity .5s ease,top .5s cubic-bezier(.2,.8,.2,1),left .5s cubic-bezier(.2,.8,.2,1),transform .5s cubic-bezier(.2,.8,.2,1)}
+#ah-spice.su-owned.su-live{transition:top .5s cubic-bezier(.2,.8,.2,1),left .5s cubic-bezier(.2,.8,.2,1)}
+#ah-spice.su-live .ahs-b,#ah-spice.su-swollen .ahs-b{pointer-events:none}
+#ah-spice .su-mf{position:absolute;inset:-16px -20px;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(closest-side,rgba(245,223,172,.8),rgba(240,106,50,.5) 38%,rgba(216,59,77,.3) 64%,transparent 82%);will-change:opacity,transform}
+/* settled heat: the flame in the header is bigger at every level all night (--su-h = .2 .4 .6 .8 1) */
+#ah-spice .ahs-f{transform-origin:50% 85%;transition:fill .5s,stroke .5s,filter .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
+#ah-spice.su-heated .ahs-f{transform:scale(calc(1 + .32 * var(--su-h,0)))}
+#ah-spice.lit.su-heated .ahs-f{filter:drop-shadow(0 0 calc(3px + 6px * var(--su-h,0)) rgba(216,59,77,calc(.62 + .3 * var(--su-h,0))))}
+#ah-spice.lit.su-heated .ahs-v{box-shadow:0 0 0 1px var(--ahs-g) inset,0 0 calc(10px * var(--su-h,0)) rgba(216,59,77,calc(.5 * var(--su-h,0)))}
+/* the afterglow: 2.4 s from white-hot gilt down to the resting glow */
+#ah-spice.su-after .ahs-f{animation:su-after 2.4s cubic-bezier(.2,.7,.3,1) both}
+@keyframes su-after{0%{filter:drop-shadow(0 0 14px rgba(245,223,172,.95)) drop-shadow(0 0 7px rgba(240,106,50,.9))}35%{filter:drop-shadow(0 0 10px rgba(240,140,70,.8)) drop-shadow(0 0 5px rgba(216,59,77,.8))}100%{filter:drop-shadow(0 0 calc(3px + 6px * var(--su-h,0)) rgba(216,59,77,calc(.62 + .3 * var(--su-h,0))))}}
+#ah-spice.calm .ahs-f,#ah-spice.calm.su-heated .ahs-f{transition:none}
+#ah-spice.calm.su-after .ahs-f{animation:none!important}
+
+/* ---- the overlay ---- */
+#su-layer{position:absolute;inset:0;z-index:90;pointer-events:none;overflow:hidden;visibility:hidden;contain:layout paint size}
+#su-layer.on{visibility:visible}
+#su-layer *{pointer-events:none}
+#su-layer>*{position:absolute}
+.su-veil{inset:0;opacity:0;background:radial-gradient(ellipse 120% 90% at 50% 38%,rgba(60,6,16,.55),rgba(140,18,40,.95) 100%);will-change:opacity}
+.su-scrim{left:0;right:0;top:0;height:100%;opacity:0;background:linear-gradient(rgba(8,9,11,.45) calc(100% - 44px),rgba(8,9,11,0));will-change:opacity}
+.su-halo{left:0;top:0;width:440px;height:440px;margin:-220px 0 0 -220px;opacity:0;border-radius:50%;background:radial-gradient(closest-side,rgba(8,9,11,.9),rgba(14,6,10,.72) 52%,rgba(8,9,11,0) 100%);will-change:transform,opacity}
+.su-glow,.su-rays{left:0;top:0;width:640px;height:640px;margin:-320px 0 0 -320px;opacity:0;will-change:transform,opacity}
+.su-glow{background:radial-gradient(circle closest-side,rgba(240,150,80,.5),rgba(216,59,77,.34) 36%,rgba(140,18,40,.18) 64%,rgba(140,18,40,0) 100%)}
+.su-rays{background:repeating-conic-gradient(from 0deg,rgba(224,193,127,.4) 0 2.2deg,rgba(224,193,127,0) 2.2deg 11.25deg);-webkit-mask-image:radial-gradient(circle closest-side,#000 8%,rgba(0,0,0,.55) 38%,transparent 92%);mask-image:radial-gradient(circle closest-side,#000 8%,rgba(0,0,0,.55) 38%,transparent 92%)}
+.su-crest{left:0;top:0;width:300px;height:330px;display:none;opacity:0;transform-origin:150px 140px;will-change:transform,opacity}
+.su-crest.on{display:block}
+.su-crest>svg{position:absolute;left:0;top:0;width:300px;height:330px;display:block;overflow:visible}
+.su-crest .su-hot{position:absolute;left:32px;top:22px;width:236px;height:236px;border-radius:50%;opacity:0;background:radial-gradient(circle closest-side,rgba(255,228,170,.9),rgba(255,166,80,.82) 40%,rgba(240,106,50,.52) 72%,rgba(216,59,77,0) 100%);will-change:opacity}
+.su-sheen{position:absolute;left:46px;top:36px;width:208px;height:208px;border-radius:50%;overflow:hidden;opacity:0;will-change:opacity}
+.su-sheen i{position:absolute;top:-10%;bottom:-10%;left:0;width:22%;background:linear-gradient(100deg,rgba(245,223,172,0),rgba(245,223,172,.5) 50%,rgba(245,223,172,0));transform:translateX(-140%) skewX(-14deg);will-change:transform}
+.su-fl{position:absolute;opacity:0;transform-origin:50% 92%;will-change:transform,opacity}
+.su-fl svg{display:block;width:100%;height:100%;overflow:visible}
+.su-line{position:absolute;left:-60px;right:-60px;top:294px;height:34px;text-align:center;background:radial-gradient(ellipse 50% 70% at 50% 50%,rgba(26,3,9,.94) 55%,rgba(26,3,9,0) 100%);opacity:0;font:italic 500 25px/34px 'Cormorant Garamond','Cormorant',Georgia,serif;color:#f7f4ef;text-shadow:0 1px 10px rgba(8,9,11,.95),0 0 16px rgba(8,9,11,.8);white-space:nowrap;will-change:opacity}
+.su-ring{left:0;top:0;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;border:2.5px solid rgba(224,193,127,.9);box-shadow:0 0 14px rgba(240,140,70,.6),inset 0 0 14px rgba(216,59,77,.4);opacity:0;will-change:transform,opacity}
+#su-cv{position:absolute;left:0;top:0;display:none}
+#su-cv.on{display:block}
+/* calm: the crest large and still, fading by opacity only */
+#su-layer.su-calm .su-crest .su-hot,#su-layer.su-calm .su-sheen{display:none}
+@media(prefers-reduced-motion:reduce){#ah-spice .ahs-f,#ah-spice.su-after .ahs-f{transition:none;animation:none!important}}
+
+/*spice-origin*/#ah-spice{transform-origin:0 0}

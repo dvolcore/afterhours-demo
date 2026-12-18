@@ -67,7 +67,7 @@
       let em = false;
       p.split('*').forEach(seg => {
         seg.split(/\s+/).filter(Boolean).forEach((w, i, a) => {
-          const sp = h('span', 'ahc-w' + (em ? ' ahc-em' : ''));
+          const sp = h('span', 'ahq-w' + (em ? ' ahq-em' : ''));
           sp.textContent = w.replace(/ /g, '\u00a0');
           out.push(sp, txt(' '));
         });
@@ -133,47 +133,47 @@
     };
 
     /* ---------- the DOM ---------- */
-    const root = h('div', 'ahc' + (calm ? ' ahc-calm' : '') + ' ahc-' + layout, { role: 'group', 'aria-label': String(o.line || '').replace(/\*/g, '').replace(/\n/g, ' ') });
+    const root = h('div', 'ahq' + (calm ? ' ahq-calm' : '') + ' ahq-' + layout, { role: 'group', 'aria-label': String(o.line || '').replace(/\*/g, '').replace(/\n/g, ' ') });
     root.dataset.n = n;
-    const bgEl = bg ? h('div', 'ahc-frame ahc-bg', null, [Object.assign(h('img', null, { alt: '', draggable: 'false' }), { src: bg })]) : null;
-    const shade = h('div', 'ahc-shade');
-    const glow = h('div', 'ahc-glow');
-    const line = h('h2', 'ahc-line'); lineNodes(o.line).forEach(x => line.append(x));
-    const deck = h('div', 'ahc-deck');
+    const bgEl = bg ? h('div', 'ahq-frame ahq-bg', null, [Object.assign(h('img', null, { alt: '', draggable: 'false' }), { src: bg })]) : null;
+    const shade = h('div', 'ahq-shade');
+    const glow = h('div', 'ahq-glow');
+    const line = h('h2', 'ahq-line'); lineNodes(o.line).forEach(x => line.append(x));
+    const deck = h('div', 'ahq-deck');
     const fillImg = h('img', null, { alt: '', draggable: 'false' });
-    const fillNight = h('span', 'ahc-night');
-    const fill = h('div', 'ahc-frame ahc-fill', { 'aria-hidden': 'true' }, [fillImg, fillNight]);
-    const ring = h('i', 'ahc-ring', { 'aria-hidden': 'true' });
+    const fillNight = h('span', 'ahq-night');
+    const fill = h('div', 'ahq-frame ahq-fill', { 'aria-hidden': 'true' }, [fillImg, fillNight]);
+    const ring = h('i', 'ahq-ring', { 'aria-hidden': 'true' });
     if (bgEl) root.append(bgEl);
     root.append(shade, glow, line, deck, fill, ring);
 
     const nodes = cards.map((c, i) => {
-      const art = h('span', 'ahc-art');
+      const art = h('span', 'ahq-art');
       let src = c.pic;
       if (src) {
         const im = h('img', null, { alt: '', draggable: 'false' });
         im.src = src; if (c.pos) im.style.objectPosition = c.pos; art.append(im);
       } else {
-        art.classList.add('ahc-nopic');
-        const im = h('img', 'ahc-emb', { alt: '', draggable: 'false' }); im.src = EMBLEM; art.append(im);
+        art.classList.add('ahq-nopic');
+        const im = h('img', 'ahq-emb', { alt: '', draggable: 'false' }); im.src = EMBLEM; art.append(im);
       }
-      if (c.grade === 'night') art.append(h('span', 'ahc-night'));
+      if (c.grade === 'night') art.append(h('span', 'ahq-night'));
       const cp = String(c.catch || '50% 40%').split(/\s+/), cx0 = cp[0], cy0 = cp[1] || cp[0];
-      const flash = h('span', 'ahc-flash'); flash.style.left = cx0; flash.style.top = cy0; art.append(flash);
-      const crack = c.crack ? h('span', 'ahc-crack') : null; if (crack) { crack.style.left = cx0; crack.style.top = cy0; art.append(crack); }
-      art.append(h('span', 'ahc-veil'), h('span', 'ahc-gloss'), h('span', 'ahc-glare'));
-      const cap = h('span', 'ahc-cap', null, [Object.assign(h('b'), { textContent: c.label || '' }), h('u'), Object.assign(h('i'), { textContent: c.sub || '' })]);
-      const body = h('span', 'ahc-body', null, [h('span', 'ahc-foil'), art, cap, h('span', 'ahc-sheen')]);
-      const bob = h('span', 'ahc-bob', null, [body]);
-      const btn = h('button', 'ahc-card', { type: 'button', 'data-key': c.key, 'aria-label': (c.aria || ((c.label || '') + (c.sub ? '. ' + c.sub : ''))) },
-        [h('span', 'ahc-shadow'), bob]);
+      const flash = h('span', 'ahq-flash'); flash.style.left = cx0; flash.style.top = cy0; art.append(flash);
+      const crack = c.crack ? h('span', 'ahq-crack') : null; if (crack) { crack.style.left = cx0; crack.style.top = cy0; art.append(crack); }
+      art.append(h('span', 'ahq-veil'), h('span', 'ahq-gloss'), h('span', 'ahq-glare'));
+      const cap = h('span', 'ahq-cap', null, [Object.assign(h('b'), { textContent: c.label || '' }), h('u'), Object.assign(h('i'), { textContent: c.sub || '' })]);
+      const body = h('span', 'ahq-body', null, [h('span', 'ahq-foil'), art, cap, h('span', 'ahq-sheen')]);
+      const bob = h('span', 'ahq-bob', null, [body]);
+      const btn = h('button', 'ahq-card', { type: 'button', 'data-key': c.key, 'aria-label': (c.aria || ((c.label || '') + (c.sub ? '. ' + c.sub : ''))) },
+        [h('span', 'ahq-shadow'), bob]);
       const rot = layout === 'deal' && n === 2 ? (i ? 3 : -3) : 0;
       btn.style.setProperty('--r', rot + 'deg');
       deck.append(btn);
-      return { c, i, btn, bob, body, art, cap, foil: body.firstChild, rot, sheen: body.lastChild, glare: art.lastChild, flash, crack, veil: art.querySelector('.ahc-veil'), shadow: btn.firstChild, img: art.querySelector('img') };
+      return { c, i, btn, bob, body, art, cap, foil: body.firstChild, rot, sheen: body.lastChild, glare: art.lastChild, flash, crack, veil: art.querySelector('.ahq-veil'), shadow: btn.firstChild, img: art.querySelector('img') };
     });
     /* the picture the card turns into: the first card's, until a card is chosen */
-    const setFill = nd => { fillImg.src = nd.c.pic || EMBLEM; fillImg.style.objectPosition = nd.c.pos || ''; fillImg.classList.toggle('ahc-emb', !nd.c.pic); fill.classList.toggle('ahc-graded', nd.c.grade === 'night'); };
+    const setFill = nd => { fillImg.src = nd.c.pic || EMBLEM; fillImg.style.objectPosition = nd.c.pos || ''; fillImg.classList.toggle('ahq-emb', !nd.c.pic); fill.classList.toggle('ahq-graded', nd.c.grade === 'night'); };
     setFill(nodes[0]);
     mount.append(root);
     /* an invisible .ask in the mark element: the page's score reads '#ui .ask' as "a choice is on screen" (song of the place) */
@@ -183,7 +183,7 @@
     let wipe = null;
     if (marker) { wipe = new MutationObserver(() => { if (!S.done && !S.dead && !marker.isConnected) S.kill(null); }); wipe.observe(mk, { childList: true }); }
     /* a screen reader hears the question and the answers when they arrive */
-    root.append(Object.assign(h('p', 'ahc-sr', { role: 'status' }), { textContent: String(o.line || '').replace(/\*/g, '').replace(/\n/g, ' ') + ' ' + cards.map(c => c.label).join(', or ') + '.' }));
+    root.append(Object.assign(h('p', 'ahq-sr', { role: 'status' }), { textContent: String(o.line || '').replace(/\*/g, '').replace(/\n/g, ' ') + ' ' + cards.map(c => c.label).join(', or ') + '.' }));
 
     const A = (e, k, opt) => { const a = e.animate(k, Object.assign({ fill: 'both' }, opt)); S.anims.push(a); return a; };
     const later = (ms, fn) => { S.timers.push(setTimeout(fn, ms)); };
@@ -203,7 +203,7 @@
     function handoff(key) {
       if (S.done) return;
       S.done = true;
-      root.classList.add('ahc-through');
+      root.classList.add('ahq-through');
       resolve(key);
       const go = () => {
         if (S.dead) return;
@@ -226,7 +226,7 @@
       }
       A(shade, [{ opacity: 0 }, { opacity: 1 }], { duration: 640, easing: 'ease-out' });
       A(glow, [{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 1500, delay: 500, easing: 'ease-out' });
-      line.querySelectorAll('.ahc-w').forEach((w, i) => A(w, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 640, delay: 260 + i * 70, easing: E.out }));
+      line.querySelectorAll('.ahq-w').forEach((w, i) => A(w, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 640, delay: 260 + i * 70, easing: E.out }));
       const H = root.clientHeight || 700;
       nodes.forEach((nd, i) => {
         const d0 = 900 + i * 260, dur = 880;
@@ -266,10 +266,10 @@
         const ny = Math.max(-1, Math.min(1, (e.clientY - r.top - r.height / 2) / (r.height / 2)));
         tx = nx * 9; ty = -ny * 9; if (!raf) raf = requestAnimationFrame(paint);
       };
-      const rest = () => { down = false; btn.classList.remove('ahc-down'); if (raf) { cancelAnimationFrame(raf); raf = 0; } body.style.transition = 'transform .42s cubic-bezier(.2,.9,.3,1)'; body.style.transform = ''; glare.style.transform = ''; if (nd.img) nd.img.style.transform = ''; };
+      const rest = () => { down = false; btn.classList.remove('ahq-down'); if (raf) { cancelAnimationFrame(raf); raf = 0; } body.style.transition = 'transform .42s cubic-bezier(.2,.9,.3,1)'; body.style.transform = ''; glare.style.transform = ''; if (nd.img) nd.img.style.transform = ''; };
       btn.addEventListener('pointerdown', e => {
         if (S.busy) return;
-        down = true; body.style.transition = 'none'; btn.classList.add('ahc-down'); aim(e); paint(); fx.press();
+        down = true; body.style.transition = 'none'; btn.classList.add('ahq-down'); aim(e); paint(); fx.press();
       }, sig);
       btn.addEventListener('pointermove', e => { if (down && !S.busy && !calm) aim(e); }, sig);
       btn.addEventListener('pointerup', () => { if (!S.busy) rest(); }, sig);
@@ -285,12 +285,12 @@
     /* ---------- the choice ---------- */
     function choose(nd) {
       if (S.busy || S.done) return;
-      S.busy = true; root.classList.add('ahc-busy');
+      S.busy = true; root.classList.add('ahq-busy');
       navigator.vibrate && navigator.vibrate(12);
       S.idle.forEach(a => { try { a.cancel(); } catch (e) {} }); S.idle = [];
-      nodes.forEach(x => { x.body.style.transition = 'none'; x.body.style.transform = ''; if (x.img) x.img.style.transform = ''; x.glare.style.transform = ''; x.btn.classList.remove('ahc-down'); });
+      nodes.forEach(x => { x.body.style.transition = 'none'; x.body.style.transform = ''; if (x.img) x.img.style.transform = ''; x.glare.style.transform = ''; x.btn.classList.remove('ahq-down'); });
       setFill(nd);
-      nd.btn.classList.add('ahc-chosen'); nd.btn.style.zIndex = 6;
+      nd.btn.classList.add('ahq-chosen'); nd.btn.style.zIndex = 6;
       const others = nodes.filter(x => x !== nd);
       fx.pick();
       const RR = root.getBoundingClientRect(), C = nd.btn.getBoundingClientRect();
