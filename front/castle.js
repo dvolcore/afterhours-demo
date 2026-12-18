@@ -68,9 +68,26 @@ void main(){
  c*=G<0.?0.:1.;c=c*(1.+c*.35)/(1.+c*.55);
  c+=(h(gl_FragCoord.xy+fract(T)*97.)-.5)*.022;o=vec4(max(c,0.)*I1,1.);
 }`;
-  F = F.replace('uniform vec2 R,K,I;', 'uniform vec2 R,K,I;uniform float I1;uniform sampler2D P;uniform float PV;uniform float FA;');
-  /* what the night is holding: film shown whole (fitted, never cut into), rain falling over it, the dark below it kept for the words */
-  F = F.replace('c+=(h(gl_FragCoord.xy+fract(T)*97.)-.5)*.022;', 'if(PV>.003){float hh=as/.5625;vec2 vu=hh<=1.?vec2(q.x,q.y/hh):vec2((q.x-.5)*hh+.5,q.y);float mk=smoothstep(1.,.74,vu.y)*(hh<=1.?1.:smoothstep(0.,.07,vu.x)*smoothstep(1.,.93,vu.x));vec3 vs=texture(P,vu).rgb;vs+=E*vec3(.5,.62,.9)*.4+ra*vec3(.5,.6,.76)*.75;vs*=(1.-smoothstep(.34,.95,v)*.4)*(1.-min(D,1.)*smoothstep(FA-.17,FA+.05,q.y)*.86);c=mix(c,vs,PV*mk);}c+=(h(gl_FragCoord.xy+fract(T)*97.)-.5)*.022;');
+  F = F.replace('uniform vec2 R,K,I;', 'uniform vec2 R,K,I;uniform float I1;uniform sampler2D P;uniform float PV;uniform float FA;uniform vec2 FQ;');
+  /* what the night is holding: the film covers the whole screen (full bleed, a focus point per shot keeps every face in), rain falling over it, the dark below it kept for the words */
+  F = F.replace('c+=(h(gl_FragCoord.xy+fract(T)*97.)-.5)*.022;', 'if(PV>.003){float hh=as/.5625;vec2 vu=hh>1.?vec2(q.x,FQ.y+(q.y-.5)/hh):vec2(FQ.x+(q.x-.5)*hh,q.y);vec3 vs=texture(P,vu).rgb;vs+=E*vec3(.5,.62,.9)*.4+ra*vec3(.5,.6,.76)*.75;vs*=(1.-smoothstep(.34,.95,v)*.4)*(1.-min(D,1.)*smoothstep(FA-.17,FA+.05,q.y)*.86);c=mix(c,vs,PV);}c+=(h(gl_FragCoord.xy+fract(T)*97.)-.5)*.022;');
+
+  /* once the reel is fully up it IS the screen: this pass draws only the film (same rain, flash, vignette, fall-away to dark) and the castle is not drawn at all */
+  var F2 = `#version 300 es
+precision highp float;out vec4 o;
+uniform sampler2D P;uniform vec2 R,FQ;uniform float T,E,D,FA,I1;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float rain(vec2 p,float c,float v,float l,float s){p.x+=p.y*.045;p.x*=c;float i=floor(p.x),a=h(vec2(i,s));p.y=p.y*l+T*v*(.85+a*.3)+a*31.;float j=floor(p.y),b=h(vec2(i,j+s));
+ float x=abs(fract(p.x)-.2-b*.6),y=fract(p.y);return smoothstep(.07,.0,x)*smoothstep(0.,.75,y)*smoothstep(1.,.82,y)*step(.62,b);}
+void main(){
+ vec2 q=gl_FragCoord.xy/R;q.y=1.-q.y;float as=R.x/R.y,hh=as/.5625;
+ vec2 vu=hh>1.?vec2(q.x,FQ.y+(q.y-.5)/hh):vec2(FQ.x+(q.x-.5)*hh,q.y);
+ vec2 p=vec2(q.x*as,q.y*-1.);float ra=rain(p,130.,5.2,3.4,1.)*.10+rain(p*.9+.3,70.,5.0,2.2,7.)*.14+rain(p*.8+.7,30.,4.4,1.15,13.)*.13;
+ float v=length((q-vec2(.5,.42))*vec2(.95,.72));
+ vec3 c=texture(P,vu).rgb;c+=E*vec3(.5,.62,.9)*.4+ra*vec3(.5,.6,.76)*.75;
+ c*=(1.-smoothstep(.34,.95,v)*.4)*(1.-min(D,1.)*smoothstep(FA-.17,FA+.05,q.y)*.86);
+ c+=(h(gl_FragCoord.xy+fract(T)*97.)-.5)*.022;o=vec4(max(c,0.)*I1,1.);
+}`;
 
   window.ahCastle = function (host, opt) {
     opt = opt || {}; var media = opt.media || '', calm = !!opt.calm, dead = false, raf = 0, offs = [];
@@ -79,14 +96,16 @@ void main(){
     var still = document.createElement('img'); still.alt = ''; still.className = 'ah-castle-still'; still.src = media + 'plate.jpg'; still.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.6) saturate(.9)';
     host.appendChild(still); host.appendChild(cv);
     function noop() { return Promise.resolve(); }
-    api.strike = api.to = api.light = api.expose = api.shade = api.vision = api.see = noop;
+    api.strike = api.to = api.light = api.expose = api.shade = api.vision = api.see = api.focus = noop;
     api.destroy = function () { dead = true; cancelAnimationFrame(raf); offs.forEach(function (f) { f(); }); if (g) { var x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } cv.remove(); still.remove(); };
     var g = null; try { g = cv.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' }); } catch (e) {}
     api.ready = Promise.resolve(false); if (!g) { cv.remove(); return api; }
     function sh(t, s) { var x = g.createShader(t); g.shaderSource(x, s); g.compileShader(x); if (!g.getShaderParameter(x, g.COMPILE_STATUS)) { console.warn('castle', g.getShaderInfoLog(x)); return null; } return x; }
     var a = sh(g.VERTEX_SHADER, V), b = sh(g.FRAGMENT_SHADER, F); if (!a || !b) { cv.remove(); g = null; return api; }
-    var P = g.createProgram(); g.attachShader(P, a); g.attachShader(P, b); g.linkProgram(P); if (!g.getProgramParameter(P, g.LINK_STATUS)) { cv.remove(); g = null; return api; } g.useProgram(P);
-    var U = {}; 'A M S N R K I I1 T Z L X E D G Q W B P PV FA'.split(' ').forEach(function (k) { U[k] = g.getUniformLocation(P, k); });
+    var P = g.createProgram(); g.attachShader(P, a); g.attachShader(P, b); g.bindAttribLocation(P, 0, 'p'); g.linkProgram(P); if (!g.getProgramParameter(P, g.LINK_STATUS)) { cv.remove(); g = null; return api; } g.useProgram(P);
+    var U = {}; 'A M S N R K I I1 T Z L X E D G Q W B P PV FA FQ'.split(' ').forEach(function (k) { U[k] = g.getUniformLocation(P, k); });
+    var P2 = null, U2 = {}, b2 = sh(g.FRAGMENT_SHADER, F2);
+    if (b2) { P2 = g.createProgram(); g.attachShader(P2, a); g.attachShader(P2, b2); g.bindAttribLocation(P2, 0, 'p'); g.linkProgram(P2); if (!g.getProgramParameter(P2, g.LINK_STATUS)) P2 = null; else 'P R FQ T E D FA I1'.split(' ').forEach(function (k) { U2[k] = g.getUniformLocation(P2, k); }); }
     g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); var pl = g.getAttribLocation(P, 'p'); g.enableVertexAttribArray(pl); g.vertexAttribPointer(pl, 2, g.FLOAT, false, 0, 0);
     function tex(unit, src, rep) { var t = g.createTexture(); g.activeTexture(g.TEXTURE0 + unit); g.bindTexture(g.TEXTURE_2D, t); g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL, g.NONE);
       if (src.data) g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, 256, 256, 0, g.RGBA, g.UNSIGNED_BYTE, src.data); else g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, src);
@@ -104,7 +123,17 @@ void main(){
     api.light = function (v, ms, e) { go('light', v, ms, e); }; api.expose = function (v, ms, e) { go('expose', v, ms, e); }; api.shade = function (v, ms, e) { go('shade', v, ms, e); };
     /* a film the storm can show: api.vision(video) names it, api.see(0..1, ms) brings it up and takes it back */
     var film = null, filmTex = null, filmOk = false, lastT = -1;
-    api.vision = function (v) { film = v; filmOk = false; lastT = -1; if (!v && filmTex) { g.activeTexture(g.TEXTURE4); g.bindTexture(g.TEXTURE_2D, null); g.deleteTexture(filmTex); filmTex = null; } if (v && !filmTex) { filmTex = g.createTexture(); g.activeTexture(g.TEXTURE4); g.bindTexture(g.TEXTURE_2D, filmTex); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, 1, 1, 0, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255])); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE); g.uniform1i(U.P, 4); } };
+    api.vision = function (v) { film = v; filmOk = false; lastT = -1; if (!v && filmTex) { g.activeTexture(g.TEXTURE4); g.bindTexture(g.TEXTURE_2D, null); g.deleteTexture(filmTex); filmTex = null; } if (v && !filmTex) { filmTex = g.createTexture(); g.activeTexture(g.TEXTURE4); g.bindTexture(g.TEXTURE_2D, filmTex); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, 1, 1, 0, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255])); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE); g.useProgram(P); g.uniform1i(U.P, 4); if (P2) { g.useProgram(P2); g.uniform1i(U2.P, 4); g.useProgram(P); } } };
+    /* where the picture is held in the frame: api.focus([[untilSecond, cx, cy], ...]) gives, per shot of the film, the film point (0..1) that sits at the middle of the screen */
+    var ftab = null;
+    api.focus = function (t) { ftab = t; };
+    /* the film point (0..1) at the middle of the screen at film second t: per shot, a slide along the faces (keys [second, x]), and the height */
+    function fqAt(t, w, h) { var hh = (w / h) / .5625, x = .5, y = .5 / hh, e = null; if (ftab) { for (var i = 0; i < ftab.length; i++) if (t < ftab[i].z || i === ftab.length - 1) { e = ftab[i]; break; } }
+      if (e) { y = e.cy; var k = e.k; if (k.length) { if (t <= k[0][0]) x = k[0][1]; else if (t >= k[k.length - 1][0]) x = k[k.length - 1][1]; else for (var j = 1; j < k.length; j++) if (t < k[j][0]) { var u = (t - k[j - 1][0]) / (k[j][0] - k[j - 1][0]); x = k[j - 1][1] + (k[j][1] - k[j - 1][1]) * u; break; } } }
+      return [x, y]; }
+    function fq(w, h) { return fqAt(film ? film.currentTime : 0, w, h); }
+    api.focusFor = function (t) { return fqAt(t, cv.width, cv.height); };
+    api.live2 = false; api.focusAt = fq;
     /* where the words begin (0..1 down the screen): the film falls away to dark from just above it */
     api.fall = function (v, ms, e) { go('fall', v, ms, e); };
     api.see = function (v, ms, e) { if (!v) { go('vis', 0, ms, e); return; } filmOk = false; go('vis', v, ms, e); };
@@ -129,10 +158,17 @@ void main(){
       var h = (c - hit.t) / 1000, E = 0, B = 0; if (h >= 0 && h < 2.4) { E = hit.p * (h < .05 ? h / .05 : Math.exp(-(h - .05) * 7) + .62 * Math.exp(-Math.pow((h - .34) * 9, 2)) + .10 * Math.exp(-(h - .05) * 1.6)); B = hit.bolt * hit.p * (h < .03 ? 1 : h < .16 ? 1 - h * 2.2 : .62 * Math.exp(-Math.pow((h - .34) * 13, 2))); }
       tilt[0] += (want[0] - tilt[0]) * .05; tilt[1] += (want[1] - tilt[1]) * .05;
       var br = calm ? 0 : 1;
-      g.viewport(0, 0, cv.width, cv.height); g.uniform2f(U.R, cv.width, cv.height); g.uniform2f(U.K, s.x + br * Math.sin(T * .21) * .012, s.y + br * Math.sin(T * .16) * .006); g.uniform2f(U.I, tilt[0] + br * Math.sin(T * .17) * .008, tilt[1]);
+      g.viewport(0, 0, cv.width, cv.height);
       if (film && (s.vis > .003 || (mv.vis && mv.vis.b > 0)) && film.readyState > 1 && !film.seeking && (film.currentTime !== lastT || !filmOk)) { try { lastT = film.currentTime; g.activeTexture(g.TEXTURE4); g.bindTexture(g.TEXTURE_2D, filmTex); g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL, g.NONE); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, film); filmOk = true; } catch (e) { filmOk = false; } }
+      var fv = fq(cv.width, cv.height), Ie = s.expose + E * .55 * (1 - s.expose);
+      if (P2 && filmOk && s.vis > .999) {
+        /* the reel is the whole screen: the castle is not drawn */
+        g.useProgram(P2); api.live2 = true; g.uniform2f(U2.R, cv.width, cv.height); g.uniform2f(U2.FQ, fv[0], fv[1]); g.uniform1f(U2.T, T % 3600); g.uniform1f(U2.E, E); g.uniform1f(U2.D, s.shade); g.uniform1f(U2.FA, s.fall); g.uniform1f(U2.I1, Ie);
+      } else {
+      g.useProgram(P); api.live2 = false; g.uniform2f(U.R, cv.width, cv.height); g.uniform2f(U.K, s.x + br * Math.sin(T * .21) * .012, s.y + br * Math.sin(T * .16) * .006); g.uniform2f(U.I, tilt[0] + br * Math.sin(T * .17) * .008, tilt[1]); g.uniform2f(U.FQ, fv[0], fv[1]);
       g.uniform1f(U.PV, filmOk ? s.vis : 0); g.uniform1f(U.FA, s.fall);
-      g.uniform1f(U.I1, s.expose + E * .55 * (1 - s.expose)); g.uniform1f(U.T, T % 3600); g.uniform1f(U.Z, s.z * (1 + br * .022 * Math.sin(T * .13))); g.uniform1f(U.L, s.light); g.uniform1f(U.X, hit.x); g.uniform1f(U.E, E); g.uniform1f(U.B, B); g.uniform1f(U.D, s.shade); g.uniform1f(U.G, s.glow); g.uniform1f(U.Q, hit.q); g.uniform1f(U.W, (s.z - 1) * .30);
+      g.uniform1f(U.I1, Ie); g.uniform1f(U.T, T % 3600); g.uniform1f(U.Z, s.z * (1 + br * .022 * Math.sin(T * .13))); g.uniform1f(U.L, s.light); g.uniform1f(U.X, hit.x); g.uniform1f(U.E, E); g.uniform1f(U.B, B); g.uniform1f(U.D, s.shade); g.uniform1f(U.G, s.glow); g.uniform1f(U.Q, hit.q); g.uniform1f(U.W, (s.z - 1) * .30);
+      }
       g.drawArrays(g.TRIANGLES, 0, 3);
     }
     function loop(t) { raf = 0; if (dead) return; paint(); /* a slow phone gets fewer pixels, never fewer frames */

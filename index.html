@@ -196,7 +196,7 @@ const AHROOM={media:'room/look/media/',cuts:'../room/look/media/',mask:'room/mas
    load (error, or nothing after 7 s) the last frame is shown as a still and the story carries on; if the phone refuses to play it, the film
    waits under the play sign and a tap plays it. */
 async function playRoom(f,after,next,o){const me=++run;let i=vids.findIndex(x=>x.dataset.n===f);if(i<0)i=1-cur;const v=vids[i],old=vids[1-i];load(v,f);v.muted=muted;if(!(o&&o.resume))try{v.currentTime=(o&&o.from)||0}catch(e){}shade.style.opacity=0;dim.style.opacity=0;
-  const shown=ready(v);let refused=false;const ok=new Promise(r=>{let t=0;const iv=setInterval(()=>{if(v.error||(t+=250)>=7000){clearInterval(iv);r(false)}},250);shown.then(()=>{clearInterval(iv);r(true)});v.addEventListener('error',()=>{clearInterval(iv);r(false)},{once:true})});
+  const shown=ready(v);let refused=false;const ok=new Promise(r=>{let t=0;const iv=setInterval(()=>{if(v.error||(t+=250)>=60000){clearInterval(iv);r(false)}},250);shown.then(()=>{clearInterval(iv);r(true)});v.addEventListener('error',()=>{clearInterval(iv);r(false)},{once:true})});
   try{await v.play()}catch(e){v.muted=true;try{await v.play()}catch(_){refused=true}}
   if(!await ok){if(me!==run)return new Promise(()=>{});delete v.dataset.n;v.removeAttribute('src');try{v.load()}catch(e){}still.src=`media/${f}-last.jpg`;try{await still.decode()}catch(e){}still.classList.add('on');vids.forEach(x=>x.classList.remove('on'));if(after)after();
     topBar.hidden=false;$('#skip').hidden=false;await new Promise(r=>{ended=r;setTimeout(r,2600)});ended=null;$('#skip').hidden=true;return}

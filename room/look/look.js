@@ -60,7 +60,7 @@
     corridor: 1.92, max: 2.2,
     seeDesk: -1.52, seeMan: 1.52
   };
-  var LIFE = 7;   /* frames either side the crowd lives through when left alone */
+  var LIFE = 0;   /* frames either side the crowd lives through when left alone */
   var DOOR = [0.62, 0.235, 0.905, 0.61], DESK = [0.34, 0.30, 1.0, 0.80], CANDLE = [0.553, 0.318];
   var FEATHER = [[95, -0.3], [96, -0.12], [97, 0.06], [98, 0.2], [99, 0.3], [100, 0.46], [101, 0.7], [102, 0.86], [103, 1.05], [104, 1.3]];
   function featherEdge(f) { for (var i = 1; i < FEATHER.length; i++) if (f <= FEATHER[i][0]) { var a = FEATHER[i - 1], b = FEATHER[i]; return mix(a[1], b[1], clamp((f - a[0]) / (b[0] - a[0]), 0, 1)); } return 1.3; }

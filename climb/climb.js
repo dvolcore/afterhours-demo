@@ -9,14 +9,16 @@
 (function () {
   'use strict';
   var H = 43.875;          /* the held frame of follow.mp4: frame 1053, the last calm frame. She has knocked (41.8, 42.05, 42.35) and listened; the latch is at 44.05, the door opens on a cut at 44.667 */
-  var T_SLIP = 21.5, T_IMP = 22.94;   /* fall.mp4: the first scrape at the window (21.58) and the thud on the limousine roof (22.94, picture contact 22.917 to 22.958) */
+  var T_SLIP = 22.02, T_IMP = 24.375;   /* fall.mp4 = Gold-Window-Fall-v3 (30.71 s, 737 frames; picture and sound identical to v2 up to 26.7 s, then the blood close-up, 26.75 s to the last frame f736 = 30.708): her grip goes at the window ledge (sound onset 22.018, f528; the moss comes away at f533-534) and she lands on the road (picture contact f584 to f585 = 24.333 to 24.375; the thud rises from 24.35 and peaks at 24.41) */
   /* music: "Two Halves" (part-gold = the low layer, together = the full piece, the two share one time line). D minor, bars of 2.95 s: Dm Bb F A | Dm C Bb Gm | A Bb A | Dm.
-     File time = song time - BASE. The song's bar 10 (Dm, song second 32.69) is laid on the impact. */
-  var MU = { base: 9.0, pImp: 32.69, loopA: 11.99, loopB: 32.65, jumpP: 35.55 };
+     File time = song time - BASE (8.0: the excerpts start at song second 8, so the low layer can run from the first frame of the 30 s fall film). The song's bar 10 (Dm, song second 32.69) is laid on the impact. */
+  var MU = { base: 8.0, pImp: 32.69, loopA: 11.99, loopB: 32.65, jumpP: 35.55 };
   MU.tJump = T_IMP + (MU.jumpP - MU.pImp);          /* film second where the song leaves bar 10 for its loop */
   MU.L = MU.loopB - MU.loopA;                         /* seven bars */
   var LEVEL = { low: .15, open: .90, dip: .10, hit: 1.55, settle: 1.0, cardMul: .62 };   /* gains on excerpts whose peaks are .5; measured on the page's output in the tests */
   var LAG = .07;     /* measured on the page's own output: the film clock (video.currentTime) runs about 0.07 s behind what the speakers get, so the music is set that much early to land on the picture */
+  /* the blood shot: the close-up that starts at f642 = 26.75 s and runs to the last frame (3.96 s). It is shown whole and undimmed: nothing is laid over it while the film plays, and the drain does not begin until it has been on the screen for T_SEEN seconds */
+  var T_BLOOD = 26.75, T_SEEN = 5.0;
   var LOG = [];
   function note(s) { LOG.push([Math.round(performance.now()), s]); if (LOG.length > 400) LOG.shift(); }
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
@@ -252,31 +254,37 @@
     /* ---- climb down the ladder: the fall film, then the card */
     function fallClock() { var v = vfall(); return function () { return v && !v.paused && !v.ended && v.readyState > 2 && !document.hidden ? v.currentTime : null; }; }
     async function climb() {
-      dbg.phase = 'fall'; snd.wind(0, 0);
+      var seen = 0, need = T_SEEN; dbg.phase = 'fall'; snd.wind(0, 0);
       if (mount) { mount.classList.remove('ahc-on'); }
       var other = env.vids().filter(function (x) { return x.dataset.n !== FOLLOW; })[0]; if (other && other.dataset.n !== FALL) env.load(other, FALL);
       snd.prefetch();
       if (!calm) {
         film_(true);
         await env.playRoom(FALL, function () { snd.follow(fallClock()); dbg.phase = 'fall-film'; note('fall film shown'); }, null, null);
-      } else { await stillsRun(); }
-      await card(!calm);
+        var fv = vfall(), dur = fv && isFinite(fv.duration) ? fv.duration : 30.708, at = fv ? fv.currentTime : 0;
+        if (at >= dur - .2) { seen = dur - T_BLOOD; need = T_SEEN; } else { seen = Math.max(0, at - T_BLOOD); need = 2.5; }   /* seconds of the blood shot already on the screen; a skip lands on the still of the last frame and holds it 2.5 s in all */
+      } else { seen = await stillsRun(); need = 2.5; }
+      await card(!calm, seen, need);
     }
     /* reduced motion: three stills instead of the film, a hard cut each, the same music from the climb on */
     async function stillsRun() {
-      dbg.phase = 'stills'; var t0 = performance.now(), T = 19.0; snd.follow(function () { return T + (performance.now() - t0) / 1000; });
+      dbg.phase = 'stills'; var t0 = performance.now(), T = 20.0; snd.follow(function () { return T + (performance.now() - t0) / 1000; });
       var done = false, stop; var ends = new Promise(function (r) { stop = r; env.ended(function () { done = true; stop(); }); });
       env.topBar.hidden = false; sk().hidden = false; $('#pause').hidden = true; $('#hit').hidden = true;
-      var seq = [['fall-s1.jpg', 2.0], ['fall-s2.jpg', 1.94], ['fall-last.jpg', 3.0]];
+      var seq = [['fall-s1.jpg', 2.0], ['fall-s2.jpg', 2.375], ['fall-last.jpg', 3.0]];   /* 20.0 + 2.0 = 22.0 (the slip), + 2.375 = 24.375 (the impact), + 3.0 = the loop */
       for (var i = 0; i < seq.length && !done; i++) {
         env.still.src = base + 'media/' + seq[i][0]; try { await env.still.decode(); } catch (e) { } env.still.classList.add('on'); env.vids().forEach(function (x) { x.classList.remove('on'); });
         await Promise.race([sleep(seq[i][1] * 1000), ends]);
       }
       env.ended(null); sk().hidden = true; env.still.src = base + 'media/fall-last.jpg'; try { await env.still.decode(); } catch (e) { }
+      return done ? 0 : seq[2][1];   /* seconds of the blood still already shown */
     }
-    async function card(withDrain) {
-      dbg.phase = 'drain'; snd.card(); mountUI(); mkHold(); snd.wind(.14, .5);
+    async function card(withDrain, seen, need) {
+      snd.card(); mountUI(); mkHold(); snd.wind(.14, .5);
       if (mount) mount.classList.remove('ahc-on');
+      /* the blood shot is seen before anything dims: the held last frame stays whole until the blood shot has been on the screen T_SEEN s (5.0 s), or 2.5 s if she skipped or the stills run */
+      dbg.phase = 'blood'; var left = Math.max(0, (need == null ? T_SEEN : need) - (seen || 0)); dbg.bloodHold = left; dbg.bloodAt = performance.now(); if (left > 0) await sleep(left * 1000);
+      dbg.phase = 'drain';
       if (calm) film.classList.add('ahc-calm'); film.classList.remove('ahc-lift');
       var end = el('<div class="ahc-end"><h2>You died.</h2><i class="ahc-rule" aria-hidden="true"></i><p class="ahc-says">Nobody came, and the night went on without her.</p><button type="button" class="ahc-back">Back to the door</button></div>'); if (calm) end.classList.add('ahc-calm');
       say('You died. Nobody came, and the night went on without her.');
@@ -316,5 +324,5 @@
       }
     })();
   }
-  window.ahClimb = { road: road, H: H, T_SLIP: T_SLIP, T_IMP: T_IMP, MU: MU, log: LOG, version: 1 };
+  window.ahClimb = { road: road, H: H, T_SLIP: T_SLIP, T_IMP: T_IMP, MU: MU, log: LOG, version: 1, cut: 'v3', T_BLOOD: T_BLOOD, T_SEEN: T_SEEN };
 })();
