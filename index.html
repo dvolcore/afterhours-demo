@@ -110,8 +110,8 @@ const ask=(title,opts,o={})=>opts.length>1&&window.ahChoice?ahChoice.fromAsk(tit
  'It won’t shred. And that’s real wax.':{line:'It won’t shred.\nAnd that’s *real wax.*',bg:'media/3-decides-last.jpg',cards:[
   {label:'Text La Kayla',sub:'She’ll say don’t. I’ll go anyway.',pic:'media/lakayla.webp',grade:'night',catch:'52% 38%',aria:'Phone a friend: text La Kayla first. She’ll say don’t. I’ll go anyway.'},
   {label:'Open it',sub:'Real wax. Worth the mess.',pic:'media/1-intro-last.jpg',catch:'56% 52%',crack:true,aria:'Open it and read it. Real wax. Worth the mess.'}]},
- 'You’re inside. A man in a dark coat slips out a side door.':{bg:'media/g-castle-last.jpg',cards:[
-  {label:'Follow him',sub:'Whoever he is, he’s in a hurry.',pic:'room/look/media/corridor-after.jpg'},
+ 'You’re inside. A man in a dark coat slips out a side door.':{bg:'media/reception-last.jpg',cards:[
+  {label:'Follow him',sub:'Whoever he is, he’s in a hurry.',pic:'room/look/media/follow-first.jpg'},
   {label:'Stay at the desk',sub:'Be good. Hand over the envelope.',pic:'room/look/media/desk.jpg'}]}
 });
 /*desk-cards*/ahChoice&&ahChoice.register({'The card is still blank.':{cards:[{sub:'Let it slip. See who notices.',pic:'room/look/media/stay-2-last.jpg'},{sub:'Hold on to it. Make them earn it.',pic:'room/look/media/stay-1-last.jpg'}]}});
@@ -191,7 +191,7 @@ const AHROOM={media:'room/look/media/',cuts:'../room/look/media/',mask:'room/mas
  three3(){if(window.AHTHREE)return Promise.resolve(true);return this.tp??=new Promise(r=>{let x=document.querySelector('script[data-ahthree]');if(!x){x=document.createElement('script');x.src=this.three;x.dataset.ahthree='1';document.head.appendChild(x)}x.addEventListener('load',()=>r(!!window.AHTHREE));x.addEventListener('error',()=>{x.remove();r(false)});setTimeout(()=>r(!!window.AHTHREE),8000)}).then(ok=>{if(!ok)this.tp=null;return ok})},
  maskLoad(){if(calm)return Promise.resolve(false);return this.mp??=Promise.all([this.three3(),window.ahMask?1:this.script(this.mask+'mask.js')]).then(([t])=>{fetch(this.mask+'mask.bin').catch(()=>{});return !!t&&typeof window.ahMask==='function'}).catch(()=>false).then(ok=>{if(!ok)this.mp=null;return ok})},
  /* fetch the room while the film before it plays */
- warm(){this.load().then(ok=>{if(ok&&!calm)ahReception.warm(this.media)})},
+ warm(){/*reception-film: the drag-room is not opened, so nothing to fetch*/},
  back:()=>still.classList.contains('on')?still:vids[cur],
  /* everything in the reception shares the films' own frame (#film): the room, the mask and the films never change size at a hand-off */
  box(){const a=film.getBoundingClientRect(),o=getComputedStyle(ui).position!=='static'?ui:$('#stage'),u=o.getBoundingClientRect();return `position:absolute;left:${(a.left-u.left).toFixed(1)}px;top:${(a.top-u.top).toFixed(1)}px;width:${a.width.toFixed(1)}px;height:${a.height.toFixed(1)}px`},
@@ -231,14 +231,17 @@ const AHDOOR={p:null,
  async road(f,drop){if(!await this.load())return AHCLIMB.road(f,drop);const e=await this.env();return window.ahDoor.road(Object.assign(e,{follow:f,drop}))},
  async lift(){if(!await this.load())return AHROOM.mask3();return window.ahDoor.lift(await this.env())}};
 /* the reception: one room you look across; what you found decides the road */
-async function finish(){/*room-body*/
-  if(!await AHROOM.load())return finishFlat();
-  const host=el('<div id="room" data-score="none" style="position:absolute;inset:0;z-index:6"></div>');let room=null,road;
-  try{ui.replaceChildren(host);room=window.ahReception(host,{media:AHROOM.media,calm,sound:{on:()=>!muted,ctx:()=>ac},backdrop:AHROOM.back(),frame:film});
-    if(!(await room.ready)){room.destroy();host.remove();return finishFlat()}
-    AHDOOR.warm();const P0=n=>AHROOM.cuts+n;setTimeout(()=>{if(room&&!calm){load(vids[1-cur],P0('stay-1'));load(vids[cur],'../door/media/follow-1')}},1500);road=await room.done}
-  catch(e){try{room&&room.destroy()}catch(_){}host.remove();return finishFlat()}
-  const drop=()=>{if(!room)return;const r=room;room=null;const go=()=>{try{r.destroy()}catch(_){}host.remove()};if(calm)go();else{host.style.transition='opacity .45s';host.style.opacity=0;setTimeout(go,480)}},P=n=>AHROOM.cuts+n;
+async function finish(){/*reception-film*/
+  /* the reception is film, at the speed the editor cut it: the lit doors to the side door opening (v13 frames 7923 to 8090). Then the question on its last frame. */
+  const P=n=>AHROOM.cuts+n,drop=()=>{};ui.replaceChildren();AHDOOR.warm();
+  let over=false;const cap=el('<div class="ask" style="pointer-events:none"><h2 class="in">You’re inside.</h2></div>'),on=playRoom('reception',null,'../door/media/follow-1');
+  /* the line sits over the opening seconds of the film (by film time, so Pause holds it), in the page's own caption style */
+  (async()=>{let shown=false;while(!over){await wait(60);const x=vids.find(v=>v.dataset.n==='reception');if(!x)continue;
+    if(!shown&&x.currentTime>=.4&&!x.paused&&x.classList.contains('on')){ui.append(cap);shade.style.opacity=1;shown=true}
+    if(shown&&(x.currentTime>=3.8||x.ended))break}
+   if(shown){cap.style.transition='opacity .35s';cap.style.opacity=0;shade.style.opacity=0;await wait(380)}cap.remove()})();
+  await on;over=true;
+  const road=(await ask('You’re inside. A man in a dark coat slips out a side door.',['Follow him','Stay at the desk']))?'stay':'follow';
   try{
     if(road==='stay'){await playRoom(P('stay-1'),drop,P('stay-2'));const off=await AHDOOR.lift();if(!off){await AHROOM.maskStill();await playRoom(P('stay-lift'))}await playRoom(P('stay-2'),off)}
     else await AHDOOR.road(P('follow'),drop)}
@@ -252,14 +255,14 @@ async function goldNight(from){if(!calm)AH3D.load();
  cardKit();const friendFirst=(await ask('It won’t shred. And that’s real wax.',['Phone a friend','Open it and read it']))===0;
  if(friendFirst)await texting(before,'Open it');await breakSeal();await invitation();await play('3-decides',friendFirst?'g-car':'4-phone');
  if(!friendFirst){await play('4-phone','g-car');await texting(after,'Put the phone away')}
- await wish();if(!calm)AH3D.load();await play('g-car','g-castle');const s=await silk();const on=play('g-castle');ui.append(s);setTimeout(()=>s.remove(),calm?30:500);await on;await finish()}
+ await wish();if(!calm)AH3D.load();await play('g-car','g-castle');const s=await silk();const on=play('g-castle','reception');ui.append(s);setTimeout(()=>s.remove(),calm?30:500);await on;await finish()}
 /* the front door comes first: title, sign in, who with, the invitation to play */
 function opening(){/*join*/window.ahNight=null;window.ahSpice&&ahSpice.reset();run++;vids.forEach(v=>{v.pause();v.classList.remove('on')});still.classList.remove('on');topBar.hidden=false;$('#skip').hidden=$('#pause').hidden=$('#hit').hidden=true;dim.style.opacity=0;shade.style.opacity=0;const root=el('<div id="front" style="position:absolute;inset:0;z-index:20"></div>');ui.replaceChildren(root);
  const wake=()=>{ac??=new (window.AudioContext||webkitAudioContext)();ac.resume?.()};root.addEventListener('pointerdown',wake,{capture:true});root.addEventListener('keydown',wake,{capture:true});cue('1-intro');
  frontDoor({root,calm,media:new URL('front/media/',document.baseURI).href,sound:{on:()=>!muted,ctx:()=>ac},onStart:()=>{wake();root.remove();vids.forEach(v=>{v.muted=muted});goldNight(location.hash==='#seal'?'seal':'intro')}})}
 /* the soundtrack: every part you touch has its song, every film keeps its own sound */
 let atReception=false;{const f=finish;finish=async(...a)=>{atReception=true;return f(...a)};const o=opening;opening=(...a)=>{atReception=false;return o(...a)}}
-ahScore.start({ctx:()=>ac,muted:()=>muted,inside:()=>atReception,film:()=>{const v=vids.find(v=>!v.paused&&!v.ended)||(ended?vids[cur]:null);return v&&v.dataset.n?{n:v.dataset.n,t:v.currentTime,held:v.paused||v.readyState<3}:null}});
+ahScore.start({ctx:()=>ac,muted:()=>muted,inside:()=>atReception,film:()=>{const v=vids.find(v=>!v.paused&&!v.ended)||(ended?vids[cur]:null);return v&&v.dataset.n?{n:v.dataset.n,t:v.currentTime,held:v.paused||v.readyState<3,wait:!v.paused&&v.readyState<3&&v.currentTime<.25}:null}});
 /*hall-tail*/
 /* THE GREAT HALL: Belladonna's address, after the reception and before the ending card. If it cannot load, the night goes on. */
 const AHHALL={base:'hall/',p:null,v:null,ran:false,

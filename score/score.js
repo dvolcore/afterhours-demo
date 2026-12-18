@@ -37,6 +37,11 @@ window.ahScore = (function () {
       [28.3, 'gates', .02, 1.5],              /* steps back well before the join at 29.834, where a 2.0 s shot is cut out of the film */
       [31.0, 'gates', .3, 3.0],               /* the quiet is over: the orchestra comes back up slowly to where it was */
       [38.108, 'gold', .44, 1.8, 0]],         /* the masked crowd */
+    /* the reception film (7.0 s): the crowd's song goes on from g-castle's last cue without a gap or a restart (no pin, it is already sounding), and rises to .46 = the level of the question that follows (place 'reception'), so nothing steps at the join */
+    'reception': [[0, 'gold', .46, 1.5]],
+    /* the two films that open after the question: they have no score of their own. The song keeps the question's level through the cut and eases out over 2.0 s from the film's first 0.2 s, under the film's own opening sound (nothing is added beyond the ease) */
+    '../door/media/follow-1': [[0, 'gold', .46, .3], [.2, null, 0, 2.0]],
+    '../room/look/media/stay-1': [[0, 'gold', .46, .3], [.2, null, 0, 2.0]],
   };
   var o = null, decks = [], live = null, at = {}, unlocked = false, log = [], titled = false, inside = false, last = '', quiet = 0;
   function q(s) { return document.querySelector(s); }
@@ -66,7 +71,7 @@ window.ahScore = (function () {
       var sheet = films[f.n], e = sheet[0], i, pin = null;
       for (i = 0; i < sheet.length; i++) if (sheet[i][0] <= f.t) e = sheet[i];
       for (i = sheet.indexOf(e); i >= 0; i--) { if (sheet[i][1] !== e[1]) break; if (sheet[i][4] != null) { pin = sheet[i][4] + (f.t - sheet[i][0]); break; } }
-      return { song: e[1], level: e[2], fade: e[3], pos: pin, held: f.held, why: f.n + '@' + e[0], sheet: sheet, t: f.t };
+      return { song: e[1], level: e[2], fade: e[3], pos: pin, held: f.held, wait: f.wait, why: f.n + '@' + e[0], sheet: sheet, t: f.t };
     }
     var p = place(); if (p === undefined) return null;
     if (!p) return { song: null, fade: .6, why: 'still' };
@@ -87,7 +92,8 @@ window.ahScore = (function () {
     if (t.sheet) { var idle = decks.filter(function (x) { return x !== live; })[0], nx = t.sheet.filter(function (e) { return e[0] > t.t && e[1] && e[1] !== t.song && e[4] != null; })[0];
       if (nx && !idle.off && idle.a.paused && (idle.song !== nx[1] || Math.abs(idle.a.currentTime - nx[4]) > 2)) { put(idle, nx[1]); seek(idle, nx[4]); } }
     if (!t.song) { if (live) { rest(live, t.fade); live = null; } return; }
-    if (t.held) { if (live && !live.a.paused && !live.off) rest(live, .18); return; }
+    /* a film that is only loading (nothing drawn yet) does not take the music that is already playing away; pause and a stalled picture still do */
+    if (t.held && !(t.wait && live && live.song === t.song && !live.a.paused)) { if (live && !live.a.paused && !live.off) rest(live, .18); return; }
     if (!live || live.song !== t.song) {
       var d = decks.filter(function (x) { return x !== live && x.song === t.song; })[0] || decks.filter(function (x) { return x !== live; })[0];
       if (live) rest(live, t.fade * 1.15);
