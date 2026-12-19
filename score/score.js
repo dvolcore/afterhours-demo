@@ -46,7 +46,7 @@ window.ahScore = (function () {
     '../door/media/follow-1': [[0, 'gold', .46, .3], [.2, null, 0, 2.0]],
     '../room/look/media/stay-1': [[0, 'gold', .46, .3], [.2, null, 0, 2.0]],
   };
-  var o = null, decks = [], live = null, pending = null, at = {}, unlocked = false, log = [], titled = false, inside = false, last = '', quiet = 0;
+  var o = null, decks = [], live = null, pending = null, retry = null, at = {}, unlocked = false, log = [], titled = false, inside = false, last = '', quiet = 0;
   function q(s) { return document.querySelector(s); }
   function place() {
     var ask = document.querySelectorAll('[data-score]');
@@ -86,43 +86,47 @@ window.ahScore = (function () {
   function put(d, song) { if (d.song === song) return; if (d.song && !d.forget && d.a.currentTime > 0) at[d.song] = d.a.currentTime; d.forget = false; d.song = song; d.a.src = base + songs[song].file; }
   function rest(d, s) { fade(d, 0, s); clearTimeout(d.off); d.off = setTimeout(function () { if (d.song && !d.forget) at[d.song] = d.a.currentTime; d.a.pause(); d.off = 0; }, s * 1000 + 80); }
   function note(t) { var k = t.why + '|' + t.song + '|' + t.level; if (k !== last) { last = k; log.push([Math.round(performance.now()), t.why, t.song, t.level, t.pos == null ? null : +t.pos.toFixed(2)]); } }
+  function cancelPending() {
+    if (!pending) return;
+    var d = pending.d;
+    pending = null;
+    d.a.pause();
+  }
   function tick() {
     var c = o.ctx(); if (!c || c.state !== 'running') return;
     if (!decks.length) decks = [deck(c), deck(c)];
     var t = aim(); if (!t) { if (++quiet < 12) return; t = { song: null, fade: .7, why: 'still' }; } else quiet = 0;
+    // Keep the bed through a short video stall. Resume the authored cue
+    // and its sync correction once the picture is moving again.
+    if (t.wait) return;
+    if (pending && (t.held || pending.song !== t.song)) cancelPending();
     note(t);
     /* have the next song of this film waiting at its place, also through a silent stretch */
     if (t.sheet) { var idle = decks.filter(function (x) { return x !== live; })[0], nx = t.sheet.filter(function (e) { return e[0] > t.t && e[1] && e[1] !== t.song && e[4] != null; })[0];
-      if (nx && !idle.off && idle.a.paused && (idle.song !== nx[1] || Math.abs(idle.a.currentTime - nx[4]) > 2)) { put(idle, nx[1]); seek(idle, nx[4]); } }
+      if (nx && !pending && !idle.off && idle.a.paused && (idle.song !== nx[1] || Math.abs(idle.a.currentTime - nx[4]) > 2)) { put(idle, nx[1]); seek(idle, nx[4]); } }
     if (!t.song) { if (live) { rest(live, t.fade); live = null; } return; }
-    /* a film that is only loading (nothing drawn yet) does not take the music that is already playing away; pause and a stalled picture still do */
-    if (t.held && !(t.wait && live && live.song === t.song && !live.a.paused)) { if (live && !live.a.paused && !live.off) rest(live, .18); return; }
+    if (t.held) { if (live && !live.a.paused && !live.off) rest(live, .18); return; }
     if (!live || live.song !== t.song) {
       var d = decks.filter(function (x) { return x !== live && x.song === t.song; })[0] || decks.filter(function (x) { return x !== live; })[0];
-      /* Keep the current deck audible until the replacement has actually
-         started. Mobile Safari can reject play() while a film is still
-         settling. Promoting the deck before that promise resolves creates a
-         silent gap and makes the soundtrack appear to skip. */
-      if (!pending || pending.d !== d || pending.song !== t.song) {
-        if (pending) pending.cancelled = true;
-        clearTimeout(d.off); d.off = 0; put(d, t.song); d.forget = false;
-        seek(d, t.pos != null ? t.pos : at[t.song] != null ? at[t.song] : (t.start || 0));
-        d.g.gain.cancelScheduledValues(c.currentTime); d.g.gain.setValueAtTime(0, c.currentTime); d.level = 0;
-        var request = pending = { d: d, song: t.song, cancelled: false };
-        var start = d.a.play();
-        Promise.resolve(start).then(function () {
-          if (request.cancelled || pending !== request || !d.a || d.song !== request.song) return;
-          var now = aim();
-          if (!now || now.song !== request.song) return;
-          if (live && live !== d) rest(live, now.fade * 1.15);
-          live = d; pending = null;
-        }, function () {
-          if (pending === request) pending = null;
-          /* Leave live untouched. The next tick retries this deck. */
-        });
-      }
+      if (pending || (retry && retry.song === t.song && performance.now() < retry.at)) return;
+      clearTimeout(d.off); d.off = 0; put(d, t.song); d.forget = false;
+      seek(d, t.pos != null ? t.pos : at[t.song] != null ? at[t.song] : (t.start || 0));
+      fade(d, 0, .03);
+      var request = pending = { d: d, song: t.song };
+      Promise.resolve(d.a.play()).then(function () {
+        if (pending !== request) return;
+        var now = aim();
+        if (!now || now.held || now.song !== request.song) { cancelPending(); return; }
+        if (live) rest(live, now.fade * 1.15);
+        live = d; pending = null; retry = null;
+        fade(d, now.level, now.fade);
+      }, function () {
+        if (pending !== request) return;
+        pending = null;
+        retry = { song: request.song, at: performance.now() + 2000 };
+      });
+      return;
     }
-    if (pending && pending.d !== live) return;
     if (live.off) { clearTimeout(live.off); live.off = 0; }
     if (live.a.paused) { var p = live.a.play(), was = live; if (p) p.catch(function () { if (live === was) live = null; }); }
     /* pinned to the picture: put it back if it has wandered */
@@ -134,7 +138,7 @@ window.ahScore = (function () {
     try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {}
     var c = o && o.ctx(); if (!c) return; if (c.state !== 'running' && c.resume) c.resume();
     if (unlocked) return; if (!decks.length) decks = [deck(c), deck(c)]; unlocked = true;
-    decks.forEach(function (d, i) { if (!d.a.paused) return; put(d, i ? 'invitation' : 'gates'); var p = d.a.play(); if (p) p.then(function () { if (d !== live) d.a.pause(); }, function () { unlocked = false; }); });
+    decks.forEach(function (d, i) { if (!d.a.paused) return; put(d, i ? 'invitation' : 'gates'); var p = d.a.play(); if (p) p.then(function () { if (d !== live && (!pending || pending.d !== d)) d.a.pause(); }, function () { unlocked = false; }); });
   }
   return {
     songs: songs, places: places, films: films, log: log,

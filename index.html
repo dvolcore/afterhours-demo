@@ -469,7 +469,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
  reveal(host,band,ms=650){return new Promise(res=>{const H=host.clientHeight||844,t0=performance.now(),f=()=>{const t=Math.min(1,(performance.now()-t0)/ms),e=t*t*(3-2*t),s=band.h/2+e*H*1.1,g="linear-gradient(to bottom,transparent "+(band.y-s-70)+"px,#000 "+(band.y-s)+"px,#000 "+(band.y+s)+"px,transparent "+(band.y+s+70)+"px)";
   host.style.webkitMaskImage=host.style.maskImage=g;host.style.opacity=Math.min(1,t*2.2);if(t<1)requestAnimationFrame(f);else{host.style.webkitMaskImage=host.style.maskImage="";host.style.opacity=1;res()}};f()})},
  quick(host,o){if(host.dataset.quick)return;host.dataset.quick=1;host.animate([{opacity:getComputedStyle(host).opacity},{opacity:0}],{duration:220,fill:"forwards"}).finished.then(()=>o.destroy(),()=>o.destroy())}};
-addEventListener("load",()=>setTimeout(()=>AH3D.load(),200))</script><script src="obj/envelope/envelope.js?v=202612182000-h26polish"></script><script src="obj/silk/silk.js?v=202612182000-h26polish"></script><script src="choice/choice.js?v=202612182000-h26polish"></script><script src="score/score.js?v=202612182000-h26polish"></script><script src="join/join.js?v=202612182000-h26polish"></script>
+addEventListener("load",()=>setTimeout(()=>AH3D.load(),200))</script><script src="obj/envelope/envelope.js?v=202612182000-h26polish"></script><script src="obj/silk/silk.js?v=202612182000-h26polish"></script><script src="choice/choice.js?v=202612182000-h26polish"></script><script src="score/score.js?v=20261219-playback"></script><script src="join/join.js?v=202612182000-h26polish"></script>
 <script>
 /*join*/window.AHFX=window.AHFX||{ambient(){},init(){}};
 const $=(s,r=document)=>r.querySelector(s),ui=$('#ui'),film=$('#film'),still=$('#still'),vids=[...film.querySelectorAll('video')],shade=$('.shade'),dim=$('#dim'),topBar=$('.top');
@@ -704,7 +704,7 @@ function opening(){/*join*/window.ahNight=null;window.ahSpice&&ahSpice.reset();r
  frontDoor({root,calm,media:new URL('front/media/',document.baseURI).href,sound:{on:()=>!muted,ctx:()=>ac},onStart:()=>{wake();root.remove();vids.forEach(v=>{v.muted=muted});goldNight(location.hash==='#seal'?'seal':'intro')}})}
 /* the soundtrack: every part you touch has its song, every film keeps its own sound */
 let atReception=false;{const f=finish;finish=async(...a)=>{atReception=true;return f(...a)};const o=opening;opening=(...a)=>{atReception=false;return o(...a)}}
-ahScore.start({ctx:()=>ac,muted:()=>muted,inside:()=>atReception,film:()=>{const v=vids.find(v=>!v.paused&&!v.ended)||(ended?vids[cur]:null);return v&&v.dataset.n?{n:v.dataset.n,t:v.currentTime,held:v.paused||v.readyState<3,wait:!v.paused&&v.readyState<3&&v.currentTime<.25}:null}});
+ahScore.start({ctx:()=>ac,muted:()=>muted,inside:()=>atReception,film:()=>{const v=vids.find(v=>!v.paused&&!v.ended)||(ended?vids[cur]:null);return v&&v.dataset.n?{n:v.dataset.n,t:v.currentTime,held:v.paused,wait:!v.paused&&v.readyState<3}:null}});
 /*hall-tail*/
 /* THE GREAT HALL: Belladonna's address, after the reception and before the ending card. If it cannot load, the night goes on. */
 const AHHALL={base:'hall/',p:null,v:null,ran:false,
