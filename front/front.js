@@ -194,6 +194,22 @@
       var tapped = navigator.userActivation ? navigator.userActivation.hasBeenActive : sawTap;
       return !(tapped && c && c.state === 'running');
     }
+    /* Keep the front door playable on constrained phones without changing the
+       desktop master.  The lite encodes preserve the source aspect ratio and
+       soundtrack; connection hints are intentionally conservative. */
+    function litePhone() {
+      var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      return window.innerWidth <= 800 || !!(c && (c.saveData || /^(slow-2g|2g|3g)$/.test(c.effectiveType) || (c.downlink > 0 && c.downlink < 4)));
+    }
+    var useLite = litePhone();
+    function frontMedia(v, name) {
+      if (!useLite) { v.src = media + name; return; }
+      [media + 'lite/' + name, media + name].forEach(function (url) {
+        var src = document.createElement('source'); src.src = url; v.appendChild(src);
+      });
+      v.lastChild.onerror = function () { v.dispatchEvent(new Event('error')); };
+      v.load();
+    }
     var sawTap = false; ['pointerdown', 'touchend', 'keydown'].forEach(function (e) { on(document, e, function () { sawTap = true; }, true); });
     function film() {
       return new Promise(function (resolve) {
@@ -210,9 +226,9 @@
         function rest(yes) { if (done || !began) return; if (yes) { video.pause(); clearTimeout(stall); } else { video.play().catch(finish); watch(); } note.hidden = !yes; skipBtn.hidden = false; }
         function leave() { clearTimeout(stall); skipBtn.hidden = true; gate.hidden = true; note.hidden = true; finish(); }
         var shown = function () { if (!done) video.classList.add('fd-on'); };
-        function begun() { began = true; gate.hidden = true; skipBtn.hidden = false; watch(); timers.push(setTimeout(reelLoad, 1500)); if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(function () { requestAnimationFrame(shown); }); else shown(); }
+        function begun() { began = true; gate.hidden = true; skipBtn.hidden = false; watch(); if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(function () { requestAnimationFrame(shown); }); else shown(); }
         function start() { loud(); return video.play().then(begun); }
-        video.src = media + 'seal.mp4';
+        frontMedia(video, 'seal.mp4');
         on(video, 'timeupdate', function () {
           if (done) return; loud(); watch();
           if (video.currentTime > 3) $('.fd-blur').src = media + 'seal-last.jpg';
@@ -228,7 +244,7 @@
         /* the browser may let a film play with sound before anyone has touched the page, but then no sound can be made
            (no audio context, so no song, no rain, no thunder). So when no tap has come and the sound is on, the gate comes
            first: one tap, and everything after it can be heard. */
-        if (needTap()) { gate.hidden = false; reelLoad(); }
+        if (needTap()) { gate.hidden = false; }
         else start().catch(function () { if (!done) { gate.hidden = false; } });
       });
     }
@@ -259,9 +275,9 @@
       rv = document.createElement('video');
       rv.muted = true; rv.defaultMuted = true; rv.playsInline = true; rv.loop = true; rv.preload = 'auto';
       ['playsinline', 'webkit-playsinline', 'muted', 'data-ambient'].forEach(function (k) { rv.setAttribute(k, ''); });
-      rv.src = media + 'reel.mp4'; rv.load();
+      frontMedia(rv, 'reel.mp4');
     }
-    function reelDrop() { if (!rv) return; var v = rv; rv = null; try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} }
+    function reelDrop() { if (!rv) return; var v = rv; rv = null; try { v.pause(); v.replaceChildren(); v.removeAttribute('src'); v.load(); } catch (e) {} }
     function reel(s) {
       var none = { stop: function () { reelDrop(); }, hurry: function () {} };
       if (calm || !cast || !cast.live || box.clientWidth > box.clientHeight) { reelDrop(); return none; }
@@ -357,7 +373,7 @@
         '</div></div>');
       s.classList.add('fd-open');
       filmEl.classList.add('fd-gone');
-      timers.push(setTimeout(function () { filmEl.hidden = true; video.removeAttribute('src'); video.load(); }, 1000));
+      timers.push(setTimeout(function () { filmEl.hidden = true; video.replaceChildren(); video.removeAttribute('src'); video.load(); }, 1000));
       await frame(); fx.rain();
       if (!live || calm) { if (cast) { cast.to(view()); cast.light(1.7); cast.expose(1); cast.shade(1); } waxTo($('.fd-slot', s), { ms: 1100 }); }
       else {
@@ -659,7 +675,7 @@
       if (cast) setTimeout(function () { cast.destroy(); }, 900);
       timers.forEach(clearTimeout); timers = [];
       offs.forEach(function (f) { try { f(); } catch (e) {} }); offs = [];
-      try { video.pause(); video.removeAttribute('src'); video.load(); } catch (e) {}
+      try { video.pause(); video.replaceChildren(); video.removeAttribute('src'); video.load(); } catch (e) {}
       box.remove();
     }
     function finish(withWhom) {

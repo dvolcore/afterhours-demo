@@ -56,10 +56,24 @@
 
   /* ---------------------------------------------------------------- the films and the song, fetched ahead (shared across runs) */
   const W = { v: {}, imgs: {}, base: null };
+  function preferMobileFilm() {
+    const connection = navigator.connection;
+    return matchMedia('(max-width: 800px)').matches || connection?.saveData
+      || connection?.downlink < 4 || ['slow-2g', '2g', '3g'].includes(connection?.effectiveType);
+  }
   function film(key, base) {
     if (W.v[key]) return W.v[key];
+    const mobile = preferMobileFilm();
     const f = { ask: 'ask.mp4', desk: 'ask-desk.mp4', dance: 'dance.mp4', meet: 'desk-meet.mp4' }[key], v = document.createElement('video');
-    v.preload = 'auto'; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.muted = true; v.src = base + 'media/' + f;
+    v.preload = 'auto'; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.muted = true;
+    // Install before preloading so a missing lite file can recover before the scene is shown.
+    if (mobile) v.addEventListener('error', event => {
+      if (v.currentTime || !v.error) return;
+      event.stopImmediatePropagation();
+      v.src = base + 'media/' + f;
+      v.load();
+    }, { once: true });
+    v.src = base + 'media/' + (mobile ? 'lite/' : '') + f;
     v.dataset.ahdKey = key; try { v.load(); } catch (e) {}
     return W.v[key] = v;
   }
@@ -121,6 +135,7 @@
       const dt = .03, off = mutedF() || document.hidden || S.paused || S.mode === 'off';
       if (!off && !a) a = songEl(base, ctx);
       if (!a) return;
+      if (S.mode !== 'track' && a.playbackRate !== 1) a.playbackRate = 1;
       let want = off ? 0 : S.tgt;
       /* levels */
       if (!off) {
@@ -147,10 +162,15 @@
       if (S.mode === 'loop') {
         /*song-plays-on*/ if (S.fresh) { S.fresh = false; if (a.currentTime > .2) seek(0); } if (a.ended) seek(0); if (a.paused) play();
       } else if (S.mode === 'track') {
+        if (S.film && !S.film.ended && S.film.readyState < 3) { if (!a.paused) a.pause(); return; }
         const w = (S.film ? S.film.currentTime : 0) - OFFSET;
-        if (w < 0) { if (!a.paused) a.pause(); if (a.currentTime > .05) seek(0); return; }
-        if (a.paused) { if (now - S.seekAt > 150) seek(w); play(); }
-        else if (Math.abs(a.currentTime - w) > .2 && now - S.seekAt > 900) { seek(w); note('song-resync', { w: +w.toFixed(2) }); }
+        if (w < 0) { if (!a.paused) a.pause(); a.playbackRate = 1; if (a.currentTime > .05) seek(0); return; }
+        if (a.paused) { if (now - S.seekAt > 150 && Math.abs(w - a.currentTime) > .12) seek(w); play(); }
+        else {
+          const drift = w - a.currentTime;
+          const rate = Math.abs(drift) > .2 ? (drift > 0 ? 1.04 : .96) : 1;
+          if (a.playbackRate !== rate) a.playbackRate = rate;
+        }
       } else if (S.mode === 'steady') {
         /* the desk road's song: started once (from the top, while it is still paused), then never sought, never restarted: a pause (mute, hidden tab, Pause) carries on from where it stopped */
         if (S.first) { S.first = false; if (a.paused && a.currentTime > .2) seek(0); }

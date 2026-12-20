@@ -7,7 +7,7 @@ window.ahScore = (function () {
     gates: { file: 'gates.mp3', name: 'The Gates Open' },
     invitation: { file: 'invitation.mp3', name: 'The Invitation' },
     secret: { file: 'secret.mp3', name: 'Hold Me Like a Secret' },
-    silk: { file: 'silk.mp3', name: 'Pull Up in Silk' },
+    silk: { file: 'lite/silk.mp3', name: 'Pull Up in Silk' },
     gold: { file: 'gold.mp3', name: 'The Guest Without a Face' },
   };
   /* places you touch: song, level, seconds to arrive, where the song starts the first time */
@@ -80,11 +80,18 @@ window.ahScore = (function () {
     if (!p) return { song: null, fade: .6, why: 'still' };
     var c = places[p]; return { song: c[0], level: c[1], fade: c[2], start: c[3], why: p };
   }
-  function deck(c) { var a = new Audio(), g = c.createGain(); a.preload = 'auto'; a.loop = true; g.gain.value = 0; c.createMediaElementSource(a).connect(g).connect(c.destination); return { a: a, g: g, song: null, off: 0, level: 0, seekAt: 0 }; }
+  function deck(c) { var a = new Audio(), g = c.createGain(); a.preload = 'auto'; a.loop = true; g.gain.value = 0; c.createMediaElementSource(a).connect(g).connect(c.destination); return { a: a, g: g, song: null, off: 0, level: 0 }; }
   function fade(d, to, s) { var c = d.g.context, p = d.g.gain, n = c.currentTime; p.cancelScheduledValues(n); p.setValueAtTime(p.value, n); p.linearRampToValueAtTime(to, n + Math.max(.03, s)); d.level = to; }
-  function seek(d, t) { d.seekAt = performance.now(); var a = d.a; if (a.readyState > 0) { try { a.currentTime = t; } catch (e) {} } else a.addEventListener('loadedmetadata', function () { try { a.currentTime = t; } catch (e) {} }, { once: true }); }
+  function seek(d, t) {
+    var a = d.a;
+    if (Math.abs(a.currentTime - t) < .12) return;
+    try { a.currentTime = t; } catch (e) {
+      var song = d.song;
+      a.addEventListener('loadedmetadata', function () { if (song === d.song) a.currentTime = t; }, { once: true });
+    }
+  }
   function put(d, song) { if (d.song === song) return; if (d.song && !d.forget && d.a.currentTime > 0) at[d.song] = d.a.currentTime; d.forget = false; d.song = song; d.a.src = base + songs[song].file; }
-  function rest(d, s) { fade(d, 0, s); clearTimeout(d.off); d.off = setTimeout(function () { if (d.song && !d.forget) at[d.song] = d.a.currentTime; d.a.pause(); d.off = 0; }, s * 1000 + 80); }
+  function rest(d, s) { if (d.a.playbackRate !== 1) d.a.playbackRate = 1; fade(d, 0, s); clearTimeout(d.off); d.off = setTimeout(function () { if (d.song && !d.forget) at[d.song] = d.a.currentTime; d.a.pause(); d.off = 0; }, s * 1000 + 80); }
   function note(t) { var k = t.why + '|' + t.song + '|' + t.level; if (k !== last) { last = k; log.push([Math.round(performance.now()), t.why, t.song, t.level, t.pos == null ? null : +t.pos.toFixed(2)]); } }
   function cancelPending() {
     if (!pending) return;
@@ -96,13 +103,16 @@ window.ahScore = (function () {
     var c = o.ctx(); if (!c || c.state !== 'running') return;
     if (!decks.length) decks = [deck(c), deck(c)];
     var t = aim(); if (!t) { if (++quiet < 12) return; t = { song: null, fade: .7, why: 'still' }; } else quiet = 0;
-    // Keep the bed through a short video stall. Resume the authored cue
-    // and its sync correction once the picture is moving again.
+    // Freeze a synchronized score with its picture. A continuing bed can bridge a cut.
+    if ((t.wait || t.held) && t.pos != null && live && live.song === t.song) {
+      if (!live.a.paused) live.a.pause();
+      return;
+    }
     if (t.wait) return;
     if (pending && (t.held || pending.song !== t.song)) cancelPending();
     note(t);
     /* have the next song of this film waiting at its place, also through a silent stretch */
-    if (t.sheet) { var idle = decks.filter(function (x) { return x !== live; })[0], nx = t.sheet.filter(function (e) { return e[0] > t.t && e[1] && e[1] !== t.song && e[4] != null; })[0];
+    if (t.sheet) { var idle = decks.filter(function (x) { return x !== live; })[0], nx = t.sheet.filter(function (e) { return e[0] > t.t && e[0] - t.t <= 8 && e[1] && e[1] !== t.song && e[4] != null; })[0];
       if (nx && !pending && !idle.off && idle.a.paused && (idle.song !== nx[1] || Math.abs(idle.a.currentTime - nx[4]) > 2)) { put(idle, nx[1]); seek(idle, nx[4]); } }
     if (!t.song) { if (live) { rest(live, t.fade); live = null; } return; }
     if (t.held) { if (live && !live.a.paused && !live.off) rest(live, .18); return; }
@@ -116,7 +126,7 @@ window.ahScore = (function () {
       Promise.resolve(d.a.play()).then(function () {
         if (pending !== request) return;
         var now = aim();
-        if (!now || now.held || now.song !== request.song) { cancelPending(); return; }
+        if (!now || now.held || now.wait || now.song !== request.song) { cancelPending(); return; }
         if (live) rest(live, now.fade * 1.15);
         live = d; pending = null; retry = null;
         fade(d, now.level, now.fade);
@@ -129,8 +139,10 @@ window.ahScore = (function () {
     }
     if (live.off) { clearTimeout(live.off); live.off = 0; }
     if (live.a.paused) { var p = live.a.play(), was = live; if (p) p.catch(function () { if (live === was) live = null; }); }
-    /* pinned to the picture: put it back if it has wandered */
-    if (t.pos != null && live.a.readyState > 2 && !live.a.seeking && performance.now() - live.seekAt > 1200 && Math.abs(live.a.currentTime - t.pos) > .3) seek(live, t.pos);
+    // Correct small drift without jumping back into the lyric.
+    var drift = t.pos == null ? 0 : t.pos - live.a.currentTime;
+    var rate = live.a.readyState > 2 && !live.a.seeking && Math.abs(drift) > .12 ? (drift > 0 ? 1.04 : .96) : 1;
+    if (live.a.playbackRate !== rate) live.a.playbackRate = rate;
     if (live.level !== t.level) fade(live, t.level, t.fade);
   }
   /* phones only let a page play what a finger has started once */
@@ -138,7 +150,13 @@ window.ahScore = (function () {
     try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {}
     var c = o && o.ctx(); if (!c) return; if (c.state !== 'running' && c.resume) c.resume();
     if (unlocked) return; if (!decks.length) decks = [deck(c), deck(c)]; unlocked = true;
-    decks.forEach(function (d, i) { if (!d.a.paused) return; put(d, i ? 'invitation' : 'gates'); var p = d.a.play(); if (p) p.then(function () { if (d !== live && (!pending || pending.d !== d)) d.a.pause(); }, function () { unlocked = false; }); });
+    // A 10 ms silent WAV unlocks each unused element without fetching two songs during the seal.
+    decks.forEach(function (d) {
+      if (!d.a.paused || d.song) return;
+      d.a.src = 'data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+      var p = d.a.play();
+      if (p) p.then(function () { if (!d.song) d.a.pause(); }, function () { if (!d.song) unlocked = false; });
+    });
   }
   return {
     songs: songs, places: places, films: films, log: log,
