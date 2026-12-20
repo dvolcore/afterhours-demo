@@ -1,4 +1,4 @@
-/*ah-guard*/if(window.AHB&&AHB.id!=="202612182000-h26polish")throw AHB.stale("climb/climb.js");
+/*ah-guard*/if(window.AHB&&AHB.id!=="202612200605-playback")throw AHB.stale("climb/climb.js");
 /* After Hours, THE LADDER.  window.ahClimb.road(env)  ->  Promise, resolves when the Follow road is over (the film has played to its end).
    The film follows her out onto the terrace; the door shuts; she knocks at the rear door and nobody comes. Here the film holds on its own
    frame and two cards come up: "Knock again" (a knock, a beat, the film carries on: Luc opens the door) or "Climb down the ladder" (the fall

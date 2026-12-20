@@ -1,4 +1,4 @@
-/*ah-guard*/if(window.AHB&&AHB.id!=="202612182000-h26polish")throw AHB.stale("hall/hall.js");
+/*ah-guard*/if(window.AHB&&AHB.id!=="202612200605-playback")throw AHB.stale("hall/hall.js");
 /*ah-fresh*/
 /* THE GREAT HALL: Belladonna's address, the next big point of the night.
    window.ahHall.run(host, opts) -> Promise<{eyes: 0|1|2}>   (eyes: 0 the man who came in alone, 1 the stranger from the side door, 2 Belladonna)
@@ -51,7 +51,15 @@
   }
   function preload(o = {}) {
     const base = o.base || BASE, v = document.createElement('video');
-    v.preload = 'auto'; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.muted = true; v.src = base + 'media/address.mp4?v=d0f4dd57';
+    v.preload = 'auto'; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.muted = true;
+    const original = base + 'media/address.mp4?v=d0f4dd57';
+    if (o.mobileSrc) v.addEventListener('error', e => {
+      if (v.currentTime || !v.error) return;
+      e.stopImmediatePropagation();
+      v.src = original;
+      v.load();
+    }, { once: true });
+    v.src = o.mobileSrc || original;
     try { v.load(); } catch (e) {}
     for (const f of ['address-first.jpg', 'address-last.jpg', 'card.webp', 'wax.webp', 'mask.webp']) { const i = new Image(); i.src = base + 'media/' + f; }
     css(base);
@@ -140,7 +148,7 @@
     const v = (opts.video && opts.video.tagName === 'VIDEO') ? opts.video : preload({ base });
     v.className = ''; v.removeAttribute('style'); v.playsInline = true; v.preload = 'auto'; if (!/address\.mp4/.test(v.currentSrc || v.src)) { v.src = base + 'media/address.mp4?v=d0f4dd57'; v.load(); }
     v.setAttribute('aria-label', 'Belladonna’s address to the Blind Court'); box.insertBefore(v, hit);
-    try { v.pause(); v.currentTime = 0; } catch (e) {}
+    try { v.pause(); if (v.currentTime > 0) v.currentTime = 0; } catch (e) {}
     try { await first.decode(); } catch (e) {}
     const cleanup = () => { dead = true; cancelAnimationFrame(raf); offs.forEach(f => f()); try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} root.remove(); };
 
@@ -211,7 +219,7 @@
       await pushed;
       note('push'); sayIt.classList.add('gone'); pushB.remove(); navigator.vibrate?.(14); snd.doors();
       /* the doors give: a press, then the openings widen until the hall fills the screen */
-      v.muted = muted(); try { v.currentTime = 0; } catch (e) {}
+      v.muted = muted(); try { if (v.currentTime > 0) v.currentTime = 0; } catch (e) {}
       const T1 = calm ? 1 : 900, T2 = calm ? 260 : 1500, t0 = performance.now();
       await new Promise(r => { const f = () => { if (dead) return r(); const e = performance.now() - t0, a = clamp(e / T1, 0, 1), b = clamp((e - T1 * .7) / T2, 0, 1);
           if (!calm) svg.style.transform = `scale(${(1 + .035 * Math.sin(Math.PI * a)).toFixed(4)})`;

@@ -119,12 +119,13 @@
     };
 
     /* ---------- the stage ---------- */
+    var useLite = litePhone();
     var box = el('<div class="fd' + (calm ? ' fd-calm' : '') + '" role="region" aria-label="After Hours">' +
       '<div class="fd-bg"><div class="fd-live"></div><i></i></div>' +
       '<div class="fd-film"><img class="fd-blur" alt="" src="' + media + (calm ? 'seal-last' : 'seal-first') + '.jpg">' +
         '<div class="fd-frame"><img class="fd-poster" alt="" src="' + media + 'seal-first.jpg">' +
         '<video playsinline webkit-playsinline preload="auto" aria-label="After Hours. A hand lays a dark envelope on a table. Red wax is poured and pressed with a brass stamp. The seal reads AH."></video>' +
-        '<img class="fd-end" alt="" src="' + media + 'seal-last.jpg"></div>' +
+        '<img class="fd-end" alt=""></div>' +
         '<div class="fd-tapnote" hidden>Paused. Tap to go on.</div><button class="fd-btn fd-gate" hidden>Open After Hours</button></div>' +
       '<div class="fd-wax fd-snap" aria-hidden="true"><b class="fd-l"></b><b class="fd-r"></b></div>' +
       '<button class="fd-skip" hidden>Skip</button></div>');
@@ -136,10 +137,22 @@
     /* the title's lettering is ready before the film ends */
     try { ['500 40px', '600 30px', 'italic 500 40px'].forEach(function (f) { document.fonts.load(f + ' "Cormorant Garamond"').catch(function () {}); }); } catch (e) {}
     /* the living castle waits in the dark behind the film */
-    var cast = window.ahCastle ? window.ahCastle($('.fd-live'), { media: media + 'castle/', calm: calm }) : null;
+    var cast = null, prepared = false;
     function view(extra) { var as = box.clientWidth / Math.max(1, box.clientHeight), z = Math.min(1, Math.max(.8, as / .5625 / .97)); return Object.assign({ x: .51, y: box.clientWidth > box.clientHeight ? .58 : .678, z: z }, extra || {}); }
     var onStorm = null;
-    if (cast) cast.onStrike = function (p) { if (onStorm) onStorm(p); fx.thunder(p); box.classList.remove('fd-lit'); void box.offsetWidth; box.classList.add('fd-lit'); };
+    function prepareTitle() {
+      if (prepared || dead) return;
+      prepared = true;
+      $('.fd-end').src = media + 'seal-last.jpg';
+      if (window.ahCastle) cast = window.ahCastle($('.fd-live'), { media: media + 'castle/', calm: calm });
+      if (cast) cast.onStrike = function (p) { if (onStorm) onStorm(p); fx.thunder(p); box.classList.remove('fd-lit'); void box.offsetWidth; box.classList.add('fd-lit'); };
+    }
+    if (!useLite || calm) prepareTitle();
+    else on(video, 'progress', function () {
+      // Give the short opening sound and picture the whole connection first.
+      var b = video.buffered;
+      if (b.length && b.start(0) <= video.currentTime && b.end(0) >= video.duration - .05) prepareTitle();
+    });
 
     /* move the seal onto a slot (or a rectangle), in root coordinates */
     function waxTo(target, how) {
@@ -201,7 +214,6 @@
       var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
       return window.innerWidth <= 800 || !!(c && (c.saveData || /^(slow-2g|2g|3g)$/.test(c.effectiveType) || (c.downlink > 0 && c.downlink < 4)));
     }
-    var useLite = litePhone();
     function frontMedia(v, name) {
       if (!useLite) { v.src = media + name; return; }
       [media + 'lite/' + name, media + name].forEach(function (url) {
@@ -231,7 +243,7 @@
         frontMedia(video, 'seal.mp4');
         on(video, 'timeupdate', function () {
           if (done) return; loud(); watch();
-          if (video.currentTime > 3) $('.fd-blur').src = media + 'seal-last.jpg';
+          if (prepared && video.currentTime > 3 && $('.fd-blur').src !== end.src) $('.fd-blur').src = end.src;
         });
         on(video, 'ended', leave);
         on(video, 'error', leave);
@@ -315,7 +327,7 @@
         if (!synced || t > 66 || v.paused) { if (v.playbackRate !== 1) v.playbackRate = 1; return; }
         var m = musicAt(); if (m == null) { if (v.playbackRate !== 1) v.playbackRate = 1; return; }
         var err = t - (m - REEL_D);
-        if (Math.abs(err) > .7) { v.playbackRate = 1; try { v.currentTime = Math.max(0, m - REEL_D); } catch (e) {} }
+        if (Math.abs(err) > .7) { synced = false; v.playbackRate = 1; }
         else v.playbackRate = Math.abs(err) > .012 ? 1 - Math.max(-.05, Math.min(.05, err * .6)) : 1;
       }
       function watch() {
@@ -688,6 +700,8 @@
       show: show, waxTo: waxTo, once: once, tone: tone, noise: noise, view: view };
     (async function run() {
       await film();
+      prepareTitle(); // Also covers Skip and players that omit the final progress event.
+      stakesApi.cast = cast;
       await signIn();
       /*ah-stakes*/if (window.ahStakesRun) { try { await window.ahStakesRun(stakesApi); } catch (e) { console.error('stakes', e); } }
       var w = await choose();

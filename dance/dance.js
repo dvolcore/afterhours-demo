@@ -1,4 +1,4 @@
-/*ah-guard*/if(window.AHB&&AHB.id!=="202612182000-h26polish")throw AHB.stale("dance/dance.js");
+/*ah-guard*/if(window.AHB&&AHB.id!=="202612200605-playback")throw AHB.stale("dance/dance.js");
 /*ah-fresh*/
 /* THE FIRST DANCE, Gold's phone. The next point after the address: window.ahDance.run(host, opts) -> Promise<{danced, talked, still}>
    opts: {base: folder holding dance.css and media/ (default: this script's folder), hallBase: the hall's folder ('hall/'), calm,
@@ -81,10 +81,31 @@
   /* phase 1 (as the address begins): the first ask, its last frame, the style. phase 2 (as the ask plays): the dance and the second ask */
   function warm(o = {}) {
     const base = o.base || BASE; W.base = base; css(base); if (o.phase !== 2) unlock(o);
+    // Keep the touch unlock active, but give Belladonna the connection through her opening.
+    const address = o.address;
+    if (address && !address.ended && !address.error) {
+      const prepare = () => {
+        if (!address.ended && (!address.buffered.length ||
+            address.buffered.end(0) < address.duration - .1)) return;
+        address.removeEventListener('timeupdate', prepare);
+        warm({ ...o, address: null });
+      };
+      address.addEventListener('timeupdate', prepare);
+      return false;
+    }
     const deskRoad = o.road === 'stay'; /*desk-road*/
     if (deskRoad) { film('meet', base); pic('desk-hall.jpg', base); pic('desk-meet-last.jpg', base); }
     if (!deskRoad && (!o.phase || o.phase === 1)) { film('ask', base); pic('ask-last.jpg', base); }
-    if (!deskRoad && o.phase === 2) { film('dance', base); film('desk', base); pic('dance-stop-1746.jpg', base); pic('ask-last.jpg', base); }
+    if (!deskRoad && o.phase === 2) {
+      const ask = film('ask', base);
+      pic('ask-last.jpg', base);
+      // The address may have been skipped. Give Luc's first line priority over both branches.
+      if (preferMobileFilm() && !ask.ended && !ask.error &&
+          (!ask.buffered.length || ask.buffered.end(0) < ask.duration - .05)) return false;
+      film('dance', base);
+      if (!preferMobileFilm()) film('desk', base);
+      pic('dance-stop-1746.jpg', base);
+    }
     return true;
   }
 
@@ -313,7 +334,7 @@
     try {
       /* ---------------------------------------------------------- 0. a beat in the hall */
       veil.classList.add('off'); await sleep(calm ? 0 : 150);
-      warm({ base, road, phase: 2 });
+      const prepared = warm({ base, road, phase: 2 });
       if (road !== 'stay') bed(calm ? 'floor-calm' : 'floor');   /* waltz-bed: the song itself waits for the waltz */
       await words(SETTLE, { ms: 1600 });
       if (dead) return null;
@@ -350,11 +371,12 @@
       const askKey = road === 'stay' ? 'desk' : 'ask';
       await showFilmOrWords(askKey, 'ask-last.jpg', { label: 'Luc turns to you and holds out his hand' });
       hall.classList.remove('on'); if (!still.classList.contains('on')) await showStill('ask-last.jpg');
+      if (!prepared) { film('dance', base); pic('dance-stop-1746.jpg', base); }
       let a1 = await choice('His hand is waiting.', ['Dance', 'Talk first']);
       let talked = 0;      /* no spice here: CHAPTER.md 6c, nothing else adds in this chapter */
       /* ---------------------------------------------------------- 1b. talk first: she makes him wait, he asks again, once */
       if (a1 === 1) {
-        talked = 1; await words(TALK);
+        film('desk', base); talked = 1; await words(TALK);
         await showFilmOrWords('desk', 'ask-last.jpg', { label: 'Luc holds out his hand again' });
         const a2 = await choice('His hand is out again.', ['Dance', 'Make him ask once more']);
         if (a2 === 1) { talked = 2; await words(AGAIN); }
