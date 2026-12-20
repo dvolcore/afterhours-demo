@@ -1,4 +1,4 @@
-/*ah-guard*/if(window.AHB&&AHB.id!=="202612200605-playback")throw AHB.stale("dance/dance.js");
+/*ah-guard*/if(window.AHB&&AHB.id!=="202612200624-blend")throw AHB.stale("dance/dance.js");
 /*ah-fresh*/
 /* THE FIRST DANCE, Gold's phone. The next point after the address: window.ahDance.run(host, opts) -> Promise<{danced, talked, still}>
    opts: {base: folder holding dance.css and media/ (default: this script's folder), hallBase: the hall's folder ('hall/'), calm,
@@ -189,7 +189,8 @@
         if (a.paused) { if (now - S.seekAt > 150 && Math.abs(w - a.currentTime) > .12) seek(w); play(); }
         else {
           const drift = w - a.currentTime;
-          const rate = Math.abs(drift) > .2 ? (drift > 0 ? 1.04 : .96) : 1;
+          const threshold = (a.playbackRate - 1) * drift > 0 ? .06 : .2;
+          const rate = Math.abs(drift) > threshold ? (drift > 0 ? 1.04 : .96) : 1;
           if (a.playbackRate !== rate) a.playbackRate = rate;
         }
       } else if (S.mode === 'steady') {

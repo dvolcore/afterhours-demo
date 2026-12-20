@@ -18,7 +18,7 @@ window.ahScore = (function () {
     wish: ['secret', .42, 1.8, 0], sealed: ['secret', .3, 1.2],
     reception: ['gold', .46, 1.4],
     /* the first dance, follow road: the bed under the ask and its choices (dance.js sets data-score), then out before the waltz so "Find Me" enters on its own */
-    floor: ['gold', .22, 1.6], 'floor-calm': ['gold', .22, .5], 'floor-out': ['gold', 0, .45], 'floor-out-calm': ['gold', 0, .12],
+    floor: ['gold', .22, 1.6], 'floor-calm': ['gold', .22, .5], 'floor-out': ['gold', 0, .9], 'floor-out-calm': ['gold', 0, .12],
   };
   /* films: [film second, song or null, level, seconds to arrive, song second at that film second (pins the song to the picture)] */
   var films = {
@@ -81,7 +81,19 @@ window.ahScore = (function () {
     var c = places[p]; return { song: c[0], level: c[1], fade: c[2], start: c[3], why: p };
   }
   function deck(c) { var a = new Audio(), g = c.createGain(); a.preload = 'auto'; a.loop = true; g.gain.value = 0; c.createMediaElementSource(a).connect(g).connect(c.destination); return { a: a, g: g, song: null, off: 0, level: 0 }; }
-  function fade(d, to, s) { var c = d.g.context, p = d.g.gain, n = c.currentTime; p.cancelScheduledValues(n); p.setValueAtTime(p.value, n); p.linearRampToValueAtTime(to, n + Math.max(.03, s)); d.level = to; }
+  function fade(d, to, s, overlap) {
+    var p = d.g.gain, n = d.g.context.currentTime, from = p.value;
+    p.cancelScheduledValues(n);
+    p.setValueAtTime(from, n);
+    if (overlap) {
+      for (var i = 1; i < 16; i++) {
+        var angle = i * Math.PI / 32;
+        p.linearRampToValueAtTime(Math.hypot(from * Math.cos(angle), to * Math.sin(angle)), n + s * i / 16);
+      }
+    }
+    p.linearRampToValueAtTime(to, n + Math.max(.03, s));
+    d.level = to;
+  }
   function seek(d, t) {
     var a = d.a;
     if (Math.abs(a.currentTime - t) < .12) return;
@@ -91,7 +103,7 @@ window.ahScore = (function () {
     }
   }
   function put(d, song) { if (d.song === song) return; if (d.song && !d.forget && d.a.currentTime > 0) at[d.song] = d.a.currentTime; d.forget = false; d.song = song; d.a.src = base + songs[song].file; }
-  function rest(d, s) { if (d.a.playbackRate !== 1) d.a.playbackRate = 1; fade(d, 0, s); clearTimeout(d.off); d.off = setTimeout(function () { if (d.song && !d.forget) at[d.song] = d.a.currentTime; d.a.pause(); d.off = 0; }, s * 1000 + 80); }
+  function rest(d, s, overlap) { if (d.a.playbackRate !== 1) d.a.playbackRate = 1; fade(d, 0, s, overlap); clearTimeout(d.off); d.off = setTimeout(function () { if (d.song && !d.forget) at[d.song] = d.a.currentTime; d.a.pause(); d.off = 0; }, s * 1000 + 80); }
   function note(t) { var k = t.why + '|' + t.song + '|' + t.level; if (k !== last) { last = k; log.push([Math.round(performance.now()), t.why, t.song, t.level, t.pos == null ? null : +t.pos.toFixed(2)]); } }
   function cancelPending() {
     if (!pending) return;
@@ -127,9 +139,10 @@ window.ahScore = (function () {
         if (pending !== request) return;
         var now = aim();
         if (!now || now.held || now.wait || now.song !== request.song) { cancelPending(); return; }
-        if (live) rest(live, now.fade * 1.15);
+        var overlap = !!live, duration = overlap ? Math.max(2.2, now.fade) : now.fade;
+        if (live) rest(live, duration, true);
         live = d; pending = null; retry = null;
-        fade(d, now.level, now.fade);
+        fade(d, now.level, duration, overlap);
       }, function () {
         if (pending !== request) return;
         pending = null;
@@ -141,7 +154,8 @@ window.ahScore = (function () {
     if (live.a.paused) { var p = live.a.play(), was = live; if (p) p.catch(function () { if (live === was) live = null; }); }
     // Correct small drift without jumping back into the lyric.
     var drift = t.pos == null ? 0 : t.pos - live.a.currentTime;
-    var rate = live.a.readyState > 2 && !live.a.seeking && Math.abs(drift) > .12 ? (drift > 0 ? 1.04 : .96) : 1;
+    var threshold = (live.a.playbackRate - 1) * drift > 0 ? .04 : .12;
+    var rate = live.a.readyState > 2 && !live.a.seeking && Math.abs(drift) > threshold ? (drift > 0 ? 1.04 : .96) : 1;
     if (live.a.playbackRate !== rate) live.a.playbackRate = rate;
     if (live.level !== t.level) fade(live, t.level, t.fade);
   }

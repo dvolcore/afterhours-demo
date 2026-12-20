@@ -1,4 +1,4 @@
-/*ah-guard*/if(window.AHB&&AHB.id!=="202612200605-playback")throw AHB.stale("hall/hall.js");
+/*ah-guard*/if(window.AHB&&AHB.id!=="202612200624-blend")throw AHB.stale("hall/hall.js");
 /*ah-fresh*/
 /* THE GREAT HALL: Belladonna's address, the next big point of the night.
    window.ahHall.run(host, opts) -> Promise<{eyes: 0|1|2}>   (eyes: 0 the man who came in alone, 1 the stranger from the side door, 2 Belladonna)
