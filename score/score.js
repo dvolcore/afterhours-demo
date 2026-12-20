@@ -3,11 +3,13 @@
    A part of the page can take over with data-score="<place>" or data-score="none". */
 window.ahScore = (function () {
   var base = 'score/';
+  var nav = window.navigator || {};
+  var ios = /iPhone|iPad|iPod/.test(nav.userAgent) || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
   var songs = {
     gates: { file: 'gates.mp3', name: 'The Gates Open' },
     invitation: { file: 'invitation.mp3', name: 'The Invitation' },
     secret: { file: 'secret.mp3', name: 'Hold Me Like a Secret' },
-    silk: { file: 'lite/silk.mp3', name: 'Pull Up in Silk' },
+    slow: { file: 'lite/slow-fire.mp3', name: 'Slow Fire' },
     gold: { file: 'gold.mp3', name: 'The Guest Without a Face' },
   };
   /* places you touch: song, level, seconds to arrive, where the song starts the first time */
@@ -27,10 +29,10 @@ window.ahScore = (function () {
       [14.9, 'invitation', .2, 1.6, 0],       /* slips in under "shred the loose papers... and the envelope" */
       [33.25, 'invitation', .4, .6]],         /* she is alone with it: up as "so much" ends (33.2), so the beat lands full on the cut at 33.9 */
     '2-seal': [[0, 'invitation', .36, .5]], '3-decides': [[0, 'invitation', .26, .5]], '4-phone': [[0, 'invitation', .36, .5]],
-    'g-car': [[0, 'silk', .5, 1.2, 4.077],     /* the firm's sundown exterior, then "Dress code said formal" over her walk in the gown; the song runs continuously from film 0 to the gates, song position = film time + 4.077 (the song's own sung words are at film 2.2 to 3.9 and 7.7 to 8.9, nothing sung after that until the seat cut); it rises out of silence over 1.2 s, inside the song's own intro, before the first word (film 2.23). 4.077 plus 0.000 s for the deck's start delay, measured in Chrome */
-      [12.3, 'silk', .22, .8],                /* "Ms. Langford." (13.4) "Good evening." (17.1): level only, the song runs on under the line through its instrumental break (song 16.4 to 21.2) */
-      [18.3, 'silk', .52, 1.0],               /* the beat lands as she settles into the seat, 21.58 (song 25.66) */
-      [33.775, 'silk', .3, .6],               /* the outgoing vocal is already low before the bridge comes in */
+    'g-car': [[0, 'slow', .4, 1.2, 0],
+      [12.3, 'slow', .15, .8],                /* Driver and Gold */
+      [18.3, 'slow', .42, 1.4],
+      [33.775, 'slow', .28, .6],
       [34.275, 'gates', .62, 1.3, 96.049],    /* the bridge from the air: the orchestra's biggest entrance on the cut, 35.54 (96.0 plus 0.049 s for the deck's start delay, measured in Chrome) */
       [60.0, null, 0, 2.7]],                 /* the gates go out and are below -60 dBFS at least 1.6 s before "You can look now." (64.7) */
     /* a 2.0 s shot is out of this film at 29.833: the cue after it is 2.0 s earlier, and the quiet step that sat inside it is gone. */ /*arrive*/ 'g-castle': [[0, null, 0, .6],            /* the blindfold comes off in the film's own sound */
@@ -125,17 +127,25 @@ window.ahScore = (function () {
     note(t);
     /* have the next song of this film waiting at its place, also through a silent stretch */
     if (t.sheet) { var idle = decks.filter(function (x) { return x !== live; })[0], nx = t.sheet.filter(function (e) { return e[0] > t.t && e[0] - t.t <= 8 && e[1] && e[1] !== t.song && e[4] != null; })[0];
-      if (nx && !pending && !idle.off && idle.a.paused && (idle.song !== nx[1] || Math.abs(idle.a.currentTime - nx[4]) > 2)) { put(idle, nx[1]); seek(idle, nx[4]); } }
+      if (nx && !pending && !idle.off && idle.a.paused && (idle.song !== nx[1] || (!ios && Math.abs(idle.a.currentTime - nx[4]) > 2))) {
+        put(idle, nx[1]);
+        if (!ios) seek(idle, nx[4]);
+      }
+    }
     if (!t.song) { if (live) { rest(live, t.fade); live = null; } return; }
     if (t.held) { if (live && !live.a.paused && !live.off) rest(live, .18); return; }
     if (!live || live.song !== t.song) {
       var d = decks.filter(function (x) { return x !== live && x.song === t.song; })[0] || decks.filter(function (x) { return x !== live; })[0];
       if (pending || (retry && retry.song === t.song && performance.now() < retry.at)) return;
       clearTimeout(d.off); d.off = 0; put(d, t.song); d.forget = false;
-      seek(d, t.pos != null ? t.pos : at[t.song] != null ? at[t.song] : (t.start || 0));
+      var startAt = t.pos != null ? t.pos : at[t.song] != null ? at[t.song] : (t.start || 0);
+      // On iOS a seek before play can leave the sound at zero despite the reported clock.
+      if (!ios) seek(d, startAt);
       fade(d, 0, .03);
       var request = pending = { d: d, song: t.song };
-      Promise.resolve(d.a.play()).then(function () {
+      var playback = d.a.play();
+      if (ios) seek(d, startAt);
+      Promise.resolve(playback).then(function () {
         if (pending !== request) return;
         var now = aim();
         if (!now || now.held || now.wait || now.song !== request.song) { cancelPending(); return; }
@@ -155,7 +165,7 @@ window.ahScore = (function () {
     // Correct small drift without jumping back into the lyric.
     var drift = t.pos == null ? 0 : t.pos - live.a.currentTime;
     var threshold = (live.a.playbackRate - 1) * drift > 0 ? .04 : .12;
-    var rate = live.a.readyState > 2 && !live.a.seeking && Math.abs(drift) > threshold ? (drift > 0 ? 1.04 : .96) : 1;
+    var rate = !ios && live.a.readyState > 2 && !live.a.seeking && Math.abs(drift) > threshold ? (drift > 0 ? 1.04 : .96) : 1;
     if (live.a.playbackRate !== rate) live.a.playbackRate = rate;
     if (live.level !== t.level) fade(live, t.level, t.fade);
   }

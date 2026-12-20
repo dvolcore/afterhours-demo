@@ -1,4 +1,4 @@
-/*ah-guard*/if(window.AHB&&AHB.id!=="202612200624-blend")throw AHB.stale("dance/dance.js");
+/*ah-guard*/if(window.AHB&&AHB.id!=="202612200645-romance")throw AHB.stale("dance/dance.js");
 /*ah-fresh*/
 /* THE FIRST DANCE, Gold's phone. The next point after the address: window.ahDance.run(host, opts) -> Promise<{danced, talked, still}>
    opts: {base: folder holding dance.css and media/ (default: this script's folder), hallBase: the hall's folder ('hall/'), calm,
@@ -21,6 +21,8 @@
   const SCRIPT = (document.currentScript && document.currentScript.src) || '';
   const BASE = SCRIPT ? SCRIPT.replace(/[^/]*$/, '') : 'dance/';
   const LOOP = [0.135, 5.033], OFFSET = 0.069;
+  const nav = window.navigator || {};
+  const ios = /iPhone|iPad|iPod/.test(nav.userAgent) || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
   /* the dance film's own cuts (film seconds): her first steps, the wide waltz, the hook, the close turn, the stairs (the film ends on her smile at 17.458) */
   const CUTS = { step: 3.0, wide: 6.0, hook: 10.0, close: 12.458, stairs: 14.0 };
   /* what the music does at each: [film second, level, seconds to arrive] */
@@ -186,11 +188,16 @@
         if (S.film && !S.film.ended && S.film.readyState < 3) { if (!a.paused) a.pause(); return; }
         const w = (S.film ? S.film.currentTime : 0) - OFFSET;
         if (w < 0) { if (!a.paused) a.pause(); a.playbackRate = 1; if (a.currentTime > .05) seek(0); return; }
-        if (a.paused) { if (now - S.seekAt > 150 && Math.abs(w - a.currentTime) > .12) seek(w); play(); }
+        if (a.paused) {
+          const reposition = now - S.seekAt > 150 && Math.abs(w - a.currentTime) > .12;
+          if (reposition && !ios) seek(w);
+          play();
+          if (reposition && ios) seek(w);
+        }
         else {
           const drift = w - a.currentTime;
           const threshold = (a.playbackRate - 1) * drift > 0 ? .06 : .2;
-          const rate = Math.abs(drift) > threshold ? (drift > 0 ? 1.04 : .96) : 1;
+          const rate = !ios && Math.abs(drift) > threshold ? (drift > 0 ? 1.04 : .96) : 1;
           if (a.playbackRate !== rate) a.playbackRate = rate;
         }
       } else if (S.mode === 'steady') {

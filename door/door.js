@@ -1,4 +1,4 @@
-/*ah-guard*/if(window.AHB&&AHB.id!=="202612200624-blend")throw AHB.stale("door/door.js");
+/*ah-guard*/if(window.AHB&&AHB.id!=="202612200645-romance")throw AHB.stale("door/door.js");
 /* After Hours, THE REAR DOOR (Gold's phone). window.ahDoor = { road(env), lift(env), warm(o), note(beat), log }.
    road(env) plays the Follow road from the shut corridor door to the doors of the Great Hall, and resolves when the last film has ended:
      follow-1 -> the bolt -> follow-2 -> the "Knock" card -> the filmed knocks -> "Nobody comes." (two cards) ->
