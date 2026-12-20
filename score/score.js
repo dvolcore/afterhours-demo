@@ -113,10 +113,17 @@ window.ahScore = (function () {
     pending = null;
     d.a.pause();
   }
+  function retryLater(request) {
+    if (pending !== request) return;
+    cancelPending();
+    // One retry per cue. A gesture or a different cue can start fresh.
+    retry = { song: request.song, at: retry ? Infinity : performance.now() + 2000 };
+  }
   function tick() {
     var c = o.ctx(); if (!c || c.state !== 'running') return;
     if (!decks.length) decks = [deck(c), deck(c)];
     var t = aim(); if (!t) { if (++quiet < 12) return; t = { song: null, fade: .7, why: 'still' }; } else quiet = 0;
+    if (retry && retry.song !== t.song) retry = null;
     // Freeze a synchronized score with its picture. A continuing bed can bridge a cut.
     if ((t.wait || t.held) && t.pos != null && live && live.song === t.song) {
       if (!live.a.paused) live.a.pause();
@@ -133,16 +140,18 @@ window.ahScore = (function () {
       }
     }
     if (!t.song) { if (live) { rest(live, t.fade); live = null; } return; }
+    if (pending && performance.now() - pending.at > 12000) retryLater(pending);
     if (t.held) { if (live && !live.a.paused && !live.off) rest(live, .18); return; }
     if (!live || live.song !== t.song) {
       var d = decks.filter(function (x) { return x !== live && x.song === t.song; })[0] || decks.filter(function (x) { return x !== live; })[0];
       if (pending || (retry && retry.song === t.song && performance.now() < retry.at)) return;
       clearTimeout(d.off); d.off = 0; put(d, t.song); d.forget = false;
+      if (d.a.error) d.a.load();
       var startAt = t.pos != null ? t.pos : at[t.song] != null ? at[t.song] : (t.start || 0);
       // On iOS a seek before play can leave the sound at zero despite the reported clock.
       if (!ios) seek(d, startAt);
       fade(d, 0, .03);
-      var request = pending = { d: d, song: t.song };
+      var request = pending = { d: d, song: t.song, at: performance.now() };
       var playback = d.a.play();
       if (ios) seek(d, startAt);
       Promise.resolve(playback).then(function () {
@@ -154,9 +163,7 @@ window.ahScore = (function () {
         live = d; pending = null; retry = null;
         fade(d, now.level, duration, overlap);
       }, function () {
-        if (pending !== request) return;
-        pending = null;
-        retry = { song: request.song, at: performance.now() + 2000 };
+        retryLater(request);
       });
       return;
     }
@@ -171,6 +178,7 @@ window.ahScore = (function () {
   }
   /* phones only let a page play what a finger has started once */
   function unlock() {
+    retry = null;
     try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {}
     var c = o && o.ctx(); if (!c) return; if (c.state !== 'running' && c.resume) c.resume();
     if (unlocked) return; if (!decks.length) decks = [deck(c), deck(c)]; unlocked = true;
